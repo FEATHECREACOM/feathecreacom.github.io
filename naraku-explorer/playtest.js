@@ -30,25 +30,38 @@
   }
   let timer;
   async function sync(record) {
-    if (!record || record.sent >= record.revision) return;
+    if (!record) return;
+    // Older tabs can acknowledge names without sending boss progress.
+    const { id, named, revision, bosses, bossRevision = 0, bossSent = 0 } = record;
+    const bossPending = bossSent < bossRevision;
+    if (record.sent >= revision && !bossPending) return;
+    const payload = { id, named, revision };
+    if (bossPending) payload.bosses = bosses;
     try {
-      const { id, named, revision } = record;
       const result = await fetch(endpoint, {method:'POST', credentials:'omit', referrerPolicy:'no-referrer',
-        headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, named, revision})});
+        keepalive:true, headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
       if (!result.ok) throw Error('Pending');
-      await update(current => current?.id === id ? {...current, sent:Math.max(current.sent,revision)} : null);
+      await update(current => current?.id === id ? {
+        ...current,
+        sent:Math.max(current.sent, revision),
+        bossSent:Math.max(current.bossSent ?? 0, bossRevision)
+      } : null);
     } catch {
       clearTimeout(timer);
       timer = setTimeout(retry, 60000);
     }
   }
   function retry() { update(record => record).then(sync).catch(() => {}); }
-  function record(named = false) {
+  function record(named = false, boss, stage) {
     update(previous => {
       const current = previous || {id:crypto.randomUUID(), named:false, revision:1, sent:0};
       if (named && !current.named) {
         current.named = true;
         current.revision++;
+      }
+      if (boss && (current.bosses?.[boss] ?? 0) < stage) {
+        current.bosses = { ...current.bosses, [boss]:stage };
+        current.bossRevision = (current.bossRevision ?? 0) + 1;
       }
       return current;
     }).then(sync).catch(() => {});
@@ -56,6 +69,8 @@
   window.playtestStats = {
     start:() => record(),
     nameSet:() => record(true),
+    bossStarted:boss => record(false, boss, 1),
+    bossDefeated:boss => record(false, boss, 2),
     // Compatibility with already cached game pages.
     name:value => { if (value) record(true); }
   };
