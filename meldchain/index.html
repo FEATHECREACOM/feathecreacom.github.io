@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://feathecrea.com/meldchain/">
+<link rel="alternate" hreflang="ja" href="https://feathecrea.com/meldchain/">
+<link rel="alternate" hreflang="en" href="https://feathecrea.com/meldchain/en.html">
 <title>MELD CHAIN</title>
 <meta name="description" content="なぞって組んで、まとめて放て。盤面のパネルをなぞって面子を組み、まとめて放出して敵を倒すパネルチェインRPG。Trace. Meld. Release.">
 <meta property="og:site_name" content="feathecrea">
@@ -90,7 +93,16 @@ footer a{color:var(--mute)}
   .lang button{min-height:44px}
 }
 </style>
-<script src="../assets/site-language.js"></script>
+<script src="../assets/site-language.js?v=20261130"></script>
+<script>
+if (new URLSearchParams(location.search).get('lang') === 'en') {
+  const target = new URL('en.html', location.href);
+  target.search = location.search;
+  target.searchParams.delete('lang');
+  target.hash = location.hash;
+  location.replace(target.href);
+}
+</script>
 </head>
 <body>
 <header class="top">
@@ -98,7 +110,7 @@ footer a{color:var(--mute)}
   <div class="lang" role="group" aria-label="Language / 言語">
     <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
     <button type="button" data-lang="en" aria-pressed="false">English</button>
-  </div>
+  </div><noscript><style>.lang-switch,.lang{display:none}.rv{opacity:1;transform:none}</style><a href="./?lang=ja" lang="ja">日本語</a> / <a href="en.html" lang="en">English</a></noscript>
 </header>
 
 <main>
@@ -176,7 +188,12 @@ footer a{color:var(--mute)}
     FeathecreaLanguage.save(l);
   }
   document.querySelectorAll(".lang button").forEach(function(b){
-    b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); });
+    b.addEventListener("click", function(){ if (b.getAttribute("data-lang") === 'en') {
+        FeathecreaLanguage.save('en');
+        location.assign('en.html' + location.hash);
+        return;
+      }
+      setLang(b.getAttribute("data-lang")); });
   });
   setLang(FeathecreaLanguage.get("mc.lang"));
 })();

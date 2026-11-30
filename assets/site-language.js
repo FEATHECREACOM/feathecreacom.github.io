@@ -46,7 +46,20 @@
         return;
       }
       if (url.origin !== location.origin || !(/\/$|\.html$/.test(url.pathname))) return;
-      url.searchParams.set('lang', lang);
+      var editions = {
+        '/': '/en.html',
+        '/meldchain/': '/meldchain/en.html',
+        '/games/gloamwell/about.html': '/games/gloamwell/en.html'
+      };
+      var japanesePath = Object.keys(editions).find(function (path) {
+        return path === url.pathname || editions[path] === url.pathname;
+      });
+      if (japanesePath) {
+        url.pathname = lang === 'en' ? editions[japanesePath] : japanesePath;
+        url.searchParams.delete('lang');
+      } else {
+        url.searchParams.set('lang', lang);
+      }
       link.setAttribute('href', url.pathname + url.search + url.hash);
     });
   }

@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<link href="https://feathecrea.com/en.html" rel="canonical"/>
+<link href="https://feathecrea.com/" hreflang="ja" rel="alternate"/>
+<link href="https://feathecrea.com/en.html" hreflang="en" rel="alternate"/>
+<title>feathecrea — Bringing ideas to life.</title>
+<meta content="feathecrea" property="og:site_name"/>
+<meta content="feathecrea — Bringing ideas to life." property="og:title"/>
+<meta content="Games and apps by feathecrea. Explore browser games, watch trailers and try the Naraku Explorer action RPG demo." property="og:description"/>
+<meta content="website" property="og:type"/>
+<meta content="https://feathecrea.com/en.html" property="og:url"/>
+<meta content="https://feathecrea.com/images/feathecrea-og-pixel.jpg" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="feathecrea — Bringing ideas to life. The Wickkeeper lights a cave painting in Gloamwell." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="https://feathecrea.com/images/feathecrea-og-pixel.jpg" name="twitter:image"/>
+<meta content="Games and apps by feathecrea. Explore browser games, watch trailers and try the Naraku Explorer action RPG demo." name="description"/>
+<style>
+@font-face{
+  font-family:"DotGothic16";
+  src:url("assets/fonts/DotGothic16-Regular.ttf") format("truetype");
+  font-weight:400;
+  font-display:swap;
+}
+:root{
+  --ink:#f5ead7;
+  --ink-soft:#c3b4a2;
+  --paper:#141215;
+  --paper-2:#1e1a1e;
+  --rule:#504047;
+  --deep:#f0c58b;
+  --amber:#ffc779;
+  --plum:#d7a5be;
+  --moss:#b9d097;
+  --lane-w:104px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation:none!important;transition:none!important}
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"DotGothic16","Hiragino Sans","Yu Gothic",sans-serif;
+  font-size:16px;
+  line-height:1.9;
+  -webkit-font-smoothing:antialiased;
+}
+
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+
+a{color:inherit}
+
+/* ---------- header ---------- */
+header{padding:28px 0 0}
+.brandbar{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{
+  font-family:inherit;
+  font-size:26px;
+  font-weight:700;
+  letter-spacing:.14em;
+}
+.brand-jp{
+  font-size:12px;
+  letter-spacing:.3em;
+  color:var(--ink-soft);
+  margin-left:12px;
+  font-family:inherit;
+  font-weight:400;
+}
+nav{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:13px;letter-spacing:.08em}
+nav a{white-space:nowrap}
+nav a{text-decoration:none;color:var(--ink-soft);padding-bottom:2px;border-bottom:1px solid transparent}
+nav a:hover,nav a:focus-visible{color:var(--ink);border-bottom-color:var(--amber)}
+
+/* ---------- hero ---------- */
+.hero{padding:88px 0 72px}
+.hero h1{
+  font-family:inherit;
+  font-weight:900;
+  font-size:clamp(38px,7.5vw,74px);
+  line-height:1.28;
+  letter-spacing:.02em;
+}
+.hero h1 .q{color:var(--deep)}
+.hero p{
+  margin-top:32px;
+  max-width:34em;
+  color:var(--ink-soft);
+  font-size:15px;
+}
+
+/* ---------- section heads ---------- */
+.sec{padding:76px 0}
+.sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:8px}
+.sec-head h2{
+  font-family:inherit;
+  font-size:22px;
+  font-weight:700;
+  letter-spacing:.16em;
+}
+.sec-head .en{
+  font-size:11px;
+  letter-spacing:.26em;
+  color:var(--ink-soft);
+  text-transform:uppercase;
+}
+.sec-note{color:var(--ink-soft);font-size:14px;max-width:38em;margin-bottom:44px}
+
+/* ---------- product lanes ---------- */
+.item{
+  display:grid;
+  grid-template-columns:var(--lane-w) 1fr;
+  gap:0 28px;
+  padding:34px 0;
+  border-top:1px solid var(--rule);
+  align-items:start;
+}
+.item:last-of-type{border-bottom:1px solid var(--rule)}
+.item > div{min-width:0}
+
+.tag{
+  font-size:10px;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  padding-top:8px;
+}
+.chip{
+  display:inline-block;
+  margin-top:10px;
+  font-size:10px;
+  letter-spacing:.14em;
+  padding:3px 9px;
+  border:1px solid currentColor;
+  border-radius:2px;
+  line-height:1.6;
+}
+.c-live{color:var(--moss)}
+.c-dev{color:var(--amber)}
+.c-soon{color:var(--ink-soft)}
+
+.item h3{
+  font-family:inherit;
+  font-size:23px;
+  font-weight:700;
+  letter-spacing:.04em;
+  line-height:1.5;
+}
+.item .sub{font-size:12px;color:var(--ink-soft);letter-spacing:.1em;margin-top:2px}
+.app-icon{
+  width:40px;
+  height:40px;
+  vertical-align:-10px;
+  margin-right:13px;
+  border-radius:9px;
+}
+.item p{margin-top:14px;font-size:15px;max-width:40em}
+.meta{
+  margin-top:18px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.meta span{
+  font-size:11px;
+  letter-spacing:.08em;
+  color:var(--ink-soft);
+  background:var(--paper-2);
+  border:1px solid var(--rule);
+  padding:3px 10px;
+  border-radius:2px;
+}
+.item a.link{
+  display:inline-block;
+  margin-top:18px;
+  font-size:13px;
+  letter-spacing:.06em;
+  color:var(--deep);
+  text-decoration:none;
+  border-bottom:1px solid var(--deep);
+  padding-bottom:1px;
+}
+.item a.link:hover,.item a.link:focus-visible{color:var(--amber);border-bottom-color:var(--amber)}
+.store-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.store-links a{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:48px;padding:10px 20px;border:1px solid var(--deep);
+  border-radius:2px;background:var(--deep);color:var(--paper);
+  font-size:14px;text-decoration:none;
+}
+.store-links a:hover,.store-links a:focus-visible{background:var(--paper-2);color:var(--deep)}
+.store-links a:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+
+/* ---------- screenshot gallery ---------- */
+.shots{
+  margin-top:24px;
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  padding-bottom:12px;
+  scroll-snap-type:x proximity;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-color:var(--rule) var(--paper-2);
+  scrollbar-width:thin;
+}
+.shots img{
+  height:300px;
+  width:auto;
+  flex:0 0 auto;
+  display:block;
+  border:1px solid var(--rule);
+  background:var(--paper-2);
+  border-radius:2px;
+  scroll-snap-align:start;
+}
+.shots::-webkit-scrollbar{height:6px}
+.shots::-webkit-scrollbar-track{background:var(--paper-2);border-radius:3px}
+.shots::-webkit-scrollbar-thumb{background:var(--rule);border-radius:3px}
+.shots img{cursor:zoom-in;transition:opacity .2s ease}
+.shots img:hover{opacity:.82}
+.shots img:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* ---------- lightbox ---------- */
+.lb{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:32px;
+  background:rgba(12,9,13,.93);
+  cursor:zoom-out;
+}
+.lb.open{display:flex}
+.lb img{
+  max-width:100%;
+  max-height:100%;
+  width:auto;
+  height:auto;
+  border:1px solid var(--rule);
+  border-radius:2px;
+  background:var(--paper-2);
+}
+.lb-close{
+  position:absolute;
+  top:16px;
+  right:20px;
+  background:none;
+  border:none;
+  color:var(--ink);
+  font-size:30px;
+  line-height:1;
+  cursor:pointer;
+  padding:8px 12px;
+  font-family:inherit;
+}
+.lb-close:hover,.lb-close:focus-visible{color:var(--amber)}
+body.lb-lock{overflow:hidden}
+
+/* accent bar per item */
+.item::before{content:none}
+.item .tag::before{
+  content:"";
+  display:block;
+  width:44px;
+  height:5px;
+  margin-bottom:14px;
+  background:var(--rule);
+}
+.i1 .tag::before{background:var(--deep)}
+.i2 .tag::before{background:var(--amber)}
+.i3 .tag::before{background:var(--moss)}
+.i4 .tag::before{background:var(--plum)}
+.i5 .tag::before{background:var(--ink-soft)}
+
+/* ---------- about / info ---------- */
+.about{background:var(--paper-2);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.about p{max-width:40em;font-size:15px}
+.about p + p{margin-top:18px}
+
+dl.info{margin-top:40px;display:grid;grid-template-columns:150px 1fr;gap:0}
+dl.info dt{
+  font-size:11px;
+  letter-spacing:.2em;
+  color:var(--ink-soft);
+  padding:16px 0;
+  border-top:1px solid var(--rule);
+}
+dl.info dd{
+  padding:16px 0;
+  border-top:1px solid var(--rule);
+  font-size:15px;
+}
+dl.info dd a{color:var(--deep);text-decoration:none;border-bottom:1px solid var(--rule)}
+dl.info dd a:hover{color:var(--amber)}
+
+/* ---------- footer ---------- */
+footer{padding:44px 0 60px;font-size:12px;color:var(--ink-soft);letter-spacing:.08em}
+.foot-in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* ---------- reveal ---------- */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+.rv.on{opacity:1;transform:none}
+
+/* ---------- mobile ---------- */
+@media (max-width:700px){
+  .hero{padding:60px 0 48px}
+  .sec{padding:56px 0}
+  .item{grid-template-columns:1fr;gap:0}
+  .item .tag{padding-top:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .item .tag::before{margin-bottom:0}
+  .chip{margin-top:0}
+  .shots img{height:230px}
+  dl.info{grid-template-columns:1fr}
+  dl.info dt{padding:14px 0 0;border-top:1px solid var(--rule)}
+  dl.info dd{padding:0 0 14px;border-top:none}
+  nav{gap:16px;font-size:12px}
+}
+
+/* ---------- Gloamwell ---------- */
+.cave-card{display:grid;grid-template-columns:minmax(0, 240px) minmax(0, 1fr);gap:24px;align-items:center;margin-top:40px;padding:20px;border:1px solid var(--rule);border-radius:8px}
+.cave-card img{display:block;width:100%;height:auto;border-radius:6px}
+.cave-card h3{margin:0 0 8px}
+.cave-card p{margin:0 0 14px}
+.cave-card .store-links{margin:0}
+@media(max-width:700px){
+  .cave-card{grid-template-columns:1fr;gap:16px;padding:12px}
+  .cave-card img{max-width:360px}
+}
+
+/* ---------- coming soon ---------- */
+.soon-head{display:flex;align-items:baseline;gap:14px;margin-top:56px}
+.soon-head h3{font-family:inherit;font-size:18px;font-weight:700;letter-spacing:.14em}
+.soon-head .en{font-size:11px;letter-spacing:.26em;color:var(--ink-soft);text-transform:uppercase}
+.teasers{display:flex;flex-wrap:wrap;gap:24px;margin-top:20px}
+.teaser{margin:0;width:200px;max-width:calc(50% - 12px)}
+.teaser video{display:block;width:100%;aspect-ratio:360/778;object-fit:cover;background:var(--ink);border:1px solid var(--rule);border-radius:6px}
+.teaser figcaption{margin-top:10px;font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.06em}
+
+/* ---------- language switch ---------- */
+.topright{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap}
+.brandblock{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.lang-switch{display:inline-flex;border:1px solid var(--deep);border-radius:999px;overflow:hidden;background:var(--paper-2)}
+.lang-switch button{appearance:none;border:0;background:transparent;color:var(--deep);font:inherit;font-size:13px;letter-spacing:.06em;padding:6px 16px;cursor:pointer;line-height:1.4}
+.lang-switch button[aria-pressed="true"]{background:var(--deep);color:var(--paper)}
+.lang-switch button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+html[lang="en"] .brand-jp{display:none}
+
+/* ---------- home navigation ---------- */
+.hero{padding:48px 0 36px}
+.hero p{margin-top:20px;max-width:38em}
+.hero-intro > span{display:block}
+.hero-cta{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;color:var(--deep);text-underline-offset:5px;font-size:14px}
+.work-preview{display:grid;grid-auto-rows:1fr;grid-template-columns:repeat(4,minmax(0,1fr));max-width:912px;gap:12px;margin-top:22px}
+.work-preview a{display:flex;align-items:center;gap:10px;padding:12px;background:var(--paper-2);border:1px solid var(--rule);border-radius:6px;text-decoration:none;white-space:normal;letter-spacing:0;font-size:12px;line-height:1.5}
+.work-preview a:hover,.work-preview a:focus-visible{border-color:var(--deep);background:#30252b}
+.preview-copy{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.preview-name{display:block}
+.preview-release{color:var(--amber);white-space:nowrap}
+.preview-type{display:inline-block;max-width:100%;padding:1px 5px;border:1px solid var(--rule);border-radius:3px;font-size:13px;line-height:1.5;letter-spacing:0;color:var(--ink-soft)}
+.work-preview img{flex:none;width:44px;height:44px;border-radius:10px}
+#works{padding-top:36px}
+.item{scroll-margin-top:20px}
+.game-preview{display:block;max-width:640px;margin-top:20px;text-decoration:none}
+.game-preview img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:3px}
+#naraku-explorer > div:last-child{container-type:inline-size;min-width:0}
+.demo-summary-short{display:none}
+@container (max-width:620px){
+  .demo-summary-wide{display:none}
+  .demo-summary-short{display:inline}
+}
+#naraku-explorer .game-preview{max-width:440px}
+.game-preview:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+.item .play-note{font-size:13px;color:var(--ink-soft);margin-top:14px}
+.product-summary{font-weight:500}
+.item .price-note{font-size:13px;color:var(--ink-soft);margin-top:12px}
+.product-details{margin-top:22px;font-size:14px}
+.product-details summary{cursor:pointer;color:var(--deep);padding:10px 0;min-height:44px}
+.product-details p{font-size:14px;color:var(--ink-soft)}
+@media(max-width:959px){
+  .work-preview{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .hero{padding:30px 0 24px}
+  .hero p{margin-top:16px}
+  .hero-cta{margin-top:10px}
+  .work-preview{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+  .work-preview a{flex-direction:column;align-items:flex-start;padding:10px 8px;font-size:11px}
+  .work-preview img{width:40px;height:40px}
+  .sec-note{margin-bottom:24px}
+}
+/* ---------- pixel artwork and controls ---------- */
+.wrap{max-width:1088px}
+header{
+  padding:20px 0;
+  border-bottom:1px solid var(--rule);
+  background:#181418;
+}
+.brand{letter-spacing:.06em}
+.brand::before{
+  content:"";
+  display:inline-block;
+  width:8px;
+  height:8px;
+  margin-right:12px;
+  vertical-align:4px;
+  background:var(--amber);
+  box-shadow:4px 4px #8b5947;
+}
+.hero{
+  padding:56px 0 40px;
+  background:
+    radial-gradient(ellipse at 70% 32%, #a1613d26, transparent 67%),
+    radial-gradient(circle at 1px 1px, #e9bd8e20 1px, transparent 1px) 0 0 / 12px 12px;
+}
+.hero-grid{
+  display:grid;
+  grid-template-columns:minmax(0, .92fr) minmax(0, 1.08fr);
+  gap:40px;
+  align-items:center;
+}
+.hero-copy{container-type:inline-size}
+.hero h1{font-size:clamp(30px, 11.8cqi, 64px);line-height:1.16}
+.hero h1 .q{color:var(--amber)}
+.hero-cta{
+  padding:8px 14px;
+  border:1px solid var(--deep);
+  background:var(--deep);
+  color:var(--paper);
+  text-decoration:none;
+  box-shadow:4px 4px #805645;
+}
+.hero-cta:hover{background:#ffe0ad}
+.hero-art{
+  padding:8px;
+  background:#6d5044;
+  clip-path:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 8px),0 calc(100% - 8px),0 8px,8px 8px);
+}
+.hero-window{touch-action:pan-y pinch-zoom;user-select:none;container-type:inline-size;perspective:1500px;background:#130f18;overflow:hidden}
+.hero-cube{position:relative;aspect-ratio:10/7;transform-style:preserve-3d}
+.hero-cube a{position:absolute;inset:0;backface-visibility:hidden;}
+.hero-cube.turning .front{transform:translateZ(50cqw)}
+.hero-cube.turning .side{transform:rotateY(var(--side-angle,90deg)) translateZ(50cqw)}
+.hero-cube img.sea-cover{height:100%;object-fit:contain;background:#091a29}
+.hero-art a{display:block;background:#120d0c}
+.hero-art a[hidden]{display:none}
+.hero-art a:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
+.hero-art img{display:block;width:100%;aspect-ratio:10/7;height:auto;object-fit:cover;image-rendering:pixelated}
+.hero-art-title{
+  position:absolute;
+  top:4%;left:4%;
+  color:#fff;
+  font-size:clamp(22px,8cqw,48px);
+  font-weight:700;
+  line-height:1.2;
+  letter-spacing:.02em;
+  white-space:nowrap;
+  -webkit-text-stroke:4px #080709;
+  paint-order:stroke fill;
+  text-shadow:2px 3px #080709;
+}
+.hero-art-label{
+  position:absolute;
+  right:8px;
+  bottom:8px;
+  padding:6px 12px;
+  background:#171019;
+  color:var(--ink);
+  box-shadow:3px 3px #8b5947;
+  font-size:14px;
+}
+.hero-art a:hover .hero-art-label{color:var(--amber)}
+.lang-switch,.work-preview a,.work-preview img,.preview-type,.app-icon,.cave-card,.cave-card img,.teaser video,.store-links a{border-radius:0}
+.work-preview{max-width:none;margin-top:32px}
+.work-preview a{border-bottom:3px solid var(--rule)}
+.work-preview a:hover,.work-preview a:focus-visible{border-bottom-color:var(--amber)}
+.sec-head h2::before{content:"";display:inline-block;width:7px;height:7px;background:var(--amber);margin-right:12px;vertical-align:4px}
+.item .tag::before{width:36px;background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px)}
+.i1 .tag::before{color:var(--deep)}
+.i2 .tag::before{color:var(--amber)}
+.i3 .tag::before{color:var(--moss)}
+.i4 .tag::before{color:var(--plum)}
+.cave-card{background:var(--paper-2)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+@media(max-width:700px){
+  header{padding:16px 0}
+  .hero{padding:32px 0}
+  .hero-grid{grid-template-columns:1fr;gap:24px}
+  .hero-art{max-width:520px}
+  .work-preview{margin-top:20px}
+}
+@media(max-width:400px){
+  .work-preview{grid-template-columns:1fr}
+  .work-preview a{flex-direction:row;align-items:center;font-size:15px}
+}
+</style>
+<script src="assets/site-language.js?v=20261130"></script>
+
+</head>
+<body>
+<header>
+<div class="wrap brandbar">
+<div class="brandblock">
+<div>
+<span class="brand">feathecrea</span><span class="brand-jp">フェザクリエ</span>
+</div>
+<div aria-label="Language / 言語" class="lang-switch" role="group">
+<button aria-pressed="false" data-set-lang="ja" type="button">日本語</button>
+<button aria-pressed="true" data-set-lang="en" type="button">English</button>
+</div><noscript><style>.lang-switch,.lang{display:none}.rv{opacity:1;transform:none}</style><a href="./?lang=ja" lang="ja">日本語</a> / <a href="en.html" lang="en">English</a></noscript>
+</div>
+<div class="topright">
+<nav>
+<a data-en="Works" href="#works">Works</a>
+<a data-en="About" href="#about">About</a>
+<a data-en="Contact" href="#contact">Contact</a>
+<a data-en="Legal notice (JP)" href="legal/tokushoho.html?lang=en">Legal notice (JP)</a>
+</nav>
+</div>
+</div>
+</header>
+<section class="hero">
+<div class="wrap">
+<div class="hero-grid">
+<div class="hero-copy">
+<h1 data-en='Bringing ideas&lt;br&gt;&lt;span class="q"&gt;to life.&lt;/span&gt;'>Bringing ideas<br/><span class="q">to life.</span></h1>
+<p class="hero-intro">
+<span data-en="A studio making games and apps.">A studio making games and apps.</span>
+<span data-en="Planning and coding are in-house.">Planning and coding are in-house.</span>
+<span data-en="Art and sound are made in-house.">Art and sound are made in-house.</span>
+</p>
+<a class="hero-cta" data-en="Explore the games &amp; apps ↓" href="#works">Explore the games &amp; apps ↓</a>
+</div>
+<figure class="hero-art">
+<div class="hero-window">
+<div class="hero-cube">
+<a aria-label="Play Gloamwell" data-en-aria-label="Play Gloamwell" href="games/gloamwell/?lang=en">
+<img alt="The Wickkeeper lights a cave painting with a lantern" data-en-alt="The Wickkeeper lights a cave painting with a lantern" fetchpriority="high" height="490" src="games/gloamwell/preview.jpg" width="700"/>
+<span class="hero-art-title" data-en="Gloamwell">Gloamwell</span>
+<span class="hero-art-label" data-en="Play →">Play →</span>
+</a>
+<a aria-label="Play Deep Sea Survey" data-en-aria-label="Play Deep Sea Survey" hidden="" href="games/deepsea/?lang=en">
+<img alt="" class="sea-cover" height="630" src="games/deepsea/ogp.png" width="1200"/>
+<span class="hero-art-label" data-en="Deep Sea Survey →">Deep Sea Survey →</span>
+</a>
+<a aria-label="Play the Naraku Explorer demo" data-en-aria-label="Play the Naraku Explorer demo" hidden="" href="naraku-explorer/?lang=en">
+<img alt="The player stands in a stone plaza lit by a purple flame" data-en-alt="The player stands in a stone plaza lit by a purple flame" height="490" src="images/nameless-depths-home.webp" width="700"/>
+<span class="hero-art-title" data-en="Naraku Explorer" lang="en">Naraku Explorer</span>
+<span class="hero-art-label" data-en="Play the demo →">Play the demo →</span>
+</a>
+</div>
+</div>
+</figure>
+</div>
+<nav aria-label="Available games and apps" class="work-preview" data-en-aria-label="Available games and apps">
+<a href="#meldchain"><img alt="" height="56" src="images/icon-meldchain.png" width="56"/><span class="preview-copy"><span class="preview-name">MELD CHAIN</span><span class="preview-type" data-en="App">App</span><span class="preview-release" data-en="Available now">Available now</span></span></a>
+<a href="#pulsewrecker"><img alt="" height="56" src="images/icon-pulsewrecker.png" width="56"/><span class="preview-copy"><span class="preview-name">PULSE WRECKER</span><span class="preview-type" data-en="App">App</span><span class="preview-release" data-en="Available now">Available now</span></span></a>
+<a href="#goninkaigi"><img alt="" height="56" src="images/icon-goninkaigi.png" width="56"/><span class="preview-copy"><span class="preview-name" data-en="Five Minds, One Topic">Five Minds, One Topic</span><span class="preview-type" data-en="App">App</span><span class="preview-release" data-en="Available now">Available now</span></span></a>
+<a href="#deepsea"><img alt="" height="56" src="images/icon-deepsea.png" width="56"/><span class="preview-copy"><span class="preview-name" data-en="DEEP SEA SURVEY">DEEP SEA SURVEY</span><span class="preview-type" data-en="Browser game">Browser game</span><span class="preview-release" data-en="Available now">Available now</span></span></a>
+<a href="#naraku-explorer"><img alt="" height="56" src="images/icon-nameless-depths.png?v=sword-shield" width="56"/><span class="preview-copy"><span class="preview-name" data-en="Naraku Explorer" lang="en">Naraku Explorer</span><span class="preview-type" data-en="Browser game">Browser game</span><span class="preview-release" data-en="Demo available">Demo available</span></span></a>
+</nav>
+</div>
+</section>
+<section class="sec" id="works">
+<div class="wrap">
+<div class="sec-head">
+<h2 data-en="Works">Works</h2>
+<span class="en" data-en="つくったもの">つくったもの</span>
+</div>
+<p class="sec-note" data-en="
+      Everything is made in-house, from planning and coding to preparing the data.
+    ">
+      Everything is made in-house, from planning and coding to preparing the data.
+    </p>
+<div class="item i1 rv" id="meldchain">
+<div class="tag">
+<span data-en="Puzzle / RPG">Puzzle / RPG</span>
+<span class="chip c-live" data-en="Out now">Out now</span>
+</div>
+<div>
+<h3><img alt="" class="app-icon" src="images/icon-meldchain.png"/>MELD CHAIN</h3>
+<div class="sub" data-en="Out now on iOS / Android — Japanese / English">Out now on iOS / Android — Japanese / English</div>
+<p class="product-summary" data-en="Trace panels, form melds and release them together in a panel-chain RPG.">Trace panels, form melds and release them together in a panel-chain RPG.</p>
+<div class="shots">
+<img alt="Board with panels chained diagonally into melds" data-en-alt="Board with panels chained diagonally into melds" loading="lazy" src="images/meldchain-1.jpg"/>
+<img alt="A Time Mage skill cut-in" data-en-alt="A Time Mage skill cut-in" loading="lazy" src="images/meldchain-2.jpg"/>
+<img alt="Defeating an enemy with 146,272 damage" data-en-alt="Defeating an enemy with 146,272 damage" loading="lazy" src="images/meldchain-3.jpg"/>
+<img alt="A dragon boss appears" data-en-alt="A dragon boss appears" loading="lazy" src="images/meldchain-4.jpg"/>
+</div>
+<p class="price-note" data-en="First 10 dungeons free. Full version: one-time purchase, no extra charges or ads.">First 10 dungeons free. Full version: one-time purchase, no extra charges or ads.</p>
+<div aria-label="Download MELD CHAIN" class="store-links" data-en-aria-label="Download MELD CHAIN">
+<a data-en="Download on the App Store" href="https://apps.apple.com/us/app/meld-chain/id6812532210">Download on the App Store</a>
+<a data-en="Get it on Google Play" href="https://play.google.com/store/apps/details?id=com.feathecrea.meldchain">Get it on Google Play</a>
+</div>
+<p><a class="link" data-en="Watch the trailer →" href="meldchain/en.html">Watch the trailer →</a>　<a class="link" data-en="Support &amp; contact →" href="support/meldchain.html?lang=en">Support &amp; contact →</a></p>
+<details class="product-details">
+<summary data-en="More about this app">More about this app</summary>
+<p data-en="
+          A panel-chain RPG where you trace panels vertically, horizontally and diagonally to form melds, then release them all at once to defeat enemies.
+          The longer you chain one kind—or the more kinds you combine—the stronger the hit, and stacking skills from a variety of jobs leads to massive damage.
+          The first 10 dungeons are free to play. The full version is a one-time purchase (no extra charges, no ads) with more than 50 dungeons to take on.
+        ">
+          A panel-chain RPG where you trace panels vertically, horizontally and diagonally to form melds, then release them all at once to defeat enemies.
+          The longer you chain one kind—or the more kinds you combine—the stronger the hit, and stacking skills from a variety of jobs leads to massive damage.
+          The first 10 dungeons are free to play. The full version is a one-time purchase (no extra charges, no ads) with more than 50 dungeons to take on.
+        </p>
+<div class="meta"><span>Flutter</span><span data-en="JP / EN">JP / EN</span></div>
+</details>
+</div>
+</div>
+<div class="item i4 rv" id="pulsewrecker">
+<div class="tag">
+<span data-en="Action / TPS">Action / TPS</span>
+<span class="chip c-live" data-en="Out now">Out now</span>
+</div>
+<div>
+<h3><img alt="" class="app-icon" src="images/icon-pulsewrecker.png"/>PULSE WRECKER</h3>
+<div class="sub" data-en="Out now on iOS / Android — Japanese / English">Out now on iOS / Android — Japanese / English</div>
+<p class="product-summary" data-en="Take on giant robots with a single gun: break parts, dodge attacks and target the core.">Take on giant robots with a single gun: break parts, dodge attacks and target the core.</p>
+<div class="shots">
+<img alt="PULSE WRECKER boss battle" data-en-alt="PULSE WRECKER boss battle" loading="lazy" src="images/pulsewrecker-1.jpg"/>
+<img alt="Fighting a flying wyvern boss" data-en-alt="Fighting a flying wyvern boss" loading="lazy" src="images/pulsewrecker-2.jpg"/>
+<img alt="PULSE WRECKER home screen" data-en-alt="PULSE WRECKER home screen" loading="lazy" src="images/pulsewrecker-3.jpg"/>
+<img alt="Story dialogue screen" data-en-alt="Story dialogue screen" loading="lazy" src="images/pulsewrecker-4.jpg"/>
+</div>
+<p class="price-note" data-en="First half of the story free. Full version: one-time purchase, no extra charges or ads.">First half of the story free. Full version: one-time purchase, no extra charges or ads.</p>
+<div aria-label="Download PULSE WRECKER" class="store-links" data-en-aria-label="Download PULSE WRECKER">
+<a data-en="Download on the App Store" href="https://apps.apple.com/us/app/pulse-wrecker/id6832169696">Download on the App Store</a>
+<a data-en="Get it on Google Play" href="https://play.google.com/store/apps/details?id=com.pulsearena.knight">Get it on Google Play</a>
+</div>
+<p><a class="link" data-en="Watch the trailer →" href="pulsewrecker/?lang=en">Watch the trailer →</a>　<a class="link" data-en="Support &amp; contact →" href="pulsewrecker/support.html?lang=en">Support &amp; contact →</a></p>
+<details class="product-details">
+<summary data-en="More about this app">More about this app</summary>
+<p data-en="
+          A third-person action shooter where you take on towering giant robots with a single gun.
+          Dodge enemy attacks with jumps and dashes, destroy specific parts, and shoot the core, their weak point.
+          The first half of the story is free to play. The full version is a one-time purchase (no extra charges, no ads) with more than 20 bosses to take on.
+        ">
+          A third-person action shooter where you take on towering giant robots with a single gun.
+          Dodge enemy attacks with jumps and dashes, destroy specific parts, and shoot the core, their weak point.
+          The first half of the story is free to play. The full version is a one-time purchase (no extra charges, no ads) with more than 20 bosses to take on.
+        </p>
+<div class="meta"><span>Three.js</span><span>Capacitor</span><span data-en="JP / EN">JP / EN</span></div>
+</details>
+</div>
+</div>
+<div class="item i2 rv" id="goninkaigi">
+<div class="tag">
+<span data-en="Reading / Debate">Reading / Debate</span>
+<span class="chip c-live" data-en="Out now">Out now</span>
+</div>
+<div>
+<h3><img alt="" class="app-icon" src="images/icon-goninkaigi.png"/><span data-en="Five Minds, One Topic">Five Minds, One Topic</span></h3>
+<div class="sub" data-en="iOS / Android — Japanese / English">iOS / Android — Japanese / English</div>
+<p class="product-summary" data-en="Give 5 AI characters a topic and discover new viewpoints as they debate.">Give 5 AI characters a topic and discover new viewpoints as they debate.</p>
+<div class="shots">
+<img alt="Five Minds, One Topic key visual" data-en-alt="Five Minds, One Topic key visual" loading="lazy" src="images/goninkaigi-1.jpg"/>
+<img alt="Entering a meeting topic" data-en-alt="Entering a meeting topic" loading="lazy" src="images/goninkaigi-2.jpg"/>
+<img alt="Five characters debating" data-en-alt="Five characters debating" loading="lazy" src="images/goninkaigi-3.jpg"/>
+<img alt="Final round of the debate" data-en-alt="Final round of the debate" loading="lazy" src="images/goninkaigi-4.jpg"/>
+</div>
+<div aria-label="Download Five Minds, One Topic" class="store-links" data-en-aria-label="Download Five Minds, One Topic">
+<a data-en="Download on the App Store" href="https://apps.apple.com/us/app/id6790642356">Download on the App Store</a>
+<a data-en="Get it on Google Play" href="https://play.google.com/store/apps/details?id=com.feathecrea.goninkaigi&amp;hl=ja">Get it on Google Play</a>
+</div>
+<p><a class="link" data-en="Support &amp; contact →" href="goninkaigi/support.html?lang=en">Support &amp; contact →</a></p>
+<details class="product-details">
+<summary data-en="More about this app">More about this app</summary>
+<p data-en="
+          “Can money buy happiness?” “Renting or buying—which really pays off?”
+          Give it a topic, and five characters—a moderator, a seasoned voice, an expert, a blunt critic and an everyday person—debate it like a real meeting.
+          A majority vote decides the conclusion, and you can read the minority opinions too, so you meet viewpoints you didn’t have.
+          Share the results as text or images, and keep an eye out for a rare hidden character.
+        ">
+          “Can money buy happiness?” “Renting or buying—which really pays off?”
+          Give it a topic, and five characters—a moderator, a seasoned voice, an expert, a blunt critic and an everyday person—debate it like a real meeting.
+          A majority vote decides the conclusion, and you can read the minority opinions too, so you meet viewpoints you didn’t have.
+          Share the results as text or images, and keep an eye out for a rare hidden character.
+        </p>
+<div class="meta"><span>Flutter</span><span data-en="Backend">Backend</span><span data-en="JP / EN">JP / EN</span></div>
+</details>
+</div>
+</div>
+<div class="item i5 rv" id="deepsea">
+<div class="tag">
+<span data-en="Browser game / Deep-sea exploration">Browser game / Deep-sea exploration</span>
+<span class="chip c-live" data-en="Out now">Out now</span>
+</div>
+<div>
+<h3><img alt="" class="app-icon" height="40" src="images/icon-deepsea.png" width="40"/><span data-en="DEEP SEA SURVEY">DEEP SEA SURVEY</span></h3>
+<div class="sub" data-en="Play on mobile or PC — Japanese / English">Play on mobile or PC — Japanese / English</div>
+<a aria-label="Play DEEP SEA SURVEY in your browser" class="game-preview" data-en-aria-label="Play DEEP SEA SURVEY in your browser" href="games/deepsea/?lang=en">
+<img alt="DEEP SEA SURVEY — an unmanned probe descending into the deep sea" data-en-alt="DEEP SEA SURVEY — an unmanned probe descending into the deep sea" height="630" loading="lazy" src="games/deepsea/ogp.png" width="1200"/>
+</a>
+<p class="product-summary" data-en="Pilot an unmanned probe down a shaft in the seabed.&lt;br&gt;A short deep-sea exploration game.">Pilot an unmanned probe down a shaft in the seabed.<br/>A short deep-sea exploration game.</p>
+<p class="play-note" data-en="Caution: may be distressing if you fear the sea or deep water.">Caution: may be distressing if you fear the sea or deep water.</p>
+<div aria-label="Play DEEP SEA SURVEY" class="store-links" data-en-aria-label="Play DEEP SEA SURVEY">
+<a data-en="Play in your browser →" href="games/deepsea/?lang=en">Play in your browser →</a>
+</div>
+</div>
+</div>
+<span aria-hidden="true" id="nameless-depths"></span>
+<article aria-labelledby="nameless-title" class="item i5 rv" id="naraku-explorer">
+<div class="tag">
+<span data-en="Browser game">Browser game</span>
+<span class="chip c-live" data-en="Demo available">Demo available</span>
+</div>
+<div>
+<h3 data-en="Naraku Explorer" id="nameless-title" lang="en">Naraku Explorer</h3>
+<a aria-label="Play the Naraku Explorer demo" class="game-preview" data-en-aria-label="Play the Naraku Explorer demo" href="naraku-explorer/?lang=en">
+<img alt="The player stands in a stone plaza lit by a purple flame" data-en-alt="The player stands in a stone plaza lit by a purple flame" height="1492" loading="lazy" src="images/nameless-depths-home.webp" width="1418"/>
+</a>
+<p class="product-summary">
+<span class="demo-summary-wide" data-en="Fight enemies and descend deeper into the dungeon in this action RPG.">Fight enemies and descend deeper into the dungeon in this action RPG.</span>
+<span class="demo-summary-short" data-en="A dungeon action RPG.&lt;br&gt;Fight enemies.&lt;br&gt;Descend deeper.">A dungeon action RPG.<br/>Fight enemies.<br/>Descend deeper.</span>
+</p>
+<div class="store-links">
+<a data-en="Play the demo →" href="naraku-explorer/?lang=en">Play the demo →</a>
+</div>
+<p><a class="link" data-en="View the playtest on CAMP →" href="https://game-creators.camp/recruits/X5Folfjq7FofvNL3RpZf">View the playtest on CAMP →</a></p>
+</div>
+</article>
+<div class="item i3 rv" id="photorelay">
+<div class="tag">
+<span data-en="Photos / Storage">Photos / Storage</span>
+<span class="chip c-soon" data-en="Coming soon">Coming soon</span>
+</div>
+<div>
+<h3><img alt="" class="app-icon" src="images/icon-photorelay.png"/>PhotoRelay</h3>
+<div class="sub" data-en="iOS — Japanese / English">iOS — Japanese / English</div>
+<p class="product-summary" data-en="Compress photos and save them where you choose. Similar-photo detection stays on your device.">Compress photos and save them where you choose. Similar-photo detection stays on your device.</p>
+<div class="shots">
+<img alt="PhotoRelay key visual" data-en-alt="PhotoRelay key visual" loading="lazy" src="images/photorelay-1.jpg"/>
+<img alt="PhotoRelay export settings" data-en-alt="PhotoRelay export settings" loading="lazy" src="images/photorelay-2.jpg"/>
+<img alt="Photo list (thumbnails blurred)" data-en-alt="Photo list (thumbnails blurred)" data-nozoom="" loading="lazy" src="images/photorelay-3.jpg"/>
+<img alt="Compression settings" data-en-alt="Compression settings" loading="lazy" src="images/photorelay-4.jpg"/>
+</div>
+<details class="product-details">
+<summary data-en="More about this app">More about this app</summary>
+<p data-en="
+          Thousands of photos piling up on your phone? Filter them by date, compress them, and move them to the storage you choose.
+          Similar-photo detection runs entirely on the device without sending photos to an analysis server.
+          It shows how many gigabytes you’ve freed in total—for people who want space back without losing their photos.
+        ">
+          Thousands of photos piling up on your phone? Filter them by date, compress them, and move them to the storage you choose.
+          Similar-photo detection runs entirely on the device without sending photos to an analysis server.
+          It shows how many gigabytes you’ve freed in total—for people who want space back without losing their photos.
+        </p>
+<div class="meta"><span>Swift / SwiftUI</span><span>Vision</span><span data-en="On-device">On-device</span></div>
+</details>
+</div>
+</div>
+<article aria-labelledby="gloamwell-title" class="cave-card" id="gloamwell">
+<img alt="The Wickkeeper lights a cave painting with a lantern" data-en-alt="The Wickkeeper lights a cave painting with a lantern" height="490" loading="lazy" src="games/gloamwell/preview.jpg" width="700"/>
+<div>
+<h3 data-en="Gloamwell" id="gloamwell-title">Gloamwell</h3>
+<p data-en="Explore by lantern light and discover cave paintings inspired by four of my projects.">Explore by lantern light and discover cave paintings inspired by four of my projects.</p>
+<div class="store-links">
+<a data-en="About Gloamwell" href="games/gloamwell/en.html">About Gloamwell</a>
+<a data-en="Enter the cave" href="games/gloamwell/?lang=en">Enter the cave</a>
+</div>
+</div>
+</article>
+<div class="soon-head">
+<h3 data-en="Coming soon">Coming soon</h3>
+<span class="en" data-en="近日公開">近日公開</span>
+</div>
+<div class="teasers">
+<figure class="teaser rv">
+<video aria-label="PAWN BREAK gameplay" autoplay="" data-en-aria-label="PAWN BREAK gameplay" loop="" muted="" playsinline="" poster="images/pawnbreak-teaser.jpg" preload="metadata" src="images/pawnbreak-teaser.mp4"></video>
+<figcaption>PAWN BREAK</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section class="sec about" id="about">
+<div class="wrap">
+<div class="sec-head">
+<h2 data-en="About">About</h2>
+<span class="en" data-en="この事業について">この事業について</span>
+</div>
+<p data-en="
+      feathecrea is a studio that plans, develops and publishes smartphone apps and web services.
+      Everything—from planning and coding to data preparation and store operations—is handled in-house.
+    ">
+      feathecrea is a studio that plans, develops and publishes smartphone apps and web services.
+      Everything—from planning and coding to data preparation and store operations—is handled in-house.
+    </p>
+<dl class="info" id="contact">
+<dt data-en="Business name">Business name</dt>
+<dd data-en="feathecrea">feathecrea</dd>
+<dt data-en="Business">Business</dt>
+<dd data-en="Development, distribution, sales and operation of smartphone apps&lt;br&gt;Website development and operation">Development, distribution, sales and operation of smartphone apps<br/>Website development and operation</dd>
+<dt data-en="Address">Address</dt>
+<dd data-en="Hamamatsucho Dia Building 2F, 2-2-15 Hamamatsucho,&lt;br&gt;Minato-ku, Tokyo 105-0013, Japan">Hamamatsucho Dia Building 2F, 2-2-15 Hamamatsucho,<br/>Minato-ku, Tokyo 105-0013, Japan</dd>
+<dt data-en="Founded">Founded</dt>
+<dd data-en="July 2026">July 2026</dd>
+<dt data-en="Contact">Contact</dt>
+<dd><a href="mailto:contact@feathecrea.com">contact@feathecrea.com</a></dd>
+</dl>
+</div>
+</section>
+<div aria-label="Enlarged view" aria-modal="true" class="lb" data-en-aria-label="Enlarged view" id="lb" role="dialog">
+<button aria-label="Close" class="lb-close" data-en-aria-label="Close" type="button">×</button>
+<img alt="" src=""/>
+</div>
+<footer>
+<div class="wrap foot-in">
+<span>© 2026 feathecrea</span>
+<span data-en="For inquiries, please email the address above.">For inquiries, please email the address above.</span>
+<span><a data-en="Legal notice (Japanese)" href="legal/tokushoho.html?lang=en">Legal notice (Japanese)</a></span>
+</div>
+</footer>
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var items = document.querySelectorAll('.rv');
+  if (reduce || !('IntersectionObserver' in window)) {
+    items.forEach(function(el){ el.classList.add('on'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  items.forEach(function(el){ io.observe(el); });
+})();
+
+/* Rotate the featured game, keeping its image and destination together. */
+(function(){
+  const frame = document.querySelector('.hero-art');
+  const slides = frame.querySelectorAll('a');
+  let active = 0;
+  let timer;
+  const cube = frame.querySelector('.hero-cube');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let gesture;
+  let suppressClick = false;
+  async function turn(step = 1, keyboard = false){
+    if (cube.classList.contains('turning')) return;
+    clearTimeout(timer);
+    const front = slides[active];
+    active = (active + step + slides.length) % slides.length;
+    const side = slides[active];
+    side.hidden = false;
+    side.tabIndex = -1;
+    if (!reduced.matches && cube.animate && CSS.supports('width','1cqw')) {
+      cube.style.setProperty('--side-angle', (90 * step) + 'deg');
+      front.classList.add('front');
+      side.classList.add('side');
+      cube.classList.add('turning');
+      const rotation = cube.animate([
+        {transform:'translateZ(-50cqw) rotateY(0deg)'},
+        {transform:'translateZ(-50cqw) rotateY('+(-90 * step)+'deg)'}
+      ], {duration:760, easing:'ease-in-out'});
+      await rotation.finished;
+      cube.classList.remove('turning');
+      front.classList.remove('front');
+      side.classList.remove('side');
+    }
+    front.hidden = true;
+    side.removeAttribute('tabindex');
+    if (keyboard && (document.activeElement === document.body || document.activeElement === front)) side.focus({preventScroll:true});
+    schedule();
+  }
+  function schedule(){
+    clearTimeout(timer);
+    if (cube.classList.contains('turning')) return;
+    if (gesture || document.hidden || frame.matches(':focus-within') ||
+        (matchMedia('(hover: hover)').matches && frame.matches(':hover'))) return;
+    timer = setTimeout(turn, 7000);
+  }
+  cube.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    turn(event.key === 'ArrowLeft' ? -1 : 1, true);
+  });
+  cube.addEventListener('dragstart', event => event.preventDefault());
+  cube.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    suppressClick = false;
+    gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
+    clearTimeout(timer);
+  });
+  function finishGesture(event){
+    if (!gesture || event.pointerId !== gesture.id) return;
+    const dx = event.clientX - gesture.x;
+    const dy = event.clientY - gesture.y;
+    gesture = null;
+    if (event.type === 'pointerup' && Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      suppressClick = true;
+      turn(dx < 0 ? 1 : -1);
+    }
+    schedule();
+  }
+  window.addEventListener('pointerup', finishGesture);
+  window.addEventListener('pointercancel', finishGesture);
+  cube.addEventListener('click', event => {
+    if (suppressClick && event.detail) event.preventDefault();
+    suppressClick = false;
+  }, true);
+  frame.addEventListener('pointerenter', schedule);
+  frame.addEventListener('pointerleave', schedule);
+  frame.addEventListener('focusin', schedule);
+  frame.addEventListener('focusout', function(){ setTimeout(schedule, 0); });
+  document.addEventListener('visibilitychange', schedule);
+  schedule();
+})();
+
+/* lightbox */
+(function(){
+  var lb = document.getElementById('lb');
+  if (!lb) return;
+  var lbImg = lb.querySelector('img');
+  var closeBtn = lb.querySelector('.lb-close');
+  var opener = null;
+
+  var targets = document.querySelectorAll('.shots img:not([data-nozoom])');
+  targets.forEach(function(img){
+    img.tabIndex = 0;
+    img.setAttribute('role','button');
+    function open(){
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+      document.body.classList.add('lb-lock');
+      opener = img;
+      closeBtn.focus();
+    }
+    img.addEventListener('click', open);
+    img.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+    });
+  });
+
+  /* images excluded from zoom get a plain cursor */
+  document.querySelectorAll('.shots img[data-nozoom]').forEach(function(img){
+    img.style.cursor = 'default';
+  });
+
+  function close(){
+    lb.classList.remove('open');
+    document.body.classList.remove('lb-lock');
+    lbImg.src = '';
+    if (opener) { opener.focus(); opener = null; }
+  }
+  lb.addEventListener('click', close);
+  closeBtn.addEventListener('click', close);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && lb.classList.contains('open')) close();
+  });
+})();
+</script>
+
+<script>FeathecreaLanguage.save('en');
+document.querySelector('[data-set-lang="ja"], [data-lang="ja"]').addEventListener('click', function () {
+  FeathecreaLanguage.save('ja');
+  location.assign('./?lang=ja' + location.hash);
+});
+</script></body>
+</html>

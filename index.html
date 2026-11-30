@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>feathecrea — イメージを、形にしていく。</title>
 <link rel="canonical" href="https://feathecrea.com/">
+<link rel="alternate" hreflang="ja" href="https://feathecrea.com/">
+<link rel="alternate" hreflang="en" href="https://feathecrea.com/en.html">
+<title>feathecrea — イメージを、形にしていく。</title>
 <meta property="og:site_name" content="feathecrea">
 <meta property="og:title" content="feathecrea — イメージを、形にしていく。">
 <meta property="og:description" content="ゲームとアプリを企画から絵・音・実装まで一貫して手がける制作スタジオ。Games and apps by feathecrea.">
@@ -502,7 +504,16 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-off
   .work-preview a{flex-direction:row;align-items:center;font-size:15px}
 }
 </style>
-<script src="assets/site-language.js"></script>
+<script src="assets/site-language.js?v=20261130"></script>
+<script>
+if (new URLSearchParams(location.search).get('lang') === 'en') {
+  const target = new URL('en.html', location.href);
+  target.search = location.search;
+  target.searchParams.delete('lang');
+  target.hash = location.hash;
+  location.replace(target.href);
+}
+</script>
 </head>
 <body>
 
@@ -515,7 +526,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-off
       <div class="lang-switch" role="group" aria-label="Language / 言語">
         <button type="button" data-set-lang="ja">日本語</button>
         <button type="button" data-set-lang="en">English</button>
-      </div>
+      </div><noscript><style>.lang-switch,.lang{display:none}.rv{opacity:1;transform:none}</style><a href="./?lang=ja" lang="ja">日本語</a> / <a href="en.html" lang="en">English</a></noscript>
     </div>
     <div class="topright">
     <nav>
@@ -790,6 +801,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-off
         <h3 id="gloamwell-title" data-en="Gloamwell">洞窟探索</h3>
         <p data-en="Explore by lantern light and discover cave paintings inspired by four of my projects.">小さなランタンを手に、4つの作品を描いた洞窟壁画をめぐる。</p>
         <div class="store-links">
+          <a href="games/gloamwell/about.html" data-en="About Gloamwell">作品紹介</a>
           <a href="games/gloamwell/" data-en="Enter the cave">洞窟に入る</a>
         </div>
       </div>
@@ -1025,6 +1037,11 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-off
   document.querySelectorAll('[data-set-lang]').forEach(function(b){
     b.addEventListener('click',function(){
       var lang=b.getAttribute('data-set-lang');
+      if (lang === 'en') {
+        FeathecreaLanguage.save('en');
+        location.assign('en.html' + location.hash);
+        return;
+      }
       apply(lang);
     });
   });
