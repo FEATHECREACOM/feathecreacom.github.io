@@ -85,19 +85,19 @@
     const button = exclusionPanel.querySelector('button');
     button.disabled = Boolean(record?.exclusionSent);
     if (record?.excluded) {
-      status.textContent = record.exclusionSent ? 'このブラウザは集計から除外済みです。' :
-        'このブラウザの設定は保存しました。集計への反映を再試行します。';
+      status.textContent = record.exclusionSent ? 'このブラウザは除外済みです。' :
+        '反映待ちです。再試行します。';
       return;
     }
     const defeated = Object.values(record?.bosses ?? {}).filter(stage => stage === 2).length;
-    status.textContent = record ? `このブラウザでのボス撃破記録は${defeated}体です。` :
-      'このブラウザにはまだプレイ記録がありません。';
+    status.textContent = record ? `ボス撃破の記録は${defeated}体です。` :
+      'プレイ記録はまだありません。';
   }
   function refreshExclusionPanel() { return update(record => record).then(showExclusionStatus); }
   function showStorageError() {
     if (!exclusionPanel) return;
     exclusionPanel.querySelector('button').disabled = false;
-    exclusionPanel.querySelector('[role="status"]').textContent = 'ブラウザの設定を読み書きできませんでした。';
+    exclusionPanel.querySelector('[role="status"]').textContent = '設定にアクセスできませんでした。';
   }
   if (exclusionPanel) {
     const button = exclusionPanel.querySelector('button');
