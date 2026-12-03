@@ -1,6 +1,7 @@
 // Keep one anonymous installation record across game saves and concurrent tabs.
 (() => {
   const endpoint = document.currentScript.dataset.endpoint;
+  const exclusionPanel = document.getElementById('playtest-exclusion');
   let database;
   function openDatabase() {
     if (!database) database = new Promise((resolve, reject) => {
@@ -33,28 +34,41 @@
     if (!record) return;
     // Older tabs can acknowledge names without sending boss progress.
     const { id, named, revision, bosses, bossRevision = 0, bossSent = 0 } = record;
+    const { excluded, exclusionSent } = record;
     const bossPending = bossSent < bossRevision;
-    if (record.sent >= revision && !bossPending) return;
-    const payload = { id, named, revision };
-    if (bossPending) payload.bosses = bosses;
+    if (excluded ? exclusionSent : record.sent >= revision && !bossPending) return;
+    const payload = excluded ? { id, exclude:true } : { id, named, revision };
+    if (!excluded && bossPending) payload.bosses = bosses;
     try {
       const result = await fetch(endpoint, {method:'POST', credentials:'omit', referrerPolicy:'no-referrer',
         keepalive:true, headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
       if (!result.ok) throw Error('Pending');
-      await update(current => current?.id === id ? {
-        ...current,
-        sent:Math.max(current.sent, revision),
-        bossSent:Math.max(current.bossSent ?? 0, bossRevision)
-      } : null);
+      await update(current => {
+        if (current?.id !== id) return null;
+        if (excluded) return { ...current, exclusionSent:true };
+        return {
+          ...current,
+          sent:Math.max(current.sent, revision),
+          bossSent:Math.max(current.bossSent ?? 0, bossRevision)
+        };
+      });
     } catch {
       clearTimeout(timer);
       timer = setTimeout(retry, 60000);
     }
   }
-  function retry() { update(record => record).then(sync).catch(() => {}); }
+  function newRecord() { return {id:crypto.randomUUID(), named:false, revision:1, sent:0}; }
+  function retry() {
+    update(record => record).then(record => {
+      if (!exclusionPanel) return sync(record);
+      if (record?.excluded) return sync(record).then(refreshExclusionPanel);
+      showExclusionStatus(record);
+    }).catch(showStorageError);
+  }
   function record(named = false, boss, stage) {
     update(previous => {
-      const current = previous || {id:crypto.randomUUID(), named:false, revision:1, sent:0};
+      const current = previous || newRecord();
+      if (current.excluded) return current;
       if (named && !current.named) {
         current.named = true;
         current.revision++;
@@ -65,6 +79,38 @@
       }
       return current;
     }).then(sync).catch(() => {});
+  }
+  function showExclusionStatus(record) {
+    const status = exclusionPanel.querySelector('[role="status"]');
+    const button = exclusionPanel.querySelector('button');
+    button.disabled = Boolean(record?.exclusionSent);
+    if (record?.excluded) {
+      status.textContent = record.exclusionSent ? 'このブラウザは集計から除外済みです。' :
+        'このブラウザの設定は保存しました。集計への反映を再試行します。';
+      return;
+    }
+    const defeated = Object.values(record?.bosses ?? {}).filter(stage => stage === 2).length;
+    status.textContent = record ? `このブラウザでのボス撃破記録は${defeated}体です。` :
+      'このブラウザにはまだプレイ記録がありません。';
+  }
+  function refreshExclusionPanel() { return update(record => record).then(showExclusionStatus); }
+  function showStorageError() {
+    if (!exclusionPanel) return;
+    exclusionPanel.querySelector('button').disabled = false;
+    exclusionPanel.querySelector('[role="status"]').textContent = 'ブラウザの設定を読み書きできませんでした。';
+  }
+  if (exclusionPanel) {
+    const button = exclusionPanel.querySelector('button');
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      try {
+        const record = await update(previous => ({ ...(previous || newRecord()), excluded:true }));
+        await sync(record);
+        await refreshExclusionPanel();
+      } catch {
+        showStorageError();
+      }
+    });
   }
   window.playtestStats = {
     start:() => record(),
