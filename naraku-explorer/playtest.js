@@ -32,13 +32,16 @@
   let timer;
   async function sync(record) {
     if (!record) return;
-    // Older tabs can acknowledge names without sending boss progress.
+    // Older tabs can acknowledge names without sending newer progress fields.
     const { id, named, revision, bosses, bossRevision = 0, bossSent = 0 } = record;
+    const { milestones, milestoneRevision = 0, milestoneSent = 0 } = record;
     const { excluded, exclusionSent } = record;
     const bossPending = bossSent < bossRevision;
-    if (excluded ? exclusionSent : record.sent >= revision && !bossPending) return;
+    const milestonePending = milestoneSent < milestoneRevision;
+    if (excluded ? exclusionSent : record.sent >= revision && !bossPending && !milestonePending) return;
     const payload = excluded ? { id, exclude:true } : { id, named, revision };
     if (!excluded && bossPending) payload.bosses = bosses;
+    if (!excluded && milestonePending) payload.milestones = milestones;
     try {
       const result = await fetch(endpoint, {method:'POST', credentials:'omit', referrerPolicy:'no-referrer',
         keepalive:true, headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
@@ -49,7 +52,8 @@
         return {
           ...current,
           sent:Math.max(current.sent, revision),
-          bossSent:Math.max(current.bossSent ?? 0, bossRevision)
+          bossSent:Math.max(current.bossSent ?? 0, bossRevision),
+          milestoneSent:Math.max(current.milestoneSent ?? 0, milestoneRevision)
         };
       });
     } catch {
@@ -65,7 +69,7 @@
       showExclusionStatus(record);
     }).catch(showStorageError);
   }
-  function record(named = false, boss, stage) {
+  function record({ named = false, boss, stage, milestone } = {}) {
     update(previous => {
       const current = previous || newRecord();
       if (current.excluded) return current;
@@ -76,6 +80,10 @@
       if (boss && (current.bosses?.[boss] ?? 0) < stage) {
         current.bosses = { ...current.bosses, [boss]:stage };
         current.bossRevision = (current.bossRevision ?? 0) + 1;
+      }
+      if (milestone && !current.milestones?.includes(milestone)) {
+        current.milestones = [...(current.milestones ?? []), milestone];
+        current.milestoneRevision = current.milestones.length;
       }
       return current;
     }).then(sync).catch(() => {});
@@ -114,11 +122,14 @@
   }
   window.playtestStats = {
     start:() => record(),
-    nameSet:() => record(true),
-    bossStarted:boss => record(false, boss, 1),
-    bossDefeated:boss => record(false, boss, 2),
+    nameSet:() => record({ named:true }),
+    bossStarted:boss => record({ boss, stage:1 }),
+    bossDefeated:boss => record({ boss, stage:2 }),
+    dungeonEntered:() => record({ milestone:'dungeon_entered' }),
+    enemyDefeated:() => record({ milestone:'enemy_defeated' }),
+    firstFloorCleared:() => record({ milestone:'first_floor_cleared' }),
     // Compatibility with already cached game pages.
-    name:value => { if (value) record(true); }
+    name:value => { if (value) record({ named:true }); }
   };
   addEventListener('online',retry);
   retry();
