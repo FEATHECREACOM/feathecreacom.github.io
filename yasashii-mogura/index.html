@@ -203,7 +203,7 @@
 <div id="end"><div id="endPic"><img id="endDeer" src="i/deer0.png" alt=""><img id="endImg" src="i/sleep.png" alt=""></div><div id="endTitle" data-t="title">やさしいもぐら</div><div id="endThanks" data-t="thanks">Thank you for playing!</div><button id="endBack" class="card" data-t="back">もどる</button></div>
 <div id="result" class="sheet"><div class="panel card">
   <h2 id="resTitle">きょうの発見</h2><div id="resGrid"></div><div id="resNote" class="note"></div>
-  <div class="btns"><button id="resNext" class="card big" data-t="next">つぎの場所へ</button><button id="resEx" class="card big" style="display:none">？？？</button><button id="resBook" class="card" data-t="book">ずかん</button><button id="resHome" class="card" data-t="toTitle">タイトルへ</button><button id="resExT" class="card sub" data-t="exTest">EXステージ（確認用）</button></div>
+  <div class="btns"><button id="resNext" class="card big" data-t="next">つぎの場所へ</button><button id="resEx" class="card big" style="display:none">？？？</button><button id="resBook" class="card" data-t="book">ずかん</button><button id="resHome" class="card" data-t="toTitle">タイトルへ</button></div>
 </div></div>
 <div id="book" class="sheet"><div class="panel card">
   <h2 data-t="book">ずかん</h2><div id="bookNote" class="note"></div><div id="bookGrid"></div>
@@ -855,7 +855,8 @@ function placeBase(x, y){ stickCx = x; stickCy = y; stickBase.style.left = x + '
 function moveKnob(dx, dy){ stickKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
 function stickReset(){ stickId = null; stickX = 0; flickJump = false; stickZone.classList.remove('on'); moveKnob(0, 0); if (save.stickFix){ const [x, y] = stickHome(); placeBase(x, y); } }
 stickZone.addEventListener('pointerdown', e => {
-  e.preventDefault(); initAudio(); dropHint(); if (stickId !== null) return; lowT = performance.now();
+  e.preventDefault(); initAudio(); dropHint(); if (stickId !== null) stickReset();   /* 前の指が離れた合図を取りこぼしていても、新しく触った指をスティックにする */
+  lowT = performance.now();
   stickId = e.pointerId; try { stickZone.setPointerCapture(e.pointerId); } catch (_) {}
   const r = stickZone.getBoundingClientRect();
   if (save.stickFix){ const [x, y] = stickHome(); placeBase(x, y); } else placeBase(e.clientX - r.left, e.clientY - r.top);
@@ -874,7 +875,12 @@ function stickMove(e){
 }
 stickZone.addEventListener('pointermove', stickMove);
 const stickUp = e => { if (e.pointerId === stickId) stickReset(); };
-stickZone.addEventListener('pointerup', stickUp); stickZone.addEventListener('pointercancel', stickUp);
+stickZone.addEventListener('pointerup', stickUp); stickZone.addEventListener('pointercancel', stickUp); stickZone.addEventListener('lostpointercapture', stickUp);
+/* iPhoneのSafariは、端からのスワイプや通知などでタッチを打ち切ることがある。指が1本も触れていなければ、スティックを放す */
+window.addEventListener('pointerup', stickUp); window.addEventListener('pointercancel', stickUp);
+const allUp = e => { if (!e.touches || e.touches.length === 0){ if (stickId !== null) stickReset(); } };
+window.addEventListener('touchend', allUp, {passive: true}); window.addEventListener('touchcancel', allUp, {passive: true});
+document.addEventListener('visibilitychange', () => { if (document.hidden){ stickReset(); ptr.down = false; } }); window.addEventListener('pagehide', () => { stickReset(); ptr.down = false; });
 function applyControls(){
   document.body.classList.toggle('lefty', save.hand === 'R'); document.body.classList.toggle('stickFix', !!save.stickFix); document.body.style.setProperty('--cs', csScale());
   const tog = (id, on) => document.getElementById(id).classList.toggle('on', on);
@@ -1694,7 +1700,7 @@ function showResults(all){
     resGrid.appendChild(c);
   }
   const full = count50() >= TOTAL; resNote.textContent = (full ? T('complete') + '  ' + T('bookN', count50()) : T('bookN', count50())) + (stage.holes ? '\n' + T('resHoles', stage.holes) : '') + (stage.bugs ? '\n' + T('resBugs', stage.bugs) : '');
-  document.getElementById('resNext').style.display = full ? 'none' : ''; document.getElementById('resEx').style.display = full ? '' : 'none'; document.getElementById('resExT').style.display = full ? 'none' : '';
+  document.getElementById('resNext').style.display = full ? 'none' : ''; document.getElementById('resEx').style.display = full ? '' : 'none';
   if (full && all) for (let i = 0; i < 3; i++) setTimeout(() => sfx('get', 0.5, 1 + i * 0.12), 500 + i * 180);
   resEl.classList.add('on');
 }
@@ -1788,7 +1794,7 @@ click('confYes', () => {
   bookEl.classList.remove('on'); if (titleEl.classList.contains('on')) showTitle(); else goStage('normal');
 });
 click('home', () => { if (!ended && !paused && stage.type === 'normal') showResults(false); else if (stage.type === 'ex' && !ended) pageTurn(showTitle); });
-click('resNext', () => goStage('normal')); click('resBook', () => showBook()); click('resEx', () => goStage('ex')); click('resExT', () => goStage('ex')); click('resHome', () => pageTurn(showTitle));
+click('resNext', () => goStage('normal')); click('resBook', () => showBook()); click('resEx', () => goStage('ex')); click('resHome', () => pageTurn(showTitle));
 
 // ---------- 掘る・盛るの操作 ----------
 let emptyT = 0, taughtAdd = false;
