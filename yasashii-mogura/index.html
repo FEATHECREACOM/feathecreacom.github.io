@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>やさしいもぐら 試作8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#3e180c;--paper:#fff8ea;--soil:#c98f5f}
+  html,body{margin:0;height:100%;overflow:hidden;background:#dff0ee;color:var(--ink);
+    font-family:"Zen Maru Gothic",-apple-system,BlinkMacSystemFont,"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:700;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:none}
+  body.ended #c{cursor:default}
+  .fly{position:fixed;z-index:9;pointer-events:none;object-fit:contain}
+  #bookBtn.bump{animation:bump .3s}
+  @keyframes bump{40%{transform:scale(1.25)}}
+  #bubble.pop{animation:bpop .28s ease-out}
+  @keyframes bpop{0%{scale:.6}70%{scale:1.07}100%{scale:1}}
+  #bubble .hid{opacity:0}
+  #paper{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:.55;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .38  0 0 0 0 .28  .42 0 0 0 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  .card{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 rgba(62,24,12,.25)}
+  #gear{display:block;font-size:13px;line-height:1.2;text-align:center}#gear:empty{display:none}
+  #hud{position:fixed;left:12px;top:10px;padding:6px 14px;font-size:14px;line-height:1.5;pointer-events:none;z-index:6}
+  #hud b{font-size:18px}
+  .tbtn{position:fixed;top:10px;height:40px;padding:0 14px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;z-index:8;transition:opacity 1s}
+  #home{right:12px}
+  #bookBtn{right:92px}
+  #setBtn{right:180px;width:44px;padding:0;display:flex;align-items:center;justify-content:center}
+  body.auto #modes{display:none}
+  body.ended .tbtn, body.ended #hud, body.ended #modes, body.ended .pad{opacity:0;pointer-events:none}
+  .sweat{position:fixed;width:28px;height:auto;pointer-events:none;z-index:5;transform-origin:0 100%;animation:sweat .65s ease-out forwards}
+  @keyframes sweat{0%{transform:translate(0,-100%) scale(calc(.35 * var(--fx)),.35);opacity:0}25%{transform:translate(0,-100%) scale(calc(1.1 * var(--fx)),1.1);opacity:1}60%{transform:translate(calc(3px * var(--fx)),calc(-100% - 3px)) scale(var(--fx),1);opacity:1}100%{transform:translate(calc(6px * var(--fx)),calc(-100% - 6px)) scale(var(--fx),1);opacity:0}}
+  #ban{position:fixed;left:0;top:0;font-size:22px;pointer-events:none;z-index:6;opacity:0;transition:opacity .15s;filter:drop-shadow(0 0 2px #fff)}
+  .lb{position:fixed;left:0;right:0;height:10vh;background:#1b0f0a;z-index:8;pointer-events:none;transition:transform 1s ease}
+  #lbT{top:0;transform:translateY(-101%)} #lbB{bottom:0;transform:translateY(101%)} body.lbox #lbT, body.lbox #lbB{transform:none}
+  body.cine .tbtn, body.cine #hud, body.cine #modes, body.cine .pad, body.cine #hint{opacity:0 !important;pointer-events:none}
+  body.exStage #hud{display:none}
+  #bubble.big{font-size:30px;padding:6px 20px;line-height:1.3}
+  .newb{position:absolute;right:-8px;top:-10px;background:#e2574c;color:#fff;font-size:11px;padding:2px 7px;border-radius:10px;border:2px solid #3e180c;line-height:1.3}
+  .bslot.newglow{animation:newglow 1.2s ease-in-out infinite}
+  @keyframes newglow{0%,100%{box-shadow:0 0 0 0 rgba(255,200,80,0)}50%{box-shadow:0 0 0 6px rgba(255,200,80,.75)}}
+  #noseArr{position:fixed;left:0;top:0;width:14px;height:14px;opacity:0;pointer-events:none;z-index:4;transition:opacity .3s;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff)}#noseArr svg{display:block;width:100%;height:100%}
+  #nose{position:fixed;left:0;top:0;font-size:20px;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;opacity:0;pointer-events:none;z-index:4;transition:opacity .3s}
+  .sheet{position:fixed;inset:0;background:rgba(62,24,12,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:14px}
+  .sheet.on{display:flex}
+  #guide{z-index:40}#conf{z-index:45}#gList{display:flex;flex-direction:column;gap:10px;margin:6px 0 14px}
+  .gRow{display:flex;align-items:center;gap:12px;text-align:left;font-size:14px;line-height:1.45}.gRow svg{flex:0 0 64px;width:64px;height:52px}
+  .panel{width:min(560px,100%);max-height:100%;overflow:auto;padding:16px 16px 18px;position:relative;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+  .panel h2{margin:0 0 4px;font-size:20px;text-align:center}
+  .note{text-align:center;font-size:13px;opacity:.75;margin:6px 0 10px}#resNote{white-space:pre-line}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+  .btns button, #dClose, #endBack{font:inherit;color:var(--ink);padding:9px 16px;cursor:pointer;font-size:15px}
+  .btns .big{background:#ffe39a;font-size:17px;padding:10px 22px}
+  .btns .sub{font-size:12px;opacity:.75;box-shadow:none;border-style:dashed}
+  #resGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+  .rcard{display:grid;grid-template-columns:48px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;background:#fff;border:2px solid rgba(62,24,12,.35);border-radius:12px;padding:7px 8px;animation:pon .35s backwards}
+  .rcard:nth-child(2){animation-delay:.08s}.rcard:nth-child(3){animation-delay:.16s}.rcard:nth-child(4){animation-delay:.24s}.rcard:nth-child(5){animation-delay:.32s}.rcard:nth-child(6){animation-delay:.4s}.rcard:nth-child(7){animation-delay:.48s}.rcard:nth-child(8){animation-delay:.56s}.rcard:nth-child(9){animation-delay:.64s}.rcard:nth-child(10){animation-delay:.72s}
+  @keyframes pon{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+  .rcard img,.rcard .q{grid-row:1 / 3;width:48px;height:48px;object-fit:contain;display:flex;align-items:center;justify-content:center;font-size:24px;opacity:.9}
+  .rcard .rn{font-size:14px;line-height:1.3}.rcard .rl{font-size:11px;font-weight:500;line-height:1.35;opacity:.8}
+  .rcard.broken img{filter:grayscale(1);opacity:.45}.rcard.none{opacity:.55}
+  #bookGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}   /* 絵の元の大きさで列が広がらないように */
+  .bslot{aspect-ratio:1;min-width:0;min-height:0;overflow:hidden;position:relative;background:#fff;border:2px solid rgba(62,24,12,.3);border-radius:10px;font:inherit;color:rgba(62,24,12,.35);font-size:20px;padding:4px;display:flex;align-items:center;justify-content:center}
+  .bslot.got{cursor:pointer;border-color:var(--ink)}
+  .bslot img{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;display:block}
+  .bslot i{position:absolute;left:4px;top:2px;font-size:9px;font-style:normal;color:rgba(62,24,12,.55)}
+  .bslot.last{border-style:dashed}
+  #detail{position:fixed;inset:0;background:rgba(62,24,12,.5);display:none;align-items:center;justify-content:center;z-index:31;padding:20px}
+  #detail.on{display:flex}
+  .dcard{width:min(320px,100%);padding:18px;text-align:center}
+  .dcard img{width:150px;height:150px;object-fit:contain}
+  .dpic{position:relative;display:inline-block;width:150px;height:150px}.dpic #dImg{position:relative;z-index:1}
+  .dpic .fx{position:absolute;pointer-events:none}
+  .dpic.anchor #dImg{transform-origin:49% 17%;animation:dswing 3.7s ease-in-out infinite}@keyframes dswing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+  .dpic.statue #dImg{transform-origin:50% 100%;animation:dbreath 3s ease-in-out infinite}@keyframes dbreath{0%,100%{transform:scale(1,1)}50%{transform:scale(.993,1.025)}}
+  .dpic .zz{right:-6px;top:6px;font-size:20px;font-weight:900;color:#3e180c;text-shadow:0 0 3px #fff,0 0 3px #fff;opacity:0;animation:dz 3.6s linear infinite;z-index:2}
+  @keyframes dz{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(14px,-34px) scale(1.15);opacity:0}}
+  .dpic .star{left:98%;top:24.5%;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:2;animation:dstar 3.2s ease-in-out infinite;background:radial-gradient(circle,rgba(255,250,215,.95) 0,rgba(255,236,150,.4) 35%,rgba(255,236,150,0) 70%)}
+  .dpic .star::after{content:'';position:absolute;inset:3px;background:#fffdf2;clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%)}
+  @keyframes dstar{0%,60%,100%{transform:scale(0) rotate(0)}75%{transform:scale(1) rotate(45deg)}90%{transform:scale(0) rotate(90deg)}}
+  .dpic .seye{left:89.5px;top:57.8px;width:28px;height:28px;margin:-14px 0 0 -14px;z-index:2;animation:dseyein 1s ease-out .35s both}
+  .dpic .seye img{width:28px !important;height:28px !important;display:block;animation:dlook 6.5s ease-in-out 1.2s infinite}
+  @keyframes dseyein{0%{transform:scale(.05);opacity:0}100%{transform:scale(1);opacity:1}}
+  @keyframes dlook{0%,8%{transform:translate(0,0)}16%,30%{transform:translate(-3.5px,.8px)}40%,54%{transform:translate(3.5px,0)}62%{transform:translate(0,0) scale(1)}70%,88%{transform:translate(0,0) scale(1.14)}96%,100%{transform:translate(0,0) scale(1)}}
+  .dpic .abody img{width:70px;height:auto;display:block}.dpic .abody .neck{position:absolute;left:-26px;top:33.4%;height:34.1%;width:28px;background:#feb295;z-index:1}
+  .dpic .abody{left:134px;top:67px;width:70px;height:auto;z-index:0;transform-origin:0 50.5%;opacity:0;animation:dammo 6s ease-in-out infinite}
+  @keyframes dammo{0%,26%,100%{transform:rotate(-15deg) translateX(-40px);opacity:0}36%,84%{transform:rotate(-15deg) translateX(6px);opacity:1}52%{transform:rotate(-25deg) translateX(6px);opacity:1}68%{transform:rotate(-5deg) translateX(6px);opacity:1}92%{transform:rotate(-15deg) translateX(-40px);opacity:0}}
+  #dName{font-size:18px;margin-top:6px}#dLine{font-size:14px;font-weight:500;margin:6px 0 14px;line-height:1.6}
+  .panel.small{width:min(380px,100%)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 4px;font-size:15px}
+  .row input[type=range]{flex:1;accent-color:#c98f5f;height:28px}
+  .seg{display:flex;gap:6px}.seg button{font:inherit;color:var(--ink);padding:6px 12px;cursor:pointer;font-size:14px}.seg button.on{background:#ffe39a}
+  .bcat{grid-column:1 / -1;font-size:13px;margin:8px 2px 0;opacity:.8}
+  .nakama{grid-column:1 / -1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .nk{background:#fff;border:2px solid rgba(62,24,12,.3);border-radius:10px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+  .nk img,.nk .nkhole{width:78%;max-width:72px;aspect-ratio:1.3;object-fit:contain;filter:grayscale(1);opacity:.35}
+  .nk .nkhole{display:block;border-radius:50%;background:radial-gradient(ellipse at 50% 60%,#5a3a26 0 45%,#9a7656 47% 62%,transparent 64%)}
+  .nk.got img,.nk.got .nkhole{filter:none;opacity:1}
+  .nk b{font-size:16px}.nk i{font-style:normal;font-size:11px;opacity:.75;text-align:center;overflow-wrap:anywhere}
+  #title{position:fixed;inset:0;z-index:25;background:#fbf1dc;display:none;align-items:center;justify-content:center;text-align:center;
+    background-image:radial-gradient(circle at 50% 30%,#fffaf0 0,#fbf1dc 60%,#f1e2c4 100%)}
+  #title.on{display:flex}
+  .tin{width:min(420px,92vw)}
+  .tart{position:relative;height:210px;margin:0 auto 6px;width:min(360px,90vw)}
+  .tart .tg{position:absolute;left:-10%;right:-10%;bottom:0;height:54px;background:#c98f5f;border:3px solid var(--ink);border-radius:60% 60% 0 0 / 100% 100% 0 0;box-shadow:inset 0 9px 0 #a4c96f}
+  .tart .t1{position:absolute;left:2%;bottom:38px;width:118px}.tart .t2{position:absolute;right:4%;bottom:40px;width:86px;z-index:2}
+  .tart .t3{position:absolute;right:20%;top:8px;width:46px;animation:flut 2.6s ease-in-out infinite}
+  @keyframes flut{50%{transform:translate(-10px,10px) rotate(-8deg)}}
+  .tart .tm{position:absolute;left:50%;bottom:36px;width:190px;margin-left:-95px;z-index:3;animation:tbob 2.4s ease-in-out infinite}
+  @keyframes tbob{50%{transform:translateY(-4px)}}
+  .tm img{display:block;width:100%}.tm .ta{position:absolute;left:34.3%;top:34%;width:31.4%;transform-origin:60% 20%;animation:wave 1.6s ease-in-out infinite}
+  @keyframes wave{50%{transform:rotate(-22deg)}}
+  #title h1{font-size:38px;letter-spacing:.1em;margin:6px 0 12px;color:#5a3a2a}#title h1.long{font-size:30px;letter-spacing:.02em}#endTitle.long{font-size:30px;letter-spacing:.03em}
+  .tl{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:min(330px,88vw);margin:0 auto 16px}
+  .tl button{font:inherit;color:var(--ink);cursor:pointer;font-size:14px;padding:8px 2px;min-height:38px;opacity:.75}.tl button.on{background:#ffe39a;opacity:1}
+  .tb{display:flex;flex-direction:column;gap:10px;align-items:center}
+  .tb button{font:inherit;color:var(--ink);cursor:pointer;font-size:16px;padding:9px 0;width:200px}.tb .big{background:#ffe39a;font-size:19px;padding:12px 0}
+  .tfoot{margin-top:18px;font-size:12px;font-weight:500;opacity:.6}
+  #door{position:fixed;inset:0;z-index:22;background:#fbf1dc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .6s}
+  #door.on{opacity:1}
+  #doorDay{font-size:40px;color:#5a3a2a;letter-spacing:.12em}#doorSky{font-size:16px;font-weight:500;color:#9a8474}
+  #flip{position:fixed;inset:0;z-index:40;pointer-events:none;background:linear-gradient(90deg,rgba(62,24,12,.35) 0,#f1e2c4 3%,#fbf1dc 30%,#fffaf0 100%);transform:translateX(104%)}
+  #flip.go{animation:flip .78s ease-in-out}
+  @keyframes flip{0%{transform:translateX(104%)}45%,55%{transform:translateX(0)}100%{transform:translateX(-104%)}}
+  #endBack{opacity:0;transition:opacity 1.5s;pointer-events:none;margin-top:18px;background:#fff}
+  #endBack.show{opacity:.7;pointer-events:auto}
+  #hint{position:fixed;left:0;right:0;top:66px;text-align:center;font-size:13px;transition:opacity .8s;padding:0 12px;pointer-events:none;z-index:6}
+  #hint span{background:rgba(255,248,234,.9);padding:5px 12px;border-radius:14px;display:inline-block;line-height:1.5;border:2px solid rgba(62,24,12,.5)}
+  body.touch #hint{display:none}
+  #toast{position:fixed;left:0;right:0;top:112px;text-align:center;font-size:15px;opacity:0;transition:opacity .4s;pointer-events:none;padding:0 12px;z-index:6}
+  #toast span{background:var(--ink);color:#fff6e6;padding:8px 16px;border-radius:16px;display:inline-block}
+  #bubble{position:fixed;left:0;top:0;max-width:min(270px,78vw);background:#fffdf6;color:var(--ink);border:2.5px solid var(--ink);border-radius:20px;padding:9px 15px;font-size:15px;line-height:1.55;white-space:pre-line;
+    opacity:0;transition:opacity .25s;pointer-events:none;z-index:5;will-change:transform}
+  #bubble{transform-origin:50% 100%}
+  #bubble::after{content:"";position:absolute;left:var(--tail,50%);bottom:-11px;width:16px;height:16px;background:#fffdf6;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:translateX(-50%) rotate(45deg);border-radius:0 0 4px 0}
+  #tick{position:fixed;left:0;top:0;font-size:20px;color:var(--ink);text-shadow:0 0 4px #fff,0 0 4px #fff;opacity:0;pointer-events:none;z-index:4}
+  #tick.pop{animation:tickpop .32s ease-out}
+  @keyframes tickpop{0%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-22px}}
+  /* ほる・もる */
+  #modes{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;z-index:7}
+  .mode{width:104px;height:66px;padding:4px 6px 6px;color:var(--ink);font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    opacity:.62;transform:scale(.92);transition:transform .15s,opacity .15s,background .15s;position:relative}
+  .mode svg{width:30px;height:26px}
+  .mode.on{opacity:1;transform:scale(1.06);background:#ffe39a}
+  .mode .key{position:absolute;right:6px;top:4px;font-size:10px;border:1.5px solid var(--ink);border-radius:5px;padding:0 4px;opacity:.6}
+  body.touch .mode .key{display:none}
+  #soilBar{width:74px;height:8px;border-radius:5px;background:rgba(62,24,12,.18);overflow:hidden;border:1.5px solid var(--ink)}
+  #soilBar i{display:block;height:100%;width:0;background:var(--soil)}
+  .mode.empty{animation:shake .3s}
+  @keyframes shake{25%{margin-left:-5px}75%{margin-left:5px}}
+  .pad{display:none}
+  body{--cs:1}
+  .touchOnly{display:none}body.touch .touchOnly{display:flex}
+  .row.col{flex-direction:column;align-items:flex-start;gap:6px}
+  /* 左手で移動・ジャンプ、右手で掘る（左右反対にもできる） */
+  #stickZone{position:fixed;bottom:0;left:0;width:max(170px, calc(40vw * (0.5 + var(--cs) / 2)));height:max(170px, calc(35vh * (0.5 + var(--cs) / 2)));z-index:7;touch-action:none}   /* スティックが出るのは左下だけ（それ以外は掘る・盛る） */
+  body.touch #stickZone{display:block}
+  body.lefty #stickZone{left:auto;right:0}
+  #stickBase{position:absolute;width:calc(118px * var(--cs));height:calc(118px * var(--cs));margin:calc(-59px * var(--cs)) 0 0 calc(-59px * var(--cs));border-radius:50%;background:rgba(255,248,234,.38);border:2.5px solid rgba(62,24,12,.55);opacity:0;transition:opacity .15s;pointer-events:none}
+  #stickZone.on #stickBase, body.stickFix #stickBase{opacity:1}
+  #stickKnob{position:absolute;left:50%;top:50%;width:calc(52px * var(--cs));height:calc(52px * var(--cs));margin:calc(-26px * var(--cs)) 0 0 calc(-26px * var(--cs));border-radius:50%;background:rgba(255,248,234,.9);border:2.5px solid var(--ink)}
+  body.touch #modes{left:auto;right:14px;transform:none;bottom:18px;flex-direction:column}
+  body.touch.lefty #modes{right:auto;left:14px}
+  .pbtn{width:66px;height:66px;border-radius:50%;background:rgba(255,248,234,.8);border:2.5px solid var(--ink);color:var(--ink);font-size:24px;display:flex;align-items:center;justify-content:center;padding:0;touch-action:none;font-family:inherit}
+  .pbtn.act{background:#ffe39a}
+  #end{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity 4.5s ease-in;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:20;text-align:center}
+  #end.on{opacity:1;pointer-events:auto}
+  #endTitle{font-size:36px;color:#5a3a2a;letter-spacing:.12em;opacity:0;transition:opacity 2.2s}
+  #endThanks{font-size:16px;font-weight:500;color:#9a8474;letter-spacing:.08em;opacity:0;transition:opacity 2.2s}
+  #endPic{position:relative;display:none;width:min(560px,100vw,92vh)}#end.good #endPic{display:block}#endDeer{position:absolute;left:81.5%;top:50%;width:17%;height:auto;opacity:0;transition:opacity 2.4s}#endPic.show #endDeer{opacity:1}#endPic #endImg{position:relative;width:64%;margin-left:18%}   /* もぐらは少し左、しかは右どなりで見守る */
+  #endPic .zz{position:absolute;width:12%;height:auto;opacity:0;transition:opacity 2.4s}#endPic.show .zz{opacity:1}
+  #endImg{display:none;width:min(300px,64vw,52vh);height:auto;opacity:0;transition:opacity 2.4s;margin-bottom:-6px}#end.good #endImg{display:block}
+  #end.good{background:#fff8ec;transition:opacity 2.8s ease-in-out}
+  #end .show{opacity:1}
+  #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:40;background:#fff8ea}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+<div id="paper"></div>
+<div id="hud" class="card"><span data-t="found">みつけた</span> <b id="foundN">0</b>/<span id="foundT">10</span> <span id="gear"></span></div>
+<button id="bookBtn" class="card tbtn" data-t="book">ずかん</button>
+<button id="setBtn" class="card tbtn" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3e180c" stroke-width="2" stroke-linejoin="round"><path d="M18.88 9.87 L21.46 10.38 L21.46 13.62 L18.88 14.13 L18.37 15.36 L19.84 17.54 L17.54 19.84 L15.36 18.37 L14.13 18.88 L13.62 21.46 L10.38 21.46 L9.87 18.88 L8.64 18.37 L6.46 19.84 L4.16 17.54 L5.63 15.36 L5.12 14.13 L2.54 13.62 L2.54 10.38 L5.12 9.87 L5.63 8.64 L4.16 6.46 L6.46 4.16 L8.64 5.63 L9.87 5.12 L10.38 2.54 L13.62 2.54 L14.13 5.12 L15.36 5.63 L17.54 4.16 L19.84 6.46 L18.37 8.64Z" fill="#f3e3c3"/><circle cx="12" cy="12" r="3"/></svg></button>
+<button id="home" class="card tbtn" data-t="home">かえる</button>
+<div id="hint"><span data-t="hint">A・D で移動／スペースでジャンプ／E で「ほる」「もる」を切り替え</span></div>
+<div id="toast"><span id="toastText"></span></div>
+<div id="bubble"></div>
+<div id="tick" data-t="tick">チッ</div>
+<div id="lbT" class="lb"></div><div id="lbB" class="lb"></div>
+<div id="nose">？</div>
+<div id="ban">🚫</div>
+<div id="noseArr"><svg viewBox="0 0 20 20"><path d="M5 3.5 L16.5 10 L5 16.5 Q7.5 10 5 3.5Z" fill="#3e180c" stroke="#3e180c" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+<div id="modes">
+  <button class="mode card on" id="mDig"><span class="key">E</span>
+    <svg viewBox="0 0 30 26" fill="none" stroke="#3e180c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22c-3-7-1-13 2-17 2 5 2 10 1 16zM13 23c-2-8-1-15 2-20 3 5 3 13 1 20zM21 22c-1-7 0-12 3-16 2 5 1 11-1 16z" fill="#ffe9cf"/></svg><span data-t="dig">ほる</span></button>
+  <button class="mode card" id="mAdd"><span class="key">E</span>
+    <svg viewBox="0 0 30 26" fill="none" stroke="#3e180c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22c2-9 6-14 12-14s10 5 12 14z" fill="#c98f5f"/><path d="M11 15h.1M17 12h.1M19 18h.1"/></svg><span data-t="fill">もる</span></button>
+</div>
+<div id="stickZone" class="pad"><div id="stickBase"><div id="stickKnob"></div></div></div>
+<div id="end"><div id="endPic"><img id="endDeer" src="i/deer0.png" alt=""><img id="endImg" src="i/sleep.png" alt=""></div><div id="endTitle" data-t="title">やさしいもぐら</div><div id="endThanks" data-t="thanks">Thank you for playing!</div><button id="endBack" class="card" data-t="back">もどる</button></div>
+<div id="result" class="sheet"><div class="panel card">
+  <h2 id="resTitle">きょうの発見</h2><div id="resGrid"></div><div id="resNote" class="note"></div>
+  <div class="btns"><button id="resNext" class="card big" data-t="next">つぎの場所へ</button><button id="resEx" class="card big" style="display:none">？？？</button><button id="resBook" class="card" data-t="book">ずかん</button><button id="resHome" class="card" data-t="toTitle">タイトルへ</button><button id="resExT" class="card sub" data-t="exTest">EXステージ（確認用）</button></div>
+</div></div>
+<div id="book" class="sheet"><div class="panel card">
+  <h2 data-t="book">ずかん</h2><div id="bookNote" class="note"></div><div id="bookGrid"></div>
+  <div class="btns"><button id="bookEx" class="card big" style="display:none">？？？</button><button id="bookClose" class="card big" data-t="close">とじる</button><button id="bookReset" class="card sub" data-t="resetBook">ずかんをリセット</button></div>
+  <div id="detail"><div class="dcard card"><div id="dPic" class="dpic"><img id="dImg" alt=""></div><div id="dName"></div><div id="dLine"></div><button id="dClose" class="card" data-t="close">とじる</button></div></div>
+</div></div>
+<div id="set" class="sheet"><div class="panel card small">
+  <h2 data-t="settings">せってい</h2>
+  <label class="row"><span data-t="music">音楽</span><input id="volM" type="range" min="0" max="100" step="5"></label>
+  <label class="row"><span data-t="sound">効果音</span><input id="volS" type="range" min="0" max="100" step="5"></label>
+  <div class="row col touchOnly"><span data-t="handSet">操作の左右</span><span class="seg"><button id="hL" class="card" type="button" data-t="handL">左手で移動</button><button id="hR" class="card" type="button" data-t="handR">右手で移動</button></span></div>
+  <div class="row touchOnly"><span data-t="sizeSet">ボタンの大きさ</span><span class="seg"><button id="cs0" class="card" type="button" data-t="sizeS">小</button><button id="cs1" class="card" type="button" data-t="sizeM">中</button><button id="cs2" class="card" type="button" data-t="sizeL">大</button></span></div>
+  <div class="row col touchOnly"><span data-t="stickSet">スティック</span><span class="seg"><button id="sFree" class="card" type="button" data-t="stickFree">さわった場所に出る</button><button id="sFix" class="card" type="button" data-t="stickFix">位置を固定</button></span></div>
+  <div class="row"><span data-t="modeSet">ほる・もる</span><span class="seg"><button id="mAuto" class="card" type="button" data-t="auto">自動</button><button id="mManual" class="card" type="button" data-t="manual">手動</button></span></div>
+  <div class="row"><span data-t="guide">あそびかた</span><span class="seg"><button id="gOpen" class="card" type="button" data-t="view">みる</button></span></div>
+  <div class="btns"><button id="setClose" class="card big" data-t="close">とじる</button></div>
+</div></div>
+<div id="conf" class="sheet"><div class="panel card small"><p id="confMsg" style="white-space:pre-line;text-align:center;line-height:1.6;margin:6px 0 16px"></p><div class="btns"><button id="confNo" class="card big" data-t="cancel">やめる</button><button id="confYes" class="card sub" data-t="resetDo">リセットする</button></div></div></div>
+<div id="guide" class="sheet"><div class="panel card small"><h2 data-t="guide">あそびかた</h2><div id="gList"></div><div class="btns"><button id="gGo" class="card big">はじめる</button></div></div></div>
+<div id="title" class="on"><div class="tin">
+  <div class="tart"><img class="t1" src="i/tree.png" alt=""><img class="t2" src="i/flowers.png" alt=""><div class="tm"><img src="i/mole_body.png" alt=""><img class="ta" src="i/mole_arm.png" alt=""></div><img class="t3" src="i/butterfly.png" alt=""><div class="tg"></div></div>
+  <h1 data-t="title">やさしいもぐら</h1>
+  <div class="tl" id="tLang" aria-label="Language"></div>
+  <div class="tb"><button id="tStart" class="card big" data-t="start">はじめる</button><button id="tEx" class="card big" style="display:none">？？？</button><button id="tBook" class="card" data-t="book">ずかん</button><button id="tSet" class="card" data-t="settings">せってい</button></div>
+  <div class="tfoot">© 2026 feathecrea</div>
+</div></div>
+<div id="door"><div id="doorDay"></div><div id="doorSky"></div></div>
+<div id="flip"></div>
+<div id="err">3Dライブラリを読み込めませんでした。通信状況を確認して、もう一度開いてみてください。</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+'use strict';
+if (!window.THREE) { document.getElementById('err').style.display = 'flex'; return; }
+const INK = '#3e180c';
+
+// ---------- 土の場 ----------
+const CS = 0.25, WU = 56, HU = 168, BASE = 16;   // とくべつなひは地面を高く作って、70m掘れるようにする   // BASE より下は EXステージで底が抜けたあとだけ使う
+const NX = Math.round(WU / CS) + 1, NY = Math.round(HU / CS) + 1;
+const SOFT = 0.5;
+let floorY = BASE + 1;
+const floorJ = () => Math.ceil(floorY / CS) + 1;
+let BR = 0.80, digRate = 5, pathStr = 0.35, reach = 7, hasPick = false;
+const F = new Float32Array(NX * NY), F0 = new Float32Array(NX * NY);
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+let hA = 0, hB = 0, hP = 0, caves = [];
+/* 地表の草の層は掘れない（もぐらが人の落ちる穴を開けないように）。地上まで開いた穴は、もって埋められる */
+const CRUST = 0.45; let holes = [], holeScanT = 0, crustFree = false, startY = null;
+const crustOn = () => !INS && !!stage && stage.type !== 'ex' && !crustFree;
+// とくべつなひ：地表近くの横穴と、地雷から真下への縦穴だけが掘れる（INS > 0 の所）
+const EXL = {x0: 8, mineX: 44, colW: 1.0, band: 1.4, depth: 150};
+const exYc = x => heightAt(x) - 1.7;   // 横穴の中心（天井の土は薄め）
+const exMineY = () => heightAt(EXL.mineX) - 0.95;   // 地雷の上の面が、地表から30〜40cm下
+let INS = null; const HARD = new Float32Array(NX * NY);
+function exInside(x, y){
+  const yc = exYc(x), band = Math.min(EXL.band - Math.abs(y - yc), x - (EXL.x0 - 1.2), EXL.mineX + EXL.colW - x);
+  const top = exYc(EXL.mineX) + EXL.band, bot = exMineY() - EXL.depth - 1.7, col = Math.min(EXL.colW - Math.abs(x - EXL.mineX), top - y, y - bot);
+  const base = Math.max(band, col);
+  /* 地雷の下の「支えの土」（突き当たりから地雷の右はしまで、地雷の底より下）：見つける前・セリフ中・逃げると決めたあとは全部掘れない。選ぶ段階は真下のまん中だけ掘れる */
+  if (!exOpen && x > EXL.mineX - 1.1 && x < EXL.mineX + 0.95 && y < exMineY() - 0.45 && (!bomb || bomb.state === 'buried' || bomb.state === 'talk' || bomb.state === 'choose' || fleeWall !== null)){
+    const mid = bomb && bomb.state === 'choose' && fleeWall === null && bomb.soft && Math.abs(x - EXL.mineX) < 0.8;   // 選ぶ段階は、固い土を掘りつづけたあとで、地雷の真下を地雷の幅くらいまで掘れる
+    if (!mid) return -Math.max(0.05, Math.min(x - (EXL.mineX - 1.1), EXL.mineX + 0.95 - x, exMineY() - 0.45 - y));
+  }
+  // 地雷の発見演出が終わるまでは、赤い線（縦穴の左の壁）より右は地雷のまわりしか掘れない
+  if (!exOpen && x > EXL.mineX - EXL.colW - 0.1){   // 横穴の突き当たりの右側（地雷のまわり）は、床の高さから地表のすぐ下まで掘れる
+    const floor = exYc(EXL.mineX) - EXL.band, box = Math.min(EXL.mineX + 1.9 - x, y - floor, heightAt(x) - 0.3 - y);
+    return box;
+  }
+  return base;
+}
+let exOpen = false;
+function exBuildMask(){ for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++){ const k = i + j * NX, v = exInside(i * CS, j * CS); INS[k] = v; HARD[k] = Math.min(F0[k], 1 - clamp01(0.5 + v / SOFT)); } }
+let hK = 1;   // とくべつなひは地面をなだらかにする
+let hBase = 50;
+const heightAt = x => hBase + (3 * Math.sin(x * 0.18 + hA) + 1.5 * Math.sin(x * 0.41 + hB)) * hK;
+const hardCol = new Float32Array(NX), depthCol = new Float32Array(NX);
+const layerOf = (i, j) => { const d = depthCol[i] - j * CS; return d < 7 ? 0 : d < 14 ? 1 : d < 22 ? 2 : d < 33 ? 3 : 4; };
+const LSPEED = [1, 0.92, 0.84, 0.78, 0.72], LPITCH = [1, 0.9, 0.8, 0.7, 0.62];
+const layerSpeed = (i, j) => LSPEED[layerOf(i, j)];
+const hardAt = x => { let i = Math.round(x / CS); if (i < 0) i = 0; if (i > NX - 1) i = NX - 1; return hardCol[i]; };
+function generate(){
+  hA = Math.random() * 6.28; hB = Math.random() * 6.28; hP = Math.random() * 6.28; caves = []; hK = stage && stage.type === 'ex' ? 0.18 : 1; hBase = stage && stage.type === 'ex' ? 160 : 50;
+  for (let i = 0; i < NX; i++){ const x = i * CS; hardCol[i] = -1; depthCol[i] = heightAt(x) + 0.45 * Math.sin(x * 0.5) + 0.22 * Math.sin(x * 1.37 + 1.7); }
+  holes = []; crustFree = false; startY = stage && stage.type === 'ex' ? null : heightAt(WU / 2) - 2.7;
+  if (!(stage && stage.type === 'ex')){   /* はじめから開いている穴：1つはスタート地点の真下、もう1つはたまに */
+    /* スタート（地下の小部屋）から離れたところに、1〜2個 */
+    const far = x => Math.abs(x - WU / 2) >= 9, hx = [];
+    const pick = ok => { for (let t = 0; t < 200; t++){ const x = 6 + Math.random() * (WU - 12); if (far(x) && ok(x)) return x; } return null; };
+    const h1 = pick(() => true); if (h1 !== null) hx.push(h1);
+    if (Math.random() < 0.65){ const h2 = pick(x => hx.every(a => Math.abs(x - a) >= 10)); if (h2 !== null) hx.push(h2); }
+    for (const x of hx) holes.push({x, d: 1.9 + Math.random() * 0.4, open: true, noticed: false});
+  }
+  if (!(stage && stage.type === 'ex')) for (let i = 0; i < 4; i++) caves.push({x: 6 + Math.random() * (WU - 12), y: BASE + 21 + Math.random() * 6, r: 1.4 + Math.random() * 1.4});
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++){
+    const x = i * CS, y = j * CS;
+    let sd = y - heightAt(x);
+    for (const c of caves){ const d = c.r - Math.hypot(x - c.x, (y - c.y) * 1.4); if (d > sd) sd = d; }
+    for (const h of holes){ const by = heightAt(h.x) - h.d + 0.75, dx = x - h.x, d = y > by ? 0.75 - Math.abs(dx) : 0.75 - Math.hypot(dx, y - by); if (d > sd) sd = d; }
+    if (startY !== null){ const d = 1.0 - Math.hypot((x - WU / 2) * 0.7, y - startY); if (d > sd) sd = d; }   /* スタートの小部屋 */
+    if (y < 1 && !(stage && stage.type === 'ex')) sd = Math.min(sd, y - 1);   // とくべつなひは世界の底の線を見せない
+    F0[i + j * NX] = clamp01(0.5 - (y - heightAt(x)) / SOFT);
+    F[i + j * NX] = clamp01(0.5 - sd / SOFT);
+  }
+  INS = null; HARD.fill(0);
+  if (stage && stage.type === 'ex'){
+    INS = new Float32Array(NX * NY);
+    exOpen = false; exBuildMask();
+    for (let x = EXL.x0; x <= EXL.mineX - 2.0; x += 0.2){ const u = clamp01((x - (EXL.mineX - 4.5)) / 2.5); carve(x, exYc(x) + u * 0.45, 0.95); }   // はじめから掘ってある横穴（突き当たりは少し上り坂）
+  }
+}
+function sample0(x, y){ const i = Math.max(0, Math.min(NX - 1, Math.round(x / CS))), j = Math.round(y / CS); return j < 0 ? 1 : j > NY - 1 ? 0 : F0[i + j * NX]; }
+function sample(x, y){
+  const fx = x / CS, fy = y / CS;
+  if (fy < 0) return 1;
+  if (fx < 0 || fx > NX - 1 || fy > NY - 1) return 0;
+  let i = fx | 0, j = fy | 0; if (i > NX - 2) i = NX - 2; if (j > NY - 2) j = NY - 2;
+  const tx = fx - i, ty = fy - j, k = i + j * NX, a = F[k], b = F[k + 1], c = F[k + NX], d = F[k + NX + 1];
+  return a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty;
+}
+const GH = CS * 0.75;
+const gradX = (x, y) => (sample(x + GH, y) - sample(x - GH, y)) / (2 * GH);
+const gradY = (x, y) => (sample(x, y + GH) - sample(x, y - GH)) / (2 * GH);
+
+// ---------- 画面（真横から見た一枚絵） ----------
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xdff0ee);
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100); camera.position.z = 20;
+let halfW = 6, halfH = 6, zoom = 1; const focus = {x: 0, y: 0, t: 0, z: 1.3};
+function applyCam(){ camera.left = -halfW * zoom; camera.right = halfW * zoom; camera.top = halfH * zoom; camera.bottom = -halfH * zoom; camera.updateProjectionMatrix(); }
+function resize(){
+  const w = window.innerWidth, h = window.innerHeight, asp = w / h;
+  renderer.setSize(w, h, false);
+  const visH = Math.max(11, (asp < 1 ? 11 : 22) / asp);
+  halfH = visH / 2; halfW = halfH * asp;
+  applyCam();
+}
+window.addEventListener('resize', resize); resize();
+
+// 土の塗り（色えんぴつで塗り分けたような層）
+const soilVert = 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+const soilFrag = `precision highp float;
+varying vec2 vP; uniform float hA, hB, hP, back, dim, hK, hBase;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void main(){
+  float x = vP.x, y = vP.y;
+  float surf = hBase + (3.0 * sin(x * 0.18 + hA) + 1.5 * sin(x * 0.41 + hB)) * hK;
+  float hard = -1.0;
+  float wob = 0.45 * sin(x * 0.5) + 0.22 * sin(x * 1.37 + 1.7);
+  float g = surf - y, d = g + wob;
+  vec3 c;
+  if (y < hard){ c = vec3(0.56, 0.60, 0.72); c -= 0.035 * step(0.5, fract((y + 0.3 * sin(x * 0.8)) * 0.45)); }
+  else if (g < -0.03) c = vec3(0.88, 0.69, 0.47);
+  else if (g < 0.5 && back < 0.5) c = vec3(0.64, 0.80, 0.45);
+  else if (d < 7.0) c = vec3(0.84, 0.63, 0.43);
+  else if (d < 14.0) c = vec3(0.76, 0.54, 0.37);
+  else if (d < 22.0) c = vec3(0.67, 0.46, 0.33);
+  else if (d < 33.0) c = vec3(0.58, 0.39, 0.31);
+  else c = vec3(0.45, 0.30, 0.27);
+  vec2 q = vP / 1.6, cell = floor(q), f = fract(q);
+  vec2 o = vec2(hash(cell), hash(cell + 7.3)) * 0.7 + 0.15;
+  float r = 0.05 + 0.05 * hash(cell + 3.1);
+  if (length((f - o) * 1.6) < r && hash(cell + 1.7) > 0.4) c *= 0.86;
+  if (back > 0.5) c = c * vec3(0.60, 0.53, 0.52);
+  gl_FragColor = vec4(c * dim, 1.0);
+}`;
+const soilUni = () => ({hA: {value: 0}, hB: {value: 0}, hP: {value: 0}, back: {value: 0}, dim: {value: 1}, hK: {value: 1}, hBase: {value: 50}});
+const frontMat = new THREE.ShaderMaterial({vertexShader: soilVert, fragmentShader: soilFrag, uniforms: soilUni()});
+const backMat = new THREE.ShaderMaterial({vertexShader: soilVert, fragmentShader: soilFrag, uniforms: soilUni()}); backMat.uniforms.back.value = 1;
+
+// ---------- 輪郭をなめらかに描く ----------
+const TABLE = [null, [[0,4,7]], [[1,5,4]], [[0,1,5,7]], [[2,6,5]], [[0,4,7],[2,6,5]], [[1,2,6,4]], [[0,1,2,6,7]],
+  [[3,7,6]], [[0,4,6,3]], [[1,5,4],[3,7,6]], [[0,1,5,6,3]], [[2,3,7,5]], [[0,4,5,2,3]], [[1,2,3,7,4]], null];
+function makeBuf(maxV){
+  const g = new THREE.BufferGeometry(), o = {n: 0, max: maxV, g, pos: new Float32Array(maxV * 3)};
+  const at = new THREE.BufferAttribute(o.pos, 3); at.setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', at); return o;
+}
+function v2(o, x, y){ if (o.n >= o.max) return; const k = o.n * 3; o.pos[k] = x; o.pos[k + 1] = y; o.pos[k + 2] = 0; o.n++; }
+const px = new Float32Array(8), py = new Float32Array(8);
+const lerpT = (a, b) => { const d = b - a; return Math.abs(d) < 1e-6 ? 0.5 : Math.min(1, Math.max(0, (.5 - a) / d)); };
+// 画面に映っている行だけ作り直す（世界が縦に長くても、掘るときの重さは一定）
+let viewLo = 0, viewHi = NY - 1;
+function viewRows(m){ const hh = halfH * zoom, cy = camera.position.y; return [Math.max(0, Math.floor((cy - hh - m) / CS)), Math.min(NY - 1, Math.ceil((cy + hh + m) / CS))]; }
+function buildMesh(fld, fill, line, lw, ja, jb){
+  if (fill === hardFill){ fill.n = line.n = 0; fill.g.setDrawRange(0, 0); line.g.setDrawRange(0, 0); return; }   // 掘れない場所も、見た目はふつうの土のまま（🚫だけで知らせる）
+  fill.n = 0; line.n = 0; const hw = lw / 2;
+  for (let j = ja === undefined ? 0 : ja; j < (jb === undefined ? NY - 1 : jb); j++){
+    const y0 = j * CS, y1 = y0 + CS;
+    for (let i = 0; i < NX - 1; i++){
+      const k = i + j * NX, a0 = fld[k], a1 = fld[k + 1], a2 = fld[k + NX + 1], a3 = fld[k + NX];
+      const cs = (a0 >= .5 ? 1 : 0) | (a1 >= .5 ? 2 : 0) | (a2 >= .5 ? 4 : 0) | (a3 >= .5 ? 8 : 0);
+      if (cs === 0) continue;
+      const x0 = i * CS;
+      if (cs === 15){
+        let i1 = i + 1;
+        while (i1 < NX - 1){ const kk = i1 + j * NX; if (fld[kk + 1] >= .5 && fld[kk + NX + 1] >= .5) i1++; else break; }
+        const xb = i1 * CS;
+        v2(fill, x0, y0); v2(fill, xb, y0); v2(fill, xb, y1); v2(fill, x0, y0); v2(fill, xb, y1); v2(fill, x0, y1);
+        i = i1 - 1; continue;
+      }
+      const x1 = x0 + CS;
+      px[0] = x0; py[0] = y0; px[1] = x1; py[1] = y0; px[2] = x1; py[2] = y1; px[3] = x0; py[3] = y1;
+      px[4] = x0 + CS * lerpT(a0, a1); py[4] = y0;   // 0で割りかけて巨大な三角形ができないように、0〜1に収める
+      px[5] = x1; py[5] = y0 + CS * lerpT(a1, a2);
+      px[6] = x0 + CS * lerpT(a3, a2); py[6] = y1;
+      px[7] = x0; py[7] = y0 + CS * lerpT(a0, a3);
+      for (const p of TABLE[cs]){
+        for (let t = 1; t < p.length - 1; t++){ v2(fill, px[p[0]], py[p[0]]); v2(fill, px[p[t]], py[p[t]]); v2(fill, px[p[t + 1]], py[p[t + 1]]); }
+        for (let t = 0; t < p.length; t++){
+          const a = p[t], b = p[(t + 1) % p.length]; if (a < 4 || b < 4) continue;
+          let dx = px[b] - px[a], dy = py[b] - py[a]; const l = Math.hypot(dx, dy); if (l < 1e-5) continue; dx /= l; dy /= l;
+          const ex = dx * hw, ey = dy * hw, nx = -dy * hw, ny = dx * hw;
+          const ax = px[a] - ex, ay = py[a] - ey, bx = px[b] + ex, by = py[b] + ey;
+          v2(line, ax + nx, ay + ny); v2(line, ax - nx, ay - ny); v2(line, bx - nx, by - ny);
+          v2(line, ax + nx, ay + ny); v2(line, bx - nx, by - ny); v2(line, bx + nx, by + ny);
+        }
+      }
+    }
+  }
+  for (const o of [fill, line]){ o.g.setDrawRange(0, o.n); o.g.attributes.position.needsUpdate = true; }
+}
+const inkMat = new THREE.MeshBasicMaterial({color: 0x3e180c, side: THREE.DoubleSide}), inkMat2 = new THREE.MeshBasicMaterial({color: 0x331409, side: THREE.DoubleSide});
+function layer(mat, maxV, z){ const b = makeBuf(maxV), m = new THREE.Mesh(b.g, mat); m.frustumCulled = false; m.position.z = z; scene.add(m); return b; }
+const backFill = layer(backMat, 150000, -2), backLine = layer(inkMat2, 60000, -1.95);
+const frontFill = layer(frontMat, 330000, 0), frontLine = layer(inkMat, 220000, 0.02);
+const hardFill = layer(new THREE.MeshBasicMaterial({color: 0x2a140a, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: true}), 200000, 0.01), hardLine = layer(inkMat, 100000, 0.03);
+
+// ---------- 絵（太い輪郭線とべた塗り） ----------
+function art(w, h, draw){
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+  g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = Math.max(6, w * 0.045); draw(g, w, h);
+  const t = new THREE.CanvasTexture(cv); t.anisotropy = 4; return t;
+}
+function plane(tex, w, h, z, parent, alphaTest){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tex, transparent: true, alphaTest: alphaTest === undefined ? 0.4 : alphaTest, side: THREE.DoubleSide}));
+  m.position.z = z || 0; if (parent) parent.add(m); return m;
+}
+const fs = (g, c) => { g.fillStyle = c; g.fill(); g.stroke(); };
+const circ = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 6.283); };
+const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+const blush = (g, x, y, r) => { g.save(); g.globalAlpha = 0.55; g.fillStyle = '#f08a7a'; g.beginPath(); g.ellipse(x, y, r * 1.3, r, 0, 0, 6.283); g.fill(); g.restore(); };
+const TEX = {
+  chest: art(256, 220, (g, w, h) => {
+    rr(g, 26, 96, 204, 104, 18); fs(g, '#c98443');
+    g.beginPath(); g.moveTo(26, 104); g.quadraticCurveTo(128, 0, 230, 104); g.closePath(); fs(g, '#dda05a');
+    g.beginPath(); g.moveTo(26, 104); g.lineTo(230, 104); g.stroke();
+    rr(g, 106, 86, 44, 50, 10); fs(g, '#ffd75e'); g.save(); g.lineWidth = 6; circ(g, 128, 108, 5); g.stroke(); g.restore();
+  }),
+  chestOpen: art(256, 220, (g, w, h) => {
+    g.beginPath(); g.moveTo(40, 96); g.quadraticCurveTo(128, -30, 216, 60); g.lineTo(216, 104); g.lineTo(40, 104); g.closePath(); fs(g, '#b9763a');
+    rr(g, 26, 96, 204, 104, 18); fs(g, '#c98443');
+    g.beginPath(); g.ellipse(128, 100, 84, 16, 0, 0, 6.283); fs(g, '#ffe28a');
+    rr(g, 106, 108, 44, 40, 10); fs(g, '#ffd75e');
+  }),
+  pot: art(220, 256, (g, w, h) => {
+    g.beginPath(); g.moveTo(72, 60); g.bezierCurveTo(-10, 110, 10, 236, 110, 236); g.bezierCurveTo(210, 236, 230, 110, 148, 60); g.closePath(); fs(g, '#6aa7d8');
+    rr(g, 60, 24, 100, 44, 16); fs(g, '#8fc0e6');
+    g.save(); g.strokeStyle = '#fffaf0'; g.lineWidth = 12; g.beginPath(); g.moveTo(40, 150); g.quadraticCurveTo(110, 176, 180, 150); g.stroke(); g.restore();
+  }),
+  coin: art(200, 200, (g, w, h) => { circ(g, 100, 100, 84); fs(g, '#ffd75e'); g.save(); g.lineWidth = 7; circ(g, 100, 100, 58); g.stroke(); g.beginPath(); g.moveTo(100, 66); g.lineTo(110, 92); g.lineTo(136, 92); g.lineTo(115, 108); g.lineTo(123, 134); g.lineTo(100, 118); g.lineTo(77, 134); g.lineTo(85, 108); g.lineTo(64, 92); g.lineTo(90, 92); g.closePath(); g.fillStyle = '#fff3b0'; g.fill(); g.stroke(); g.restore(); }),
+  gem: art(220, 200, (g, w, h) => { g.beginPath(); g.moveTo(60, 20); g.lineTo(160, 20); g.lineTo(206, 76); g.lineTo(110, 184); g.lineTo(14, 76); g.closePath(); fs(g, '#7fd6c8'); g.save(); g.lineWidth = 6; g.beginPath(); g.moveTo(14, 76); g.lineTo(206, 76); g.moveTo(60, 20); g.lineTo(80, 76); g.lineTo(110, 184); g.lineTo(140, 76); g.lineTo(160, 20); g.stroke(); g.restore(); }),
+  key: art(260, 150, (g, w, h) => { circ(g, 60, 75, 46); fs(g, '#e8b84a'); g.save(); g.globalCompositeOperation = 'destination-out'; circ(g, 60, 75, 18); g.fill(); g.restore(); g.save(); g.lineWidth = 9; circ(g, 60, 75, 18); g.stroke(); g.restore(); rr(g, 100, 60, 140, 30, 10); fs(g, '#e8b84a'); rr(g, 180, 84, 22, 40, 6); fs(g, '#e8b84a'); rr(g, 214, 84, 22, 30, 6); fs(g, '#e8b84a'); }),
+  shell: art(220, 200, (g, w, h) => { g.beginPath(); g.moveTo(110, 184); g.bezierCurveTo(-10, 150, 0, 20, 110, 18); g.bezierCurveTo(220, 20, 230, 150, 110, 184); g.closePath(); fs(g, '#f6c1b4'); g.save(); g.lineWidth = 6; for (const x of [40, 75, 110, 145, 180]){ g.beginPath(); g.moveTo(110, 178); g.quadraticCurveTo((x + 110) / 2, 110, x, 46 + Math.abs(x - 110) * 0.35); g.stroke(); } g.restore(); }),
+  crown: art(240, 200, (g, w, h) => { g.beginPath(); g.moveTo(24, 170); g.lineTo(18, 56); g.lineTo(76, 110); g.lineTo(120, 30); g.lineTo(164, 110); g.lineTo(222, 56); g.lineTo(216, 170); g.closePath(); fs(g, '#ffd75e'); rr(g, 22, 150, 196, 34, 10); fs(g, '#f2b441'); for (const [x, y, c] of [[18, 50, '#ef7d6c'], [120, 26, '#7fd6c8'], [222, 50, '#ef7d6c']]){ g.save(); g.lineWidth = 7; circ(g, x, y, 14); fs(g, c); g.restore(); } }),
+  bell: art(200, 220, (g, w, h) => { g.save(); g.lineWidth = 9; circ(g, 100, 34, 18); g.stroke(); g.restore(); g.beginPath(); g.moveTo(26, 168); g.bezierCurveTo(50, 150, 40, 50, 100, 50); g.bezierCurveTo(160, 50, 150, 150, 174, 168); g.closePath(); fs(g, '#f2c84b'); circ(g, 100, 186, 18); fs(g, '#d99a2b'); g.save(); g.globalAlpha = .7; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(72, 96, 9, 20, 0.3, 0, 6.283); g.fill(); g.restore(); }),
+  skull: art(640, 420, (g, w, h) => {
+    g.lineWidth = 11;
+    g.beginPath(); g.moveTo(80, 258); g.bezierCurveTo(66, 304, 120, 332, 200, 336); g.lineTo(400, 352); g.bezierCurveTo(442, 354, 474, 330, 482, 298); g.lineTo(330, 266); g.closePath(); fs(g, '#e6d9bb');
+    g.save(); g.lineWidth = 7; for (let x = 96; x < 320; x += 36){ g.beginPath(); g.moveTo(x, 246); g.lineTo(x + 13, 284); g.lineTo(x + 26, 248); g.closePath(); g.fillStyle = '#fffdf6'; g.fill(); g.stroke(); } g.restore();
+    g.beginPath(); g.moveTo(420, 20); g.bezierCurveTo(300, 20, 200, 60, 110, 110); g.bezierCurveTo(50, 140, 30, 190, 50, 240); g.lineTo(330, 262); g.bezierCurveTo(360, 330, 470, 340, 540, 300); g.bezierCurveTo(640, 240, 640, 80, 520, 35); g.bezierCurveTo(490, 24, 455, 20, 420, 20); g.closePath(); fs(g, '#f6ecd2');
+    circ(g, 400, 150, 62); fs(g, '#4a2a1c');
+    g.beginPath(); g.ellipse(520, 206, 30, 44, 0.2, 0, 6.283); fs(g, '#8a6a52');
+    g.beginPath(); g.ellipse(96, 172, 16, 10, -0.3, 0, 6.283); g.fillStyle = INK; g.fill();
+    g.save(); g.lineWidth = 6; g.beginPath(); g.moveTo(250, 80); g.lineTo(270, 110); g.lineTo(262, 132); g.moveTo(560, 110); g.lineTo(540, 130); g.stroke(); g.restore();
+  }),
+  glow: art(128, 128, (g, w, h) => { g.lineWidth = 9; circ(g, 64, 64, 50); fs(g, '#ffd75e'); circ(g, 64, 64, 22); g.fillStyle = INK; g.fill(); g.fillStyle = '#fff'; circ(g, 50, 48, 9); g.fill(); }),
+  pick: art(256, 200, (g, w, h) => {
+    g.beginPath(); g.moveTo(14, 150); g.quadraticCurveTo(128, -40, 242, 150); g.quadraticCurveTo(128, 60, 14, 150); g.closePath(); fs(g, '#c7d0de');
+    rr(g, 104, 60, 48, 66, 12); fs(g, '#9aa5b8');
+  }),
+  sleepy: art(256, 256, (g, w, h) => {
+    g.beginPath(); g.moveTo(70, 70); g.lineTo(58, 20); g.lineTo(104, 50); g.closePath(); fs(g, '#8a68b8');
+    g.beginPath(); g.moveTo(186, 70); g.lineTo(198, 20); g.lineTo(152, 50); g.closePath(); fs(g, '#8a68b8');
+    circ(g, 128, 140, 100); fs(g, '#a98bd4');
+    blush(g, 70, 168, 16); blush(g, 186, 168, 16);
+    g.save(); g.lineWidth = 9; g.beginPath(); g.arc(92, 136, 16, 0.15, 2.99); g.stroke(); g.beginPath(); g.arc(164, 136, 16, 0.15, 2.99); g.stroke(); g.beginPath(); g.arc(128, 178, 8, 0, 6.283); g.stroke(); g.restore();
+  }),
+  awake: art(256, 256, (g, w, h) => {
+    g.beginPath(); g.moveTo(70, 70); g.lineTo(58, 20); g.lineTo(104, 50); g.closePath(); fs(g, '#8a68b8');
+    g.beginPath(); g.moveTo(186, 70); g.lineTo(198, 20); g.lineTo(152, 50); g.closePath(); fs(g, '#8a68b8');
+    circ(g, 128, 140, 100); fs(g, '#a98bd4');
+    blush(g, 66, 172, 16); blush(g, 190, 172, 16);
+    g.save(); g.lineWidth = 8; circ(g, 92, 132, 22); fs(g, '#fffdf6'); circ(g, 164, 132, 22); fs(g, '#fffdf6'); g.fillStyle = INK; circ(g, 96, 134, 10); g.fill(); circ(g, 168, 134, 10); g.fill();
+    g.beginPath(); g.moveTo(104, 184); g.quadraticCurveTo(128, 168, 152, 184); g.stroke(); g.restore();
+  }),
+  bomb: art(256, 300, (g, w, h) => {
+    g.save(); g.lineWidth = 10; g.beginPath(); g.moveTo(140, 70); g.quadraticCurveTo(170, 20, 204, 40); g.stroke(); g.restore();
+    circ(g, 206, 40, 9); g.fillStyle = '#ffb347'; g.fill();
+    rr(g, 100, 54, 60, 40, 10); fs(g, '#8d93a3');
+    circ(g, 128, 186, 100); fs(g, '#3b3b48');
+    g.save(); g.globalAlpha = 0.85; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(76, 132, 20, 12, -0.7, 0, 6.283); g.fill(); g.restore();
+    g.save(); g.lineWidth = 8; circ(g, 140, 196, 46); fs(g, '#fffbe8'); g.lineWidth = 6; g.beginPath(); g.moveTo(140, 196); g.lineTo(166, 206); g.stroke(); g.restore();
+  }),
+  giant: art(512, 512, (g, w, h) => {
+    g.lineWidth = 12; circ(g, 256, 256, 244); fs(g, '#f0c356');
+    g.fillStyle = '#dba93a'; for (const [x, y, r] of [[150, 190, 34], [330, 120, 24], [380, 300, 40], [200, 360, 28], [110, 300, 20], [290, 420, 22], [420, 200, 18]]){ g.beginPath(); g.ellipse(x, y, r * 1.2, r, 0.3, 0, 6.283); g.fill(); }
+  }),
+  eyeShut: art(256, 128, (g, w, h) => { g.lineWidth = 14; g.beginPath(); g.arc(128, 30, 80, 0.35, 2.79); g.stroke(); }),
+  eye: art(256, 256, (g, w, h) => { g.lineWidth = 14; circ(g, 128, 128, 112); fs(g, '#fffbe8'); }),
+  pupil: art(128, 128, (g, w, h) => { circ(g, 64, 64, 54); g.fillStyle = INK; g.fill(); g.fillStyle = '#fff'; circ(g, 44, 44, 14); g.fill(); }),
+  cloud: art(256, 128, (g, w, h) => { g.lineWidth = 5; g.beginPath(); g.arc(70, 78, 36, 1.57, 4.4); g.arc(116, 52, 40, 3.5, 5.6); g.arc(176, 62, 34, 4.3, 0.6); g.arc(160, 88, 26, 0, 1.57); g.closePath(); fs(g, '#fffdf6'); }),
+  sun: art(200, 200, (g, w, h) => { g.lineWidth = 8; circ(g, 100, 100, 56); fs(g, '#ffd75e'); for (let i = 0; i < 10; i++){ const a = i * 0.628; g.beginPath(); g.moveTo(100 + Math.cos(a) * 70, 100 + Math.sin(a) * 70); g.lineTo(100 + Math.cos(a) * 90, 100 + Math.sin(a) * 90); g.stroke(); } blush(g, 76, 114, 8); blush(g, 124, 114, 8); }),
+  pebble: art(160, 130, (g, w, h) => { g.lineWidth = 9; g.beginPath(); g.moveTo(22, 78); g.bezierCurveTo(16, 30, 70, 10, 104, 18); g.bezierCurveTo(146, 28, 150, 84, 126, 106); g.bezierCurveTo(96, 124, 34, 122, 22, 78); g.closePath(); fs(g, '#b9b2a6'); g.save(); g.globalAlpha = .6; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(64, 46, 16, 9, -0.5, 0, 6.283); g.fill(); g.restore(); }),
+  crack: art(160, 160, (g, w, h) => { g.lineWidth = 7; g.beginPath(); g.moveTo(84, 18); g.lineTo(70, 52); g.lineTo(92, 74); g.lineTo(66, 104); g.lineTo(82, 140); g.moveTo(70, 52); g.lineTo(40, 62); g.moveTo(92, 74); g.lineTo(124, 66); g.moveTo(66, 104); g.lineTo(44, 122); g.stroke(); }),
+  curRing: art(256, 256, (g, w, h) => { g.strokeStyle = '#fffdf6'; g.lineWidth = 16; g.setLineDash([26, 22]); circ(g, 128, 128, 112); g.stroke(); g.strokeStyle = INK; g.lineWidth = 6; circ(g, 128, 128, 112); g.stroke(); g.setLineDash([]); }),
+  curDisc: art(256, 256, (g, w, h) => { g.lineWidth = 9; circ(g, 128, 128, 112); g.fillStyle = 'rgba(224,170,116,.78)'; g.fill(); g.stroke(); }),
+};
+
+// 遠景
+const hillMats = [], hillMeshes = [];
+(function(){
+  function hills(z, base, amp, hex, ph){
+    const pos = [], f = xx => base + amp * Math.sin(xx * 0.05 + ph) + amp * .4 * Math.sin(xx * 0.13 + ph * 2);
+    for (let x = -60; x < WU + 60; x += 2) pos.push(x, -10, 0, x + 2, -10, 0, x + 2, f(x + 2), 0, x, -10, 0, x + 2, f(x + 2), 0, x, f(x), 0);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: hex})); m.position.z = z; scene.add(m); hillMats.push(m.material); hillMeshes.push(m);
+  }
+  hills(-9, 54, 4, 0xcfe6cf, 1.3); hills(-8, 50, 3, 0xb9dbb5, 4.1);
+})();
+const sunM = plane(TEX.sun, 5, 5, -9.5, scene, 0.1); sunM.position.set(WU / 2 + 9, 64, -9.5);
+const clouds = [];
+for (let i = 0; i < 7; i++){ const m = plane(TEX.cloud, 6, 3, -8.5, scene, 0.1); m.position.set(Math.random() * (WU + 40) - 20, 57 + Math.random() * 9, -8.5); m.userData.v = 0.15 + Math.random() * 0.3; clouds.push(m); }
+
+// ---------- もぐらと物体 ----------
+const ents = [];
+const charG = new THREE.Group(); charG.position.z = 0.3; scene.add(charG);
+const MU = 2.3 / 512, MOLE_H = 290 * MU, moleM = new THREE.Group(); charG.add(moleM);       // 体と手を重ねて組み立てる
+const loadTex = f => new THREE.TextureLoader().load('i/' + f + '.png');
+plane(loadTex('mole_body'), 2.3, MOLE_H, 0, moleM, 0.35);
+const armPivot = new THREE.Group(); armPivot.position.set(0.1, (145 - 170) * MU + 0.2, 0.01); moleM.add(armPivot);
+plane(loadTex('mole_arm'), 161 * MU, 143 * MU, 0, armPivot, 0.35).position.set(-0.1, -0.2, 0);
+const lidTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'); g.fillStyle = '#bf8877'; g.beginPath(); g.arc(32, 32, 30, 0, 6.283); g.fill(); g.strokeStyle = '#3e180c'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.arc(32, 22, 20, 0.5, 2.64); g.stroke(); return new THREE.CanvasTexture(cv); })();
+const lidM = plane(lidTex, 0.17, 0.17, 0.02, moleM, 0.3); lidM.position.set((136 - 256) * MU, (145 - 75) * MU, 0.02); lidM.visible = false;
+let blinkT = 3, armRot = 0;
+function groundUnder(x, top, bot){ let py = top; if (sample(x, top) >= 0.5) return top; for (let y = top - 0.06; y >= bot; y -= 0.06){ const v = sample(x, y); if (v >= 0.5){ const u = sample(x, py); return y + (v - 0.5) / Math.max(1e-4, v - u) * (py - y); } py = y; } return bot; }
+const hero = {x: 0, y: 0, vx: 0, vy: 0, r: 0.55, rest: 0, fr: 0, ground: false, isChar: true, face: 1, flip: -1, walk: 0, sl: 0, tilt: 0, drawY: 0, air: 0};
+ents.push(hero);
+const COS = [], SIN = []; for (let k = 0; k < 12; k++){ COS.push(Math.cos(k * Math.PI / 6)); SIN.push(Math.sin(k * Math.PI / 6)); }
+// 歩きやすく：小さな段差はのりこえ、坂でも速さを保ち、下り坂では地面に吸いつく
+function surfaceBelow(x, yTop, yBot){ for (let y = yTop; y >= yBot; y -= 0.05) if (sample(x, y) >= 0.5) return y + 0.025; return null; }
+function wallAhead(x, y, dir){ for (let d = 0.3; d <= 1.3; d += 0.01) if (sample(x + dir * d, y) >= 0.5) return d; return null; }
+function walkAssist(dt, wasG, want){
+  if (hero.vy > 0.6 || ended) return;   // ジャンプ中はなにもしない
+  const r = hero.r, feet = hero.y - r, dir = Math.sign(want);
+  if (dir && (wasG || hero.ground || hero.touch)){
+    const sa = surfaceBelow(hero.x + dir * 0.41, feet + 1.9, feet - 1.2), sb = surfaceBelow(hero.x + dir * 0.62, feet + 1.9, feet - 1.2);
+    let lift = 0, steep = false, crawl = false, slope = 0;
+    if (sa !== null){
+      const rise = sa - feet; slope = sb === null ? 0 : (sb - sa) / 0.21;
+      if (slope > 0.25 && slope <= 3.73 && sb > feet - 0.3){ lift = Math.max(Math.min(Math.max(rise, 0), 0.3), Math.abs(want) * 4.6 * dt * slope * 0.95 + 0.01); steep = slope > 1.7; }   // 75度までの坂はスイスイ
+      else if (slope > 3.73 && slope <= 12.5 && sb > feet - 0.3){ lift = Math.abs(want) * 1.8 * dt + 0.004; crawl = true; }
+      else if (rise > 0.02 && rise <= 0.48) lift = Math.min(rise, 0.12 + Math.abs(hero.vx) * dt * 1.6);   // 小さな段差
+    }
+    if (!lift){   /* 目の前の壁のかたむきを、足もとと腰の高さで測る：75〜85度なら、よいしょよいしょとゆっくり登る（それより急な壁はジャンプ） */
+      const d1 = wallAhead(hero.x, feet + 0.05, dir), d2 = wallAhead(hero.x, feet + 1.05, dir);
+      if (d1 !== null && d1 < 0.8 && d2 !== null && d2 > d1 + 0.03){ const sw = 1.0 / (d2 - d1); if (sw > 3.73 && sw <= 12.5){ lift = Math.abs(want) * 1.8 * dt + 0.004; crawl = true; slope = sw; } }
+    }
+    if (lift > 0 && sample(hero.x, hero.y + hero.r + lift + 0.05) < 0.5){   // 頭の上に空きがあるときだけ
+      hero.y += lift; hero.vy = Math.max(0, hero.vy); hero.ground = true;
+      if (crawl){ const sp = want * 1.8 / slope; hero.vx = want * 0.9; hero.x = hero.px + sp * dt + dir * 0.002; }   // 登る速さに合わせて、少しずつ前へ
+      else {
+        const sp = want * 4.6 * (steep ? 0.8 : 0.9);   // 急な坂は少しだけゆっくり
+        if (Math.abs(hero.vx) < Math.abs(sp)) hero.vx = sp;
+        if (Math.abs(hero.x - hero.px) < Math.abs(sp) * dt * 0.5) hero.x = hero.px + sp * dt * (steep ? 0.8 : 0.6);   // 坂に押し返されて止まらないように
+      }
+    }
+  }
+  if (!dir && wasG && !talkLock){ hero.x = hero.px; hero.vx = 0; }   // 止まったら、坂の途中でもずり落ちない
+  if (wasG && !hero.ground && hero.vy <= 0.6){   // 下り坂：少しの落差なら地面に吸いつく
+    const sb = surfaceBelow(hero.x, hero.y - r, hero.y - r - 0.5);
+    if (sb !== null){ hero.y = sb + r; hero.vy = 0; hero.ground = true; }
+  }
+}
+function collide(e){
+  let cx = 0, cy = 0, hit = 0;
+  for (let it = 0; it < 2; it++) for (let k = 0; k < 12; k++){
+    const qx = e.x + e.r * COS[k], qy = e.y + e.r * SIN[k], v = sample(qx, qy);
+    if (v <= 0.5) continue;
+    let gx = gradX(qx, qy), gy = gradY(qx, qy), gl = Math.hypot(gx, gy), nx, ny;
+    if (gl < 0.05){ nx = 0; ny = 1; gl = 2; } else { nx = -gx / gl; ny = -gy / gl; }
+    const pen = Math.min(0.25, (v - 0.5) / Math.max(gl, 1));
+    if (e.isChar && ny > 0.55) e.y += pen / ny * 0.5; else { e.x += nx * pen * 0.5; e.y += ny * pen * 0.5; }
+    cx += nx * pen; cy += ny * pen; hit++;
+  }
+  e.touch = hit > 0;
+  if (!hit){ e.ground = false; e.sl = 0; return; }
+  const l = Math.hypot(cx, cy) || 1; let nx = cx / l, ny = cy / l;
+  e.sl = Math.max(-0.7, Math.min(0.7, -Math.atan2(nx, ny)));
+  e.ground = ny > 0.5;
+  if (e.isChar && e.ground){ nx = 0; ny = 1; }
+  const vn = e.vx * nx + e.vy * ny;
+  if (vn < 0){ e.vx -= (1 + e.rest) * vn * nx; e.vy -= (1 + e.rest) * vn * ny; }
+  const tx = -ny, ty = nx, vt = e.vx * tx + e.vy * ty;
+  e.vx -= tx * vt * e.fr; e.vy -= ty * vt * e.fr;
+}
+const keys = {left: false, right: false, jump: false};
+let ended = false;
+function physics(dt){
+  const want = ended ? 0 : talkLock ? autoWalk : Math.max(-1, Math.min(1, (keys.right ? 1 : 0) - (keys.left ? 1 : 0) + stickX));
+  if (hero.knock > 0) hero.knock -= dt; else hero.vx += (want * 4.6 - hero.vx) * Math.min(1, dt * 16);
+  if (want) hero.face = Math.sign(want);
+  if ((keys.jump || flickJump) && hero.ground && !ended && !talkLock){ hero.vy = 9.2; hero.ground = false; sfx('jump', 0.5); }
+  for (const e of ents){
+    if (e.enemy){
+      if (e.stuck){ e.vx = e.vy = 0; continue; }
+      const w = Math.sign(hero.x - e.x); e.vx += (w * 2.5 - e.vx) * Math.min(1, dt * 6);
+      if (e.ground && Math.abs(e.x - e.lastX) < 0.6 * dt){ e.block += dt; if (e.block > 0.35){ e.vy = 8.5; e.block = 0; } } else e.block = 0;
+      e.lastX = e.x;
+    }
+    if (e === hero && hero.kin) continue;   /* 帰り道は当たり判定を使わず、まっすぐ歩かせる */
+    e.vy = Math.max(-22, e.vy - 26 * dt);
+    const wasG = e.ground; e.px = e.x;
+    e.x += e.vx * dt; e.y += e.vy * dt;
+    collide(e);
+    if (e === hero) walkAssist(dt, wasG, want);
+    if (e.x < e.r){ e.x = e.r; e.vx = Math.abs(e.vx) * 0.3; } else if (e.x > WU - e.r){ e.x = WU - e.r; e.vx = -Math.abs(e.vx) * 0.3; }
+    if (e === hero && !INS && stage && stage.type !== 'ex'){ const lim = heightAt(e.x) - CRUST - e.r + 0.1; if (e.y > lim){ e.y = lim; if (e.vy > 0) e.vy = 0; } }   /* 地上には出られない（穴の上まで来たら、見えない天井） */
+    if (e.y < 0.5){ e.y = 1 + e.r; e.vy = 0; }
+  }
+  hero.onMine = false;
+  if (bomb && bomb.state !== 'buried'){   // 地雷のまわりの見えない壁（もぐらだけがぶつかる。絵と重ならない大きさ）
+    const hx = 0.75 + 0.45, top = bomb.y + 0.09 + 0.6, bot = bomb.y + 0.09 - 0.6;
+    const cx = Math.max(bomb.x - hx, Math.min(bomb.x + hx, hero.x)), cy = Math.max(bot, Math.min(top, hero.y)), dx = hero.x - cx, dy = hero.y - cy, d = Math.hypot(dx, dy);
+    if (d < hero.r){
+      if (d < 1e-4){ hero.y = top + hero.r; hero.vy = Math.max(0, hero.vy); hero.ground = true; hero.onMine = true; }
+      else { const k = (hero.r - d) / d; hero.x += dx * k; hero.y += dy * k; if (dy > 0.2 * d){ hero.vy = Math.max(0, hero.vy); hero.ground = true; hero.onMine = true; } if (Math.abs(dx) > 0.5 * d) hero.vx = 0; }
+    }
+  }
+  if (fleeWall !== null && hero.x > fleeWall){ hero.x = fleeWall; if (hero.vx > 0) hero.vx = 0; }
+  if (buryWall !== null && hero.x < buryWall){ hero.x = buryWall; if (hero.vx < 0) hero.vx = 0; }   // 埋めるルートに入ったら、左には戻れない
+  if (INS && !exOpen){ const lim = EXL.mineX - EXL.colW - hero.r; if (hero.x > lim){ hero.x = lim; if (hero.vx > 0) hero.vx = 0; } }   // 発見演出が終わるまで、体は赤い線を越えない
+  for (let a = 0; a < ents.length; a++) for (let b = a + 1; b < ents.length; b++){
+    const A = ents[a], B = ents[b], dx = B.x - A.x, dy = B.y - A.y, rs = A.r + B.r, d2 = dx * dx + dy * dy;
+    if (d2 >= rs * rs || d2 < 1e-8) continue;
+    const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, ov = (rs - d) * 0.5;
+    A.x -= nx * ov; A.y -= ny * ov; B.x += nx * ov; B.y += ny * ov;
+    const rv = (B.vx - A.vx) * nx + (B.vy - A.vy) * ny;
+    if (rv < 0){ const wA = A.isChar ? 0.15 : 0.5, wB = B.isChar ? 0.15 : 0.5, s = wA + wB; A.vx += nx * rv * wA / s * 1.2; A.vy += ny * rv * wA / s * 1.2; B.vx -= nx * rv * wB / s * 1.2; B.vy -= ny * rv * wB / s * 1.2; }
+  }
+}
+
+// ---------- 掘る・盛る ----------
+let stock = 0, dirty = true, hardHit = 0, hardDug = 0;
+function blocked(x, y){ for (const e of ents){ if (e.enemy) continue; const dx = x - e.x, dy = y - e.y, r = e.r + 0.3; if (dx * dx + dy * dy < r * r) return true; } return false; }
+function stamp(x, y, add, str){
+  const R = add ? BR * 0.85 : BR, ext = R + SOFT;
+  const i0 = Math.max(0, Math.floor((x - ext) / CS)), i1 = Math.min(NX - 1, Math.ceil((x + ext) / CS));
+  const j0 = Math.max(add ? 0 : floorJ(), Math.floor((y - ext) / CS)), j1 = Math.min(NY - (add ? 4 : 1), Math.ceil((y + ext) / CS));
+  if (!add){
+    let got = 0; const cr = crustOn();
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){
+      const b = clamp01(0.5 + (Math.hypot(i * CS - x, j * CS - y) - R) / SOFT), k = i + j * NX, v = F[k];
+      if (INS && INS[k] <= 0) continue;
+      if (cr && j * CS > heightAt(i * CS) - CRUST) continue;
+      if (v > b){
+        if (j * CS < hardCol[i]){ if (!hasPick){ hardHit++; continue; } const dv = (v - b) * str * 0.45; F[k] = v - dv; got += dv; hardDug += dv; continue; }
+        const dv = (v - b) * str * layerSpeed(i, j); F[k] = v - dv; got += dv;
+      }
+    }
+    if (got > 0){ stock += got * CS * CS; dirty = true; }
+    return got * CS * CS;
+  }
+  let put = 0;                                  // 置けるのは、元々土があった場所だけ（空中には置けない）
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){
+    const k = i + j * NX, t = Math.min(F0[k], 1 - clamp01(0.5 + (Math.hypot(i * CS - x, j * CS - y) - R) / SOFT)), v = F[k];
+    if (v >= t || blocked(i * CS, j * CS) || nearMine(i * CS, j * CS)) continue;
+    const dv = (t - v) * str; F[k] = v + dv; put += dv;
+  }
+  if (put > 0) dirty = true;
+  return put;
+}
+// 薄く残った土は崩れる
+const air = (i, j) => i >= 0 && i < NX && j >= 0 && j < NY && F[i + j * NX] < 0.5;
+function crumble(x, y){
+  const ext = BR + 1.4, i0 = Math.max(1, Math.floor((x - ext) / CS)), i1 = Math.min(NX - 2, Math.ceil((x + ext) / CS)), j0 = Math.max(floorJ(), Math.floor((y - ext) / CS)), j1 = Math.min(NY - 2, Math.ceil((y + ext) / CS));
+  let got = 0; const cr = crustOn();
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){
+    const k = i + j * NX; if (F[k] < 0.5 || (INS && INS[k] <= 0)) continue;
+    if (cr && j * CS > heightAt(i * CS) - CRUST) continue;
+    if (!hasPick && j * CS < hardCol[i]) continue;
+    const thin = (air(i - 1, j) && (air(i + 1, j) || air(i + 2, j))) || (air(i - 2, j) && air(i + 1, j)) || (air(i, j - 1) && (air(i, j + 1) || air(i, j + 2))) || (air(i, j - 2) && air(i, j + 1));
+    if (thin){ const dv = Math.min(F[k], 0.3); F[k] -= dv; got += dv; }
+  }
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){
+    const k = i + j * NX, v = F[k]; if (v < 0.05 || (INS && INS[k] <= 0)) continue;
+    if (cr && j * CS > heightAt(i * CS) - CRUST) continue;
+    const avg = (F[k - 1] + F[k + 1] + F[k - NX] + F[k + NX]) * 0.25;
+    if (avg < v - 0.03){ const dv = (v - avg) * 0.5; F[k] = v - dv; got += dv; }
+  }
+  if (got > 0){ stock += got * CS * CS; dirty = true; }
+}
+
+// きらっ
+const sparks = [];
+const starTex = art(96, 96, (g, w, h) => { g.lineWidth = 5; g.beginPath(); for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4 - Math.PI / 2, r = i % 2 ? 11 : 42; g[i ? 'lineTo' : 'moveTo'](48 + Math.cos(a) * r, 48 + Math.sin(a) * r); } g.closePath(); fs(g, '#fff6c2'); });
+for (let i = 0; i < 28; i++){ const m = plane(starTex, 0.5, 0.5, 0.6, scene, 0.2); m.visible = false; sparks.push({m, t: 0, life: 0, s: 1}); }
+let spi = 0;
+function spark(x, y, n, r){
+  for (let i = 0; i < n; i++){ const p = sparks[spi]; spi = (spi + 1) % sparks.length; const a = Math.random() * 6.283, d = r * (0.4 + Math.random() * 0.6);
+    p.m.position.set(x + Math.cos(a) * d, y + Math.sin(a) * d, 0.6); p.t = -i * 0.04; p.life = 0.45 + Math.random() * 0.25; p.s = 0.6 + Math.random() * 0.7; p.m.rotation.z = Math.random(); p.m.visible = false; }
+}
+function updateSparks(dt){ for (const p of sparks){ if (p.life <= 0) continue; p.t += dt; if (p.t < 0) continue; const u = p.t / p.life; if (u >= 1){ p.life = 0; p.m.visible = false; continue; } p.m.visible = true; p.m.scale.setScalar(p.s * Math.sin(u * Math.PI)); p.m.rotation.z += dt * 2; } }
+
+// かけら
+const crumbs = [], crumbG = new THREE.CircleGeometry(1, 10);
+for (let i = 0; i < 50; i++){ const m = new THREE.Mesh(crumbG, new THREE.MeshBasicMaterial({color: 0xc98f5f})); m.visible = false; m.position.z = 0.4; scene.add(m); crumbs.push({m, vx: 0, vy: 0, life: 0}); }
+let ci = 0;
+function crumb(x, y, n, hex, dx, dy){
+  for (let i = 0; i < n; i++){
+    const p = crumbs[ci]; ci = (ci + 1) % crumbs.length;
+    p.m.material.color.setHex(hex === undefined ? (y < hardAt(x) ? 0x9aa5c0 : 0xb9794a) : hex);
+    p.m.visible = true; p.m.scale.setScalar(0.06 + Math.random() * 0.07);
+    p.m.position.x = x + (Math.random() - .5) * BR; p.m.position.y = y + (Math.random() - .5) * BR;
+    if (dx === undefined){ p.vx = (Math.random() - .5) * 4; p.vy = 1 + Math.random() * 3.5; } else { p.vx = dx * (2.5 + Math.random() * 2.5) + (Math.random() - .5) * 2; p.vy = dy * (2.5 + Math.random() * 2.5) + 1.2 + Math.random() * 1.5; }
+    p.life = 0.45 + Math.random() * 0.3;
+  }
+}
+
+// ---------- 音（試聴で選んだ音だけ入れる） ----------
+const SND = {deer: 's/hd_deer.mp3', boom: 's/hd_bomb_boom.mp3', tick: 's/hd_bomb_tick.mp3', dig: 's/hd_dig.mp3', get: 's/hd_get.mp3', big: 's/hd_big.mp3', break: 's/hd_break.mp3', put: 's/hd_put.mp3', step: 's/hd_step.mp3', land: 's/hd_land.mp3', ui: 's/hd_ui.mp3', page: 's/hd_page.mp3', jump: 's/hd_jump.mp3', bgm: 's/hd_bgm.mp3', rumble: 's/hd_rumble.mp3', thud: 's/hd_thud.mp3', click: 's/hd_click.mp3', boomFar: 's/hd_boom_far.mp3'};
+let actx = null; const sbuf = {};
+function initAudio(){
+  if (actx){ if (actx.state === 'suspended') actx.resume(); return; }
+  try {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    for (const k in SND) fetch(SND[k]).then(r => r.arrayBuffer()).then(b => actx.decodeAudioData(b, d => { sbuf[k] = d; }, () => {})).catch(() => {});
+  } catch (e) { actx = null; }
+}
+function sfx(name, vol, rate, lp){
+  if (!actx || !sbuf[name]) return;
+  const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = sbuf[name]; s.playbackRate.value = rate || 1; g.gain.value = (vol === undefined ? 1 : vol) * (save.sv / 100);
+  if (lp){ const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; s.connect(f); f.connect(g); } else s.connect(g);   /* lp：遠くで鳴ったようにこもらせる */
+  g.connect(actx.destination); s.start();
+}
+// ---------- 音楽（ステージ中だけ。深く潜るほどこもる） ----------
+const BGM_LOOP = [7.175, 36.310];   // ループ点ラボで決めた区間。頭の7秒は前奏として1回だけ流れる
+let bgmSrc = null, bgmG = null, bgmF = null, bgmWait = 0, bgmRestart = true, bgmOn = false;
+function bgmStart(){
+  if (!actx || !sbuf.bgm) return;
+  if (!bgmG){ bgmG = actx.createGain(); bgmG.gain.value = 0; bgmF = actx.createBiquadFilter(); bgmF.type = 'lowpass'; bgmF.frequency.value = 16000; bgmF.Q.value = 0.5; bgmF.connect(bgmG); bgmG.connect(actx.destination); }
+  if (bgmSrc){ try { bgmSrc.stop(); } catch (e) {} }
+  bgmSrc = actx.createBufferSource(); bgmSrc.buffer = sbuf.bgm; bgmSrc.loop = true; bgmSrc.loopStart = BGM_LOOP[0]; bgmSrc.loopEnd = BGM_LOOP[1];
+  bgmSrc.connect(bgmF); bgmSrc.start(0, 0); bgmRestart = false;
+}
+function updateBgm(dt){
+  if (!actx || !sbuf.bgm) return;
+  const exQuiet = stage.type === 'ex' && bomb && bomb.state !== 'buried';
+  const want = !paused && doorT <= 0 && !ended && !exQuiet && !titleEl.classList.contains('on');
+  if (want && !bgmOn){ bgmWait = 1.0; }
+  bgmOn = want;
+  if (bgmWait > 0) bgmWait -= dt;
+  const d = clamp01((heightAt(hero.x) - hero.y - 1) / 28);
+  let target = 0;
+  if (want && bgmWait <= 0){ if (bgmRestart || !bgmSrc) bgmStart(); target = 0.5 * (save.mv / 100) * (1 - 0.35 * d); }
+  if (!bgmG) return;
+  const now = actx.currentTime;
+  bgmG.gain.setTargetAtTime(target, now, target > bgmG.gain.value ? 0.6 : exQuiet ? 0.7 : 0.25);
+  bgmF.frequency.setTargetAtTime(16000 * Math.pow(0.05, d), now, 0.3);
+}
+document.addEventListener('visibilitychange', () => { if (!actx) return; if (document.hidden) actx.suspend(); else actx.resume(); });
+
+// ---------- 画面の部品 ----------
+const toastEl = document.getElementById('toast'), toastText = document.getElementById('toastText'); let toastT = 0;
+function toast(msg, sec){ toastText.textContent = msg; toastEl.style.opacity = 1; toastT = sec || 3; }
+const bubble = document.getElementById('bubble'); let bubbleT = 0;
+const bubA = document.createElement('span'), bubB = document.createElement('span'); bubB.className = 'hid'; bubble.appendChild(bubA); bubble.appendChild(bubB);
+let bubMsg = '', bubN = 0;
+function say(msg, sec){
+  bubMsg = msg; bubN = 0; bubA.textContent = ''; bubB.textContent = msg; bubble.style.opacity = 1; bubbleT = (sec || 3) + msg.length / 32;
+  bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
+}
+const _v = new THREE.Vector3();
+function toScreen(x, y){ _v.set(x, y, 0).project(camera); return [(_v.x * 0.5 + 0.5) * window.innerWidth, (-_v.y * 0.5 + 0.5) * window.innerHeight]; }
+function placeBubble(dt){
+  if (bubbleT > 0){ bubbleT -= dt; if (bubbleT <= 0) bubble.style.opacity = 0; }
+  if (bubN < bubMsg.length){ const n = Math.min(bubMsg.length, bubN + dt * 32); if (Math.floor(n) !== Math.floor(bubN)){ bubA.textContent = bubMsg.slice(0, Math.floor(n)); bubB.textContent = bubMsg.slice(Math.floor(n)); } bubN = n; }
+  const [sx, sy] = toScreen(hero.x, hero.y + 0.95), w = bubble.offsetWidth, h = bubble.offsetHeight;
+  const bx = Math.max(8, Math.min(window.innerWidth - w - 8, sx - w / 2)), by = Math.max(8, sy - h - 16);
+  bubble.style.transform = 'translate(' + Math.round(bx) + 'px,' + Math.round(by) + 'px)';
+  bubble.style.setProperty('--tail', Math.max(18, Math.min(w - 18, sx - bx)) + 'px');
+}
+let found = 0;
+const foundN = document.getElementById('foundN'), gearEl = document.getElementById('gear');
+function addFound(){ found++; foundN.textContent = found; }
+function showGear(){ gearEl.textContent = (has('shovel') ? '⛏' : '') + (reach > 8 ? '🎣' : ''); }
+const tickEl = document.getElementById('tick'), endEl = document.getElementById('end');
+
+// ほる・もる
+let mode = 'dig';
+const mDig = document.getElementById('mDig'), mAdd = document.getElementById('mAdd');
+function setMode(m){ mode = m; mDig.classList.toggle('on', m === 'dig'); mAdd.classList.toggle('on', m === 'add'); ptr.down = false; }
+// 自動切り替え：土の上なら「ほる」、元は土だった空きなら「もる」、空などは何もしない（押している間は変えない）
+let autoNone = false; const banEl = document.getElementById('ban');
+function showBan(on){ if (on){ banEl.style.opacity = 1; banEl.style.transform = 'translate(' + Math.round(ptr.sx + 16) + 'px,' + Math.round(ptr.sy - 40) + 'px)'; } else banEl.style.opacity = 0; }
+function nearMine(x, y){ return !!(INS && bomb && Math.hypot(x - bomb.x, y - bomb.y) < 3); }
+function hardStrip(x, y){ return !!bomb && bomb.state === 'choose' && !bomb.soft && fleeWall === null && Math.abs(x - EXL.mineX) < 0.8 && y < exMineY() - 0.45; }   /* 地雷の真下の固い土：🚫も出さず、何も起きない */
+function noDigAt(x, y){ if (!INS) return crustOn() && y > heightAt(x) - CRUST; if (hardStrip(x, y)) return false; const i = Math.max(0, Math.min(NX - 1, Math.round(x / CS))), j = Math.max(0, Math.min(NY - 1, Math.round(y / CS))); return INS[i + j * NX] <= 0; }
+function nearItem(x, y){ for (const it of items){ if (it.state === 'done' || it.type === 'junk' || it.type === 'bug' || it.type === 'bomb') continue; if (it.exp > 0.15 && Math.hypot(x - it.x, y - it.y) < (it.r || 0.6) + 0.35) return true; } return false; }
+function pickMode(x, y){ if (sample(x, y) >= 0.5) return 'dig'; if (sample0(x, y) > 0.3 && !nearItem(x, y)) return 'add'; return null; }
+function autoPick(){ const m = pickMode(ptr.wx, ptr.wy); autoNone = !m; mode = m || 'dig'; }
+for (const [el, m] of [[mDig, 'dig'], [mAdd, 'add']]) el.addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); setMode(m); sfx('ui', 0.45); canvas.focus(); });
+
+// ---------- 入力 ----------
+const ptr = {down: false, has: false, ok: false, id: -1, sx: 0, sy: 0, wx: 0, wy: 0, lx: 0, ly: 0};
+function toWorld(){
+  ptr.wx = camera.position.x + (ptr.sx / window.innerWidth * 2 - 1) * halfW * zoom;
+  ptr.wy = camera.position.y - (ptr.sy / window.innerHeight * 2 - 1) * halfH * zoom;
+}
+function grabFocus(){ try { window.focus(); canvas.focus({preventScroll: true}); } catch (_) {} }
+const hint = document.getElementById('hint'); let hintGone = false;
+function dropHint(){ if (!hintGone){ hintGone = true; setTimeout(() => hint.style.opacity = 0, 4000); } }
+canvas.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'mouse') e.preventDefault();
+  if (e.pointerType === 'touch') document.body.classList.add('touch');
+  grabFocus(); dropHint(); initAudio();
+  ptr.sx = e.clientX; ptr.sy = e.clientY; ptr.down = true; ptr.has = true; ptr.id = e.pointerId; toWorld();
+  ptr.lx = ptr.wx; ptr.ly = ptr.wy;
+  if (save.auto) autoPick();
+  if (mode === 'add' && !(save.auto && autoNone)){ paw.pop = 1; if (sample0(ptr.wx, ptr.wy) > 0.5 && sample(ptr.wx, ptr.wy) < 0.6 && inReach(ptr.wx, ptr.wy)) sfx('put', 0.5); }
+  if (ended || paused || talkLock){ ptr.down = false; return; }
+  if (tapItem()){ ptr.down = false; return; }
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+});
+canvas.addEventListener('pointermove', e => { if (ptr.down && e.pointerId !== ptr.id) return; ptr.sx = e.clientX; ptr.sy = e.clientY; if (e.pointerType === 'mouse') ptr.has = true; });
+const pup = e => { if (e.pointerId !== ptr.id) return; ptr.down = false; if (e.pointerType !== 'mouse') ptr.has = false; };
+canvas.addEventListener('pointerup', pup); canvas.addEventListener('pointercancel', pup);
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerenter', grabFocus); document.addEventListener('pointerdown', grabFocus, true); grabFocus();
+// ---------- スティックとジャンプ（タッチ） ----------
+const stickZone = document.getElementById('stickZone'), stickBase = document.getElementById('stickBase'), stickKnob = document.getElementById('stickKnob');
+let stickX = 0, stickId = null, stickCx = 0, stickCy = 0, flickJump = false, lowT = 0;
+const csScale = () => [0.85, 1, 1.2][save.cs] || 1;
+function stickHome(){   // 固定のときの位置（ゾーンの中の、下の角寄り）
+  const r = stickZone.getBoundingClientRect(), m = 26 + 59 * csScale();
+  return [save.hand === 'R' ? r.width - m - 4 : m + 4, r.height - m - 6];
+}
+function placeBase(x, y){ stickCx = x; stickCy = y; stickBase.style.left = x + 'px'; stickBase.style.top = y + 'px'; }
+function moveKnob(dx, dy){ stickKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
+function stickReset(){ stickId = null; stickX = 0; flickJump = false; stickZone.classList.remove('on'); moveKnob(0, 0); if (save.stickFix){ const [x, y] = stickHome(); placeBase(x, y); } }
+stickZone.addEventListener('pointerdown', e => {
+  e.preventDefault(); initAudio(); dropHint(); if (stickId !== null) return; lowT = performance.now();
+  stickId = e.pointerId; try { stickZone.setPointerCapture(e.pointerId); } catch (_) {}
+  const r = stickZone.getBoundingClientRect();
+  if (save.stickFix){ const [x, y] = stickHome(); placeBase(x, y); } else placeBase(e.clientX - r.left, e.clientY - r.top);
+  stickZone.classList.add('on'); stickMove(e);
+});
+function stickMove(e){
+  if (e.pointerId !== stickId) return;
+  const r = stickZone.getBoundingClientRect(), R = 46 * csScale();
+  let dx = e.clientX - r.left - stickCx, dy = e.clientY - r.top - stickCy; const d = Math.hypot(dx, dy); if (d > R){ dx *= R / d; dy *= R / d; }
+  moveKnob(dx, dy);
+  const nx = dx / R; stickX = Math.abs(nx) < 0.18 ? 0 : (nx - Math.sign(nx) * 0.18) / 0.82;   // 倒す量で速さが変わる
+  /* ジャンプは上フリックだけ：真上に近い向きへ、すばやくはじいたときだけ（斜めに倒して歩くときは跳ばない） */
+  const ny = dy / R, now = performance.now();
+  if (ny > -0.25) lowT = now;
+  if (ny < -0.62 && Math.abs(nx) < 0.62 && now - lowT < 260) flickJump = true; else if (ny > -0.4) flickJump = false;
+}
+stickZone.addEventListener('pointermove', stickMove);
+const stickUp = e => { if (e.pointerId === stickId) stickReset(); };
+stickZone.addEventListener('pointerup', stickUp); stickZone.addEventListener('pointercancel', stickUp);
+function applyControls(){
+  document.body.classList.toggle('lefty', save.hand === 'R'); document.body.classList.toggle('stickFix', !!save.stickFix); document.body.style.setProperty('--cs', csScale());
+  const tog = (id, on) => document.getElementById(id).classList.toggle('on', on);
+  tog('hL', save.hand !== 'R'); tog('hR', save.hand === 'R'); for (let k = 0; k < 3; k++) tog('cs' + k, save.cs === k); tog('sFree', !save.stickFix); tog('sFix', !!save.stickFix);
+  stickReset();
+}
+window.addEventListener('resize', () => { if (save.stickFix) stickReset(); });
+const KEYMAP = {ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', KeyW: 'jump', ArrowUp: 'jump'};
+window.addEventListener('keydown', e => {
+  const k = KEYMAP[e.code]; if (k){ keys[k] = true; e.preventDefault(); dropHint(); initAudio(); }
+  if (e.code === 'KeyE' && !e.repeat && !ended && !paused && !save.auto){ const m = mode === 'dig' ? 'add' : 'dig'; setMode(m); }
+});
+window.addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
+window.addEventListener('blur', () => { keys.left = keys.right = keys.jump = false; ptr.down = false; stickReset(); });
+if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+
+function mkCur(base, hand, hw, hh){ const g = new THREE.Group(); g.position.z = 1; const r = plane(base, 2, 2, 0, g, 0.05), h = plane(new THREE.TextureLoader().load('i/' + hand + '.png'), hw, hh, 0.01, g, 0.3); g.userData = {r, h}; g.visible = false; scene.add(g); return g; }
+const curDig = mkCur(TEX.curRing, 'paw', 1.13, 1.3), curAdd = mkCur(TEX.curDisc, 'pawsoil', 1.16, 1.3);
+const reachRing = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length: 96}, (_, i) => new THREE.Vector3(Math.cos(i / 96 * 6.283), Math.sin(i / 96 * 6.283), 0))),
+  new THREE.LineDashedMaterial({color: 0x3e180c, dashSize: 0.03, gapSize: 0.03, transparent: true, opacity: 0.35}));
+reachRing.computeLineDistances(); reachRing.position.z = 0.9; scene.add(reachRing);
+
+// ---------- 宝の一覧（絵のある分。全部で50種になる予定） ----------
+const PX = {"pot": [256, 239], "teacup": [256, 181], "bottle": [256, 142], "egg": [223, 256], "crystal": [212, 256], "vase": [178, 256], "lamp": [185, 256], "hourglass": [199, 256], "musicbox": [225, 256], "snowglobe": [219, 256], "coin": [251, 256], "emerald": [252, 256], "ruby": [253, 256], "crown": [256, 203], "ring": [215, 256], "necklace": [212, 256], "key": [256, 125], "spoon": [256, 94], "medal": [178, 256], "acorn": [194, 256], "bell": [183, 256], "boot": [238, 256], "ocarina": [256, 218], "compass": [205, 256], "telescope": [256, 141], "sword": [142, 256], "shield": [253, 256], "map": [256, 171], "shovel": [122, 256], "rod": [256, 244], "shell": [256, 223], "leaf": [255, 256], "trilobite": [248, 256], "stone": [256, 219], "amber": [256, 234], "bigacorn": [216, 256], "bone": [256, 133], "sharktooth": [254, 256], "meteor": [256, 231], "root": [256, 218], "dentures": [256, 215], "trumpet": [256, 140], "top": [240, 256], "robot": [207, 256], "sock": [256, 235], "skull": [640, 432], "tusk": [512, 285], "ammonite": [493, 512], "statue": [512, 444], "anchor": [504, 512], "paw": [222, 256], "pawsoil": [229, 256], "bomb": [204, 256]};
+const DEFS = [
+  {id: 'pot', name: 'つぼ', fragile: 1, line: 'つぼ。なにも入ってない。たぶん。'},
+  {id: 'teacup', name: 'ティーカップ', fragile: 1, line: 'お茶はもう冷めてる。'},
+  {id: 'bottle', name: '手紙入りのびん', fragile: 1, line: '手紙入り。読めない字だった。'},
+  {id: 'egg', name: 'たまごの化石', fragile: 1, line: 'あたためても、もう遅いと思う。'},
+  {id: 'crystal', name: '水晶玉', fragile: 1, line: '未来が見える……気がするだけ。'},
+  {id: 'vase', name: '花びん', fragile: 1, line: '花はどこかへ行った。'},
+  {id: 'lamp', name: 'ランプ', fragile: 1, line: 'まだ火がついてる。なんで？'},
+  {id: 'hourglass', name: '砂時計', fragile: 1, line: 'ひっくり返す人を待っていた。'},
+  {id: 'musicbox', name: 'オルゴール', fragile: 1, line: '知らない曲。でも、いい曲。'},
+  {id: 'snowglobe', name: 'スノードーム', fragile: 1, line: '土の中でも、ずっと冬。'},
+  {id: 'coin', name: 'コイン', line: 'どこの国のお金かは知らない。'},
+  {id: 'emerald', name: '緑の宝石', line: 'たぶん高い。たぶんね。'},
+  {id: 'ruby', name: '赤い宝石', line: '緑のよりえらそう。'},
+  {id: 'crown', name: '王冠', line: 'かぶる頭がなかった。'},
+  {id: 'ring', name: '指輪', line: 'だれかの大事なもの。だったもの。'},
+  {id: 'necklace', name: '首かざり', line: 'もぐらの首には長すぎる。'},
+  {id: 'key', name: '金のかぎ', line: '合うとびらは、まだ見つからない。'},
+  {id: 'spoon', name: '銀のスプーン', line: 'スープがほしくなる。'},
+  {id: 'medal', name: 'メダル', line: 'なにかの1位。なにかは不明。'},
+  {id: 'acorn', name: '金のどんぐり', line: '食べられない。ざんねん。'},
+  {id: 'bell', name: '鈴', line: 'ちりん。それだけ。'},
+  {id: 'boot', name: '古い長ぐつ', line: '片方だけ。もう片方は元気かな。'},
+  {id: 'ocarina', name: 'オカリナ', line: '吹いたら土の味がした。'},
+  {id: 'compass', name: 'コンパス', line: '北はあっち。たぶん。'},
+  {id: 'telescope', name: '望遠鏡', line: '土の中では出番なし。'},
+  {id: 'sword', name: '剣', line: '切れ味はもう、やさしい。'},
+  {id: 'shield', name: '盾', line: 'なにかを守りぬいた顔をしている。'},
+  {id: 'map', name: '宝の地図', line: '「ここ」って書いてある。ここ？'},
+  {id: 'shovel', name: '古いスコップ', line: '先輩。これで掘る力がアップ。'},
+  {id: 'rod', name: 'つりざお', line: '魚はいない。でも遠くに届く。'},
+  {id: 'shell', name: '貝がら', line: '耳に当てると、土の音がする。'},
+  {id: 'leaf', name: '葉っぱの化石', line: '大昔の落ち葉。そうじは不要。'},
+  {id: 'trilobite', name: '三葉虫の化石', line: 'むかしの人気者。たぶん。'},
+  {id: 'stone', name: 'きれいな石', line: 'ただの石。でも、きれい。'},
+  {id: 'amber', name: '虫入りのこはく', line: '虫は出られない。もう慣れたらしい。'},
+  {id: 'bigacorn', name: '大きなどんぐり', line: 'こっちは食べられる。たぶん。'},
+  {id: 'bone', name: 'ほね', line: 'だれのかは聞かないでおく。'},
+  {id: 'sharktooth', name: 'サメの歯', line: '持ち主はもっとこわい。'},
+  {id: 'meteor', name: 'いん石', line: '空から来て、土に落ち着いた。'},
+  {id: 'root', name: '木の根っこ', line: '上に木はなかった。ふしぎ。'},
+  {id: 'dentures', name: '入れ歯', line: '持ち主は今も探しているかも。'},
+  {id: 'trumpet', name: 'ラッパ', line: '吹くと土が出る。'},
+  {id: 'top', name: 'こま', line: 'まわしてくれる人、募集中。'},
+  {id: 'robot', name: 'ロボットのおもちゃ', line: '電池切れ。顔は元気。'},
+  {id: 'sock', name: '片方だけのくつ下', line: 'もう片方は、せんたく機の中。'},
+  {id: 'skull', name: 'きょうりゅうの頭の骨', big: 11, line: '目が動いた。気のせい。たぶん。'},
+  {id: 'tusk', name: 'マンモスのきば', big: 8.5, line: '歯みがきが大変そう。'},
+  {id: 'ammonite', name: '大きなアンモナイト', big: 7, line: '見ていると目がまわる。'},
+  {id: 'statue', name: '石像の顔', big: 7.5, line: 'ずっと寝てる。起こさないでおく。'},
+  {id: 'anchor', name: '船のいかり', big: 7, line: '船はどこへ行ったんだろう。'},
+];
+const BOMB_DEF = {id: 'bomb', name: 'あぶなそうなもの', line: 'ぜったいに、ふまないでね。'};
+const TOTAL = 50;
+// ---------- ことば（日本語・英語） ----------
+const EN = {pot: ['Pot', 'A pot. Nothing inside. Probably.'], teacup: ['Teacup', 'The tea went cold long ago.'], bottle: ['Message in a Bottle', "There's a letter. Can't read the handwriting."], egg: ['Fossil Egg', 'A bit late to keep it warm.'], crystal: ['Crystal Ball', 'I can see the future... or I think I can.'], vase: ['Vase', 'The flowers went somewhere.'], lamp: ['Lamp', 'Still lit. How?'], hourglass: ['Hourglass', 'It was waiting for someone to flip it.'], musicbox: ['Music Box', "A tune I don't know. A nice one, though."], snowglobe: ['Snow Globe', 'Always winter, even underground.'],
+  coin: ['Coin', "No idea which country it's from."], emerald: ['Green Gem', 'Probably expensive. Probably.'], ruby: ['Red Gem', 'Looks bossier than the green one.'], crown: ['Crown', 'No head to wear it.'], ring: ['Ring', "Someone's treasure. Once."], necklace: ['Necklace', "Too long for a mole's neck."], key: ['Golden Key', 'Still looking for its door.'], spoon: ['Silver Spoon', 'Makes me want soup.'], medal: ['Medal', 'First place in something. Not sure what.'], acorn: ['Golden Acorn', "Can't eat it. Shame."],
+  bell: ['Bell', "Ding. That's all."], boot: ['Old Boot', 'Just one. Hope the other is doing well.'], ocarina: ['Ocarina', 'Blew it. Tasted like dirt.'], compass: ['Compass', 'North is that way. Probably.'], telescope: ['Telescope', 'Not much use underground.'], sword: ['Sword', 'Its edge has gone gentle.'], shield: ['Shield', 'Has the look of having protected something.'], map: ['Treasure Map', 'It says "here." Here?'], shovel: ['Old Shovel', 'My senior. Digging power up.'], rod: ['Fishing Rod', 'No fish down here. Good reach, though.'],
+  shell: ['Seashell', 'Hold it to your ear: the sound of soil.'], leaf: ['Leaf Fossil', 'A very old fallen leaf. No need to sweep.'], trilobite: ['Trilobite Fossil', 'Used to be popular. Probably.'], stone: ['Pretty Stone', 'Just a stone. A pretty one.'], amber: ['Amber with a Bug', "The bug can't get out. It's used to it."], bigacorn: ['Big Acorn', 'This one you can eat. Probably.'], bone: ['Bone', 'Best not to ask whose.'], sharktooth: ['Shark Tooth', 'Its owner was scarier.'], meteor: ['Meteorite', 'Came from the sky, settled in the dirt.'], root: ['Tree Root', 'There was no tree above. Odd.'],
+  dentures: ['False Teeth', 'Someone may still be looking for these.'], trumpet: ['Trumpet', 'Blow it and dirt comes out.'], top: ['Spinning Top', 'Looking for someone to spin it.'], robot: ['Toy Robot', "Battery's dead. Face is cheerful."], sock: ['Single Sock', 'The other one is in the washing machine.'],
+  skull: ['Dinosaur Skull', 'Its eye moved. Just my imagination. Probably.'], tusk: ['Mammoth Tusk', 'Brushing that must have been hard.'], ammonite: ['Giant Ammonite', 'Staring at it makes me dizzy.'], statue: ['Stone Face', "Fast asleep. I'll let it be."], anchor: ["Ship's Anchor", 'Wonder where the ship went.'], bomb: ['Something Dangerous', "Whatever you do, don't step on it."]};
+const STR = {
+  title: ['やさしいもぐら', 'The Kind Mole'], start: ['はじめる', 'Start'], book: ['ずかん', 'Book'], settings: ['せってい', 'Settings'], home: ['かえる', 'Home'], found: ['みつけた', 'Found'],
+  dig: ['ほる', 'Dig'], fill: ['もる', 'Fill'], close: ['とじる', 'Close'], back: ['もどる', 'Back'], toTitle: ['タイトルへ', 'Title'], next: ['つぎの場所へ', 'Next Place'], exTest: ['EXステージ（確認用）', 'EX Stage (test)'],
+  resetBook: ['ずかんをリセット', 'Reset Book'], resetKeepEx: ['とくべつなひは、このあとも遊べます', 'You can still play The Special Day afterward.'], music: ['音楽', 'Music'], sound: ['効果音', 'Sound'], lang: ['ことば', 'Language'], thanks: ['Thank you for playing', 'Thank you for playing'], tick: ['チッ', 'tick'],
+  hint: ['A・D で移動／スペースでジャンプ／E で「ほる」「もる」を切り替え', 'A/D: move / Space: jump / E: switch Dig and Fill'],
+  resAll: ['きょうの発見', "Today's Finds"], resPart: ['ここまでの発見', 'Finds So Far'], broke: ['割れちゃった。またどこかで見つかるかも。', "It broke. Maybe it'll turn up again."], notYet: ['まだ土の中。', 'Still underground.'],
+  bookN: [n => 'ずかん ' + n + ' / 50', n => 'Book ' + n + ' / 50'], foundCount: [n => 'みつけた数 ' + n + ' / 50', n => 'Found ' + n + ' / 50'], complete: ['ずかん かんせい！', 'Book complete!'],
+  num: [(n, s) => n + '番 ' + s, (n, s) => 'No. ' + n + '  ' + s], day: [n => n + 'にちめ', n => 'Day ' + n], morning: ['あさ', 'Morning'], noon: ['ひる', 'Noon'], evening: ['ゆうがた', 'Evening'],
+  cFragile: ['こわれもの', 'Fragile Things'], cShiny: ['ぴかぴか', 'Shiny Things'], cOld: ['むかしのもの', 'Old Things'], cNature: ['しぜんのもの', 'Nature'], cOdd: ['へんなもの', 'Odd Things'], cBig: ['大物', 'Big Finds'],
+  sShovel: ['「古いスコップ」だ！ 掘る力が強くなったよ', 'An old shovel! Now I can dig better.'], sRod: ['「つりざお」だ！ 遠くまで手が届くようになったよ', 'A fishing rod! Now I can reach farther.'],
+  sFound: [s => '「' + s + '」を見つけた！', s => 'Found: ' + s + '!'], sBigSeenW: ['なにか白くて大きいものが埋まってる……', 'Something big and white is buried here...'], sBigSeen: ['なにか大きいものが埋まってる……', 'Something big is buried here...'],
+  sSkull: ['「きょうりゅうの頭の骨」だ！ ……いま、目が動いた？', 'A dinosaur skull! ...Did its eye just move?'], sBig: [s => '「' + s + '」だ！ 大きい！', s => s + "! It's huge!"],
+  sCrack: ['ひびが入っちゃった……そっと、まわりを掘ろう', 'Oh no, it cracked... Dig gently around it.'], sBroke: [s => 'ああっ、「' + s + '」が割れちゃった……', s => 'Oh no, the ' + s + ' broke...'],
+  sReady: ['掘り出せた！ 近づいて拾おう', 'Dug it out! Go closer to pick it up.'], sAll: ['今日もいっぱい見つけたなぁ。\nそろそろ帰ろうかな', "Found lots of stuff today.\nMaybe it's time to head home."],
+  sWorm0: ['ミミズだ。おじゃましてます。', 'A worm. Sorry to barge in.'], sWorm1: ['ミミズさん、こんにちは。', 'Hello, Mr. Worm.'], sWorm2: ['ミミズだ。ここは君の家だったんだね。', 'A worm. So this was your home.'],
+  sPeb0: ['ただの石ころだった。', 'Just a pebble.'], sPeb1: ['石ころだ。まあ、こういう日もある。', 'A pebble. Well, some days are like that.'],
+  sBombReg: ['ずかん 51番「あぶなそうなもの」💣 を登録しました', 'Added to the Book: No. 51 "Something Dangerous" 💣'],
+  sBomb: ['なんだか危険そうだ……だれかがケガをしたら大変だから、地中深くに埋めてしまおう', "This looks dangerous... Someone could get hurt. I'd better bury it deep underground."],
+  sDeeper: ['もっと深く、もっと深く……', 'Deeper... deeper...'], sDeep2: ['まだまだ……', 'Not deep enough yet…'], sDeep3: ['ふう、ふう……', 'Huff, huff…'], sDeep4: ['あと少し……！', 'Almost there…!'],
+  sMineA: ['これは……', 'This is…'], sMineB: ['ふんだ瞬間に起爆するタイプの……', 'The kind that goes off\nthe instant you step on it…'], sMineC: ['地雷！！', 'A LANDMINE!!'],
+  sMine1: ['たいへんだ！\nだれかがふんだらばくはつしちゃう！', "Oh no!\nIf someone steps on this, it'll blow up!"], sMine2: ['どうしよう……', 'What do I do…'], sMine3: ['そうだ！', 'I know!'],
+  sMine4: ['地下ふかくに、うめてしまおう！', "I'll bury it deep underground!"], sFew1: ['ふう……', 'Phew…'], sFlee: ['あぶないから、はなれよう！', "It's dangerous. Better get away from it!"], sGoHome: ['さて、かえろう', 'Okay, time to head home.'], sFew2: ['これだけ深ければ、だいじょうぶかな……', 'This should be deep enough… I think.'], sAh: ['あ', 'Oh.'], sDanger: ['あぶない！', 'Whoa, careful!'], lastDay: ['とくべつなひ', 'The Special Day'], sEx: ['きょうも、いっぱい掘るぞー！', "Time to dig lots again today!"],
+  sFirst: ['下の「ほる」で、土を掘れるよ', 'Tap "Dig" below to dig the soil.'], sFirstAuto: ['土をおさえると掘れるよ。穴をおさえると土を盛れるよ', 'Press on soil to dig. Press on a hole to fill it.'],
+  modeSet: ['ほる・もる', 'Dig / Fill'], handSet: ['操作の左右', 'Controls'], handL: ['左手で移動', 'Move with left hand'], handR: ['右手で移動', 'Move with right hand'],
+  sizeSet: ['スティックの大きさ', 'Stick size'], sizeS: ['小', 'S'], sizeM: ['中', 'M'], sizeL: ['大', 'L'], flickSet: ['上に倒してジャンプ', 'Flick up to jump'], on: ['オン', 'On'], off: ['オフ', 'Off'],
+  stickSet: ['スティック', 'Stick'], stickFree: ['さわった場所に出る', 'Appears where you touch'], stickFix: ['位置を固定', 'Fixed position'], auto: ['自動', 'Auto'], manual: ['手動', 'Manual'], hintAuto: ['A・D で移動／スペースでジャンプ', 'A/D: move / Space: jump'], sToday: ['きょうは、なにが見つかるかな', 'What will I find today?'],
+  sAll50: ['50種ぜんぶ見つけた！ ……ずかんの最後に、まだ何かあるみたい', 'All 50 found! ...But the Book seems to have one more page.'],
+};
+const LANGS = [['en', 'English', 'en'], ['ja', '日本語', 'ja'], ['zh', '简体中文', 'zh-Hans'], ['ko', '한국어', 'ko'], ['es', 'Español', 'es'], ['pt', 'Português', 'pt-BR']];
+const ITR = {
+zh: {pot: ['陶罐', '陶罐。里面什么都没有。大概。'], teacup: ['茶杯', '茶早就凉了。'], bottle: ['瓶中信', '里面有信。字看不懂。'], egg: ['蛋化石', '现在孵，有点晚了。'], crystal: ['水晶球', '能看见未来……好像能。'], vase: ['花瓶', '花不知道去哪儿了。'], lamp: ['提灯', '还亮着。为什么？'], hourglass: ['沙漏', '一直在等人把它翻过来。'], musicbox: ['音乐盒', '没听过的曲子。不过挺好听。'], snowglobe: ['雪花球', '在地底下也永远是冬天。'],
+  coin: ['金币', '不知道是哪个国家的。'], emerald: ['绿宝石', '大概很贵。大概吧。'], ruby: ['红宝石', '看起来比绿的更神气。'], crown: ['王冠', '没有可以戴它的头。'], ring: ['戒指', '曾经是谁的宝贝。'], necklace: ['项链', '对鼹鼠的脖子来说太长了。'], key: ['金钥匙', '还在找它的门。'], spoon: ['银勺子', '让我想喝汤了。'], medal: ['奖牌', '某个比赛的第一名。不知道是什么比赛。'], acorn: ['金橡果', '不能吃。可惜。'],
+  bell: ['铃铛', '叮。就这样。'], boot: ['旧靴子', '只有一只。希望另一只过得好。'], ocarina: ['陶笛', '吹了一下。一股土味。'], compass: ['指南针', '北在那边。大概。'], telescope: ['望远镜', '在地底下没什么用。'], sword: ['剑', '剑刃已经变温柔了。'], shield: ['盾牌', '一副保护过什么的样子。'], map: ['藏宝图', '上面写着“这里”。这里？'], shovel: ['旧铲子', '是前辈。挖土的力气变大了。'], rod: ['钓鱼竿', '这里没有鱼。不过能够得更远。'],
+  shell: ['贝壳', '贴在耳边，能听见泥土的声音。'], leaf: ['树叶化石', '很久以前的落叶。不用扫。'], trilobite: ['三叶虫化石', '以前很受欢迎。大概。'], stone: ['漂亮的石头', '只是石头。漂亮的石头。'], amber: ['虫珀', '虫子出不来。它好像习惯了。'], bigacorn: ['大橡果', '这个能吃。大概。'], bone: ['骨头', '最好别问是谁的。'], sharktooth: ['鲨鱼牙', '它的主人更可怕。'], meteor: ['陨石', '从天上来，在土里安了家。'], root: ['树根', '上面并没有树。奇怪。'],
+  dentures: ['假牙', '主人说不定还在找。'], trumpet: ['小号', '一吹就喷土。'], top: ['陀螺', '正在招募愿意转它的人。'], robot: ['玩具机器人', '没电了。表情很精神。'], sock: ['单只袜子', '另一只在洗衣机里。'],
+  skull: ['恐龙头骨', '眼睛动了。是错觉。大概。'], tusk: ['猛犸象牙', '刷牙一定很辛苦。'], ammonite: ['大菊石', '盯着看会头晕。'], statue: ['石像的脸', '一直在睡。不吵醒它了。'], anchor: ['船锚', '船去哪儿了呢。'], bomb: ['看起来很危险的东西', '千万不要踩到哦。']},
+ko: {pot: ['항아리', '항아리. 안은 비었다. 아마도.'], teacup: ['찻잔', '차는 오래전에 식었다.'], bottle: ['편지가 든 병', '편지가 들어 있다. 읽을 수 없는 글씨였다.'], egg: ['알 화석', '품어 주기엔 좀 늦었다.'], crystal: ['수정 구슬', '미래가 보인다…… 그런 기분이 든다.'], vase: ['꽃병', '꽃은 어디론가 가 버렸다.'], lamp: ['랜턴', '아직 켜져 있다. 어째서?'], hourglass: ['모래시계', '누가 뒤집어 주길 기다리고 있었다.'], musicbox: ['오르골', '모르는 곡. 그래도 좋은 곡.'], snowglobe: ['스노글로브', '땅속에서도 언제나 겨울.'],
+  coin: ['동전', '어느 나라 것인지 모르겠다.'], emerald: ['초록 보석', '아마 비싸다. 아마도.'], ruby: ['빨간 보석', '초록보다 잘난 척하는 것 같다.'], crown: ['왕관', '씌울 머리가 없었다.'], ring: ['반지', '누군가의 보물. 예전에는.'], necklace: ['목걸이', '두더지 목에는 너무 길다.'], key: ['황금 열쇠', '아직 맞는 문을 찾는 중.'], spoon: ['은 숟가락', '수프가 먹고 싶어진다.'], medal: ['메달', '무언가의 1등. 뭔지는 모른다.'], acorn: ['황금 도토리', '먹을 수 없다. 아쉽다.'],
+  bell: ['종', '딸랑. 그게 전부.'], boot: ['낡은 장화', '한 짝뿐. 다른 한 짝도 잘 지내길.'], ocarina: ['오카리나', '불어 봤다. 흙 맛이 났다.'], compass: ['나침반', '북쪽은 저쪽. 아마도.'], telescope: ['망원경', '땅속에서는 별로 쓸모가 없다.'], sword: ['검', '칼날이 순해졌다.'], shield: ['방패', '무언가를 지켜 낸 얼굴을 하고 있다.'], map: ['보물 지도', '"여기"라고 적혀 있다. 여기?'], shovel: ['낡은 삽', '선배님. 파는 힘이 세졌다.'], rod: ['낚싯대', '여기엔 물고기가 없다. 그래도 멀리 닿는다.'],
+  shell: ['조개껍데기', '귀에 대면 흙 소리가 난다.'], leaf: ['나뭇잎 화석', '아주 오래된 낙엽. 쓸지 않아도 된다.'], trilobite: ['삼엽충 화석', '옛날엔 인기가 많았다. 아마도.'], stone: ['예쁜 돌', '그냥 돌. 예쁜 돌.'], amber: ['벌레가 든 호박', '벌레는 나올 수 없다. 이제 익숙한 듯하다.'], bigacorn: ['큰 도토리', '이건 먹을 수 있다. 아마도.'], bone: ['뼈', '누구 것인지는 묻지 않는 게 좋다.'], sharktooth: ['상어 이빨', '주인은 더 무서웠다.'], meteor: ['운석', '하늘에서 와서 흙에 자리 잡았다.'], root: ['나무뿌리', '위에 나무는 없었다. 이상하다.'],
+  dentures: ['틀니', '주인이 아직 찾고 있을지도.'], trumpet: ['나팔', '불면 흙이 나온다.'], top: ['팽이', '돌려 줄 사람 구함.'], robot: ['장난감 로봇', '건전지가 다 됐다. 표정은 씩씩하다.'], sock: ['한 짝뿐인 양말', '다른 한 짝은 세탁기 안에.'],
+  skull: ['공룡 머리뼈', '눈이 움직였다. 기분 탓. 아마도.'], tusk: ['매머드 엄니', '양치하기 힘들었겠다.'], ammonite: ['큰 암모나이트', '보고 있으면 눈이 돈다.'], statue: ['석상의 얼굴', '계속 자고 있다. 깨우지 말자.'], anchor: ['배의 닻', '배는 어디로 갔을까.'], bomb: ['위험해 보이는 것', '절대로 밟지 마.']},
+es: {pot: ['Vasija', 'Una vasija. No hay nada dentro. Creo.'], teacup: ['Taza de té', 'El té se enfrió hace mucho.'], bottle: ['Mensaje en una botella', 'Hay una carta. No entiendo la letra.'], egg: ['Huevo fósil', 'Ya es un poco tarde para darle calor.'], crystal: ['Bola de cristal', 'Puedo ver el futuro… o eso creo.'], vase: ['Jarrón', 'Las flores se fueron a alguna parte.'], lamp: ['Farol', 'Sigue encendido. ¿Cómo?'], hourglass: ['Reloj de arena', 'Esperaba a que alguien le diera la vuelta.'], musicbox: ['Caja de música', 'Una melodía que no conozco. Bonita, eso sí.'], snowglobe: ['Bola de nieve', 'Siempre es invierno, incluso bajo tierra.'],
+  coin: ['Moneda', 'Ni idea de qué país es.'], emerald: ['Gema verde', 'Seguro que es cara. Seguro.'], ruby: ['Gema roja', 'Parece más mandona que la verde.'], crown: ['Corona', 'No había cabeza para llevarla.'], ring: ['Anillo', 'El tesoro de alguien. Hace tiempo.'], necklace: ['Collar', 'Demasiado largo para el cuello de un topo.'], key: ['Llave dorada', 'Sigue buscando su puerta.'], spoon: ['Cuchara de plata', 'Me dan ganas de sopa.'], medal: ['Medalla', 'Primer puesto en algo. No sé en qué.'], acorn: ['Bellota dorada', 'No se puede comer. Qué pena.'],
+  bell: ['Campana', 'Tilín. Eso es todo.'], boot: ['Bota vieja', 'Solo una. Ojalá la otra esté bien.'], ocarina: ['Ocarina', 'La toqué. Sabía a tierra.'], compass: ['Brújula', 'El norte está por allá. Creo.'], telescope: ['Catalejo', 'No sirve de mucho bajo tierra.'], sword: ['Espada', 'Su filo se ha vuelto amable.'], shield: ['Escudo', 'Tiene cara de haber protegido algo.'], map: ['Mapa del tesoro', 'Dice «aquí». ¿Aquí?'], shovel: ['Pala vieja', 'Mi veterana. Ahora cavo mejor.'], rod: ['Caña de pescar', 'Aquí no hay peces. Pero llego más lejos.'],
+  shell: ['Concha', 'Acércala al oído: suena a tierra.'], leaf: ['Hoja fósil', 'Una hoja caída muy antigua. No hace falta barrerla.'], trilobite: ['Fósil de trilobites', 'Antes era popular. Creo.'], stone: ['Piedra bonita', 'Solo una piedra. Una bonita.'], amber: ['Ámbar con bicho', 'El bicho no puede salir. Ya se acostumbró.'], bigacorn: ['Bellota grande', 'Esta sí se puede comer. Creo.'], bone: ['Hueso', 'Mejor no preguntar de quién.'], sharktooth: ['Diente de tiburón', 'Su dueño daba más miedo.'], meteor: ['Meteorito', 'Vino del cielo y se quedó en la tierra.'], root: ['Raíz de árbol', 'Arriba no había ningún árbol. Qué raro.'],
+  dentures: ['Dentadura postiza', 'Puede que alguien aún la esté buscando.'], trumpet: ['Trompeta', 'Si soplas, sale tierra.'], top: ['Peonza', 'Busca a alguien que la haga girar.'], robot: ['Robot de juguete', 'Sin pilas. Con cara alegre.'], sock: ['Calcetín suelto', 'El otro está en la lavadora.'],
+  skull: ['Cráneo de dinosaurio', 'Se le movió el ojo. Me lo imaginé. Creo.'], tusk: ['Colmillo de mamut', 'Cepillarlo debía de ser difícil.'], ammonite: ['Amonite gigante', 'Mirarlo me marea.'], statue: ['Cara de piedra', 'Duerme profundamente. No la despierto.'], anchor: ['Ancla de barco', '¿Adónde habrá ido el barco?'], bomb: ['Algo peligroso', 'Nunca, nunca lo pises.']},
+pt: {pot: ['Pote', 'Um pote. Nada dentro. Acho.'], teacup: ['Xícara de chá', 'O chá esfriou faz tempo.'], bottle: ['Mensagem na garrafa', 'Tem uma carta. Não entendo a letra.'], egg: ['Ovo fóssil', 'Já é meio tarde para chocar.'], crystal: ['Bola de cristal', 'Consigo ver o futuro… ou acho que consigo.'], vase: ['Vaso', 'As flores foram para algum lugar.'], lamp: ['Lampião', 'Ainda aceso. Como?'], hourglass: ['Ampulheta', 'Estava esperando alguém virar.'], musicbox: ['Caixinha de música', 'Uma música que não conheço. Mas é bonita.'], snowglobe: ['Globo de neve', 'Sempre inverno, até debaixo da terra.'],
+  coin: ['Moeda', 'Não faço ideia de que país é.'], emerald: ['Pedra verde', 'Deve ser cara. Deve.'], ruby: ['Pedra vermelha', 'Parece mais mandona que a verde.'], crown: ['Coroa', 'Não havia cabeça para usá-la.'], ring: ['Anel', 'O tesouro de alguém. Um dia.'], necklace: ['Colar', 'Comprido demais para o pescoço de uma toupeira.'], key: ['Chave dourada', 'Ainda procurando a sua porta.'], spoon: ['Colher de prata', 'Dá vontade de tomar sopa.'], medal: ['Medalha', 'Primeiro lugar em alguma coisa. Não sei em quê.'], acorn: ['Bolota dourada', 'Não dá para comer. Que pena.'],
+  bell: ['Sino', 'Blim. Só isso.'], boot: ['Bota velha', 'Só uma. Tomara que a outra esteja bem.'], ocarina: ['Ocarina', 'Soprei. Tinha gosto de terra.'], compass: ['Bússola', 'O norte é para lá. Acho.'], telescope: ['Luneta', 'Não serve muito debaixo da terra.'], sword: ['Espada', 'O fio dela ficou gentil.'], shield: ['Escudo', 'Tem cara de quem já protegeu alguma coisa.'], map: ['Mapa do tesouro', 'Diz "aqui". Aqui?'], shovel: ['Pá velha', 'Minha veterana. Agora cavo melhor.'], rod: ['Vara de pescar', 'Não tem peixe aqui. Mas alcanço mais longe.'],
+  shell: ['Concha', 'Encoste no ouvido: som de terra.'], leaf: ['Folha fóssil', 'Uma folha caída muito antiga. Não precisa varrer.'], trilobite: ['Fóssil de trilobita', 'Já foi popular. Acho.'], stone: ['Pedra bonita', 'Só uma pedra. Uma bonita.'], amber: ['Âmbar com inseto', 'O inseto não consegue sair. Já se acostumou.'], bigacorn: ['Bolota grande', 'Esta dá para comer. Acho.'], bone: ['Osso', 'Melhor não perguntar de quem.'], sharktooth: ['Dente de tubarão', 'O dono dava mais medo.'], meteor: ['Meteorito', 'Veio do céu e se acomodou na terra.'], root: ['Raiz de árvore', 'Não havia árvore em cima. Estranho.'],
+  dentures: ['Dentadura', 'Talvez alguém ainda esteja procurando.'], trumpet: ['Trompete', 'Sopre e sai terra.'], top: ['Pião', 'Procura-se alguém para girá-lo.'], robot: ['Robô de brinquedo', 'Sem pilha. Cara animada.'], sock: ['Meia sem par', 'A outra está na máquina de lavar.'],
+  skull: ['Crânio de dinossauro', 'O olho se mexeu. Imaginação minha. Acho.'], tusk: ['Presa de mamute', 'Escovar isso devia ser difícil.'], ammonite: ['Amonite gigante', 'Olhar para ele me deixa tonto.'], statue: ['Rosto de pedra', 'Dormindo pesado. Vou deixar quieto.'], anchor: ['Âncora de navio', 'Para onde será que o navio foi?'], bomb: ['Algo perigoso', 'Nunca, jamais pise nisso.']}};
+const TR = {
+zh: {title: '善良的鼹鼠', start: '开始', book: '图鉴', settings: '设置', home: '回家', found: '找到', dig: '挖', fill: '填', close: '关闭', back: '返回', toTitle: '标题', next: '去下一个地方', exTest: 'EX关卡（测试）', resetBook: "重置图鉴", resetKeepEx: "之后仍然可以玩“特别的一天”。", music: '音乐', sound: '音效', tick: '嘀',
+  hint: 'A・D 移动／空格 跳跃／E 切换“挖”和“填”', resAll: '今天的发现', resPart: '到目前为止的发现', broke: '碎掉了。也许还会在别处找到。', notYet: '还在土里。',
+  bookN: n => '图鉴 ' + n + ' / 50', foundCount: n => '已找到 ' + n + ' / 50', complete: '图鉴完成！', num: (n, s) => n + '号 ' + s, day: n => '第' + n + '天', morning: '早晨', noon: '中午', evening: '傍晚',
+  cFragile: '易碎的东西', cShiny: '闪闪发光', cOld: '从前的东西', cNature: '大自然的东西', cOdd: '奇怪的东西', cBig: '大家伙',
+  sShovel: '是“旧铲子”！挖土的力气变大了', sRod: '是“钓鱼竿”！手能够到更远的地方了', sFound: s => '找到了“' + s + '”！', sBigSeenW: '好像埋着什么又白又大的东西……', sBigSeen: '好像埋着什么大东西……',
+  sSkull: '是“恐龙头骨”！……刚才，眼睛动了？', sBig: s => '是“' + s + '”！好大！', sCrack: '裂开了……轻轻地挖周围吧', sBroke: s => '啊，“' + s + '”碎了……', sReady: '挖出来了！走近去捡吧', sAll: '今天也找到了好多东西呢。\n差不多该回家了吧',
+  sWorm0: '是蚯蚓。打扰了。', sWorm1: '蚯蚓先生，你好。', sWorm2: '是蚯蚓。原来这里是你的家啊。', sPeb0: '只是块小石头。', sPeb1: '是小石头。嗯，也有这样的日子。',
+  sBombReg: '图鉴51号“看起来很危险的东西”💣 已登记', sBomb: '看起来好危险……要是有人受伤就糟了，把它埋到地底深处吧', sDeeper: '再深一点，再深一点……', sEx: '今天也要挖好多好多！',
+  sFirstAuto: '按住泥土就能挖，按住坑洞就能填土哦', modeSet: '挖 / 填', auto: '自动', manual: '手动', hintAuto: 'A・D 移动／空格 跳跃',
+  sMineA: '这是……', sMineB: '一踩上去就会立刻引爆的那种……', sMineC: '地雷！！', sMine1: '糟了！\n要是有人踩到，就会爆炸！', sMine2: '怎么办……', sMine3: '对了！', sMine4: '把它埋到地下深处吧！', sDanger: '危险！', lastDay: '特别的一天',
+  sGoHome: '好了，回家吧',
+  sFew1: '呼……', sFew2: '埋得这么深，应该没事了吧……', sAh: '啊',
+  sDeep2: '还不够……', sDeep3: '呼、呼……', sDeep4: '就差一点了……！',
+  sFlee: '太危险了，快离开吧！',
+  handSet: '操作方向', handL: '用左手移动', handR: '用右手移动', sizeSet: '摇杆大小', sizeS: '小', sizeM: '中', sizeL: '大', flickSet: '向上推摇杆跳跃', on: '开', off: '关', stickSet: '摇杆', stickFree: '在触摸的位置出现', stickFix: '固定位置',
+  sFirst: '点下面的“挖”，就能挖土哦', sToday: '今天会找到什么呢', sAll50: '50种全都找到了！……图鉴的最后，好像还有什么'},
+ko: {title: '착한 두더지', start: '시작', book: '도감', settings: '설정', home: '집으로', found: '찾음', dig: '파기', fill: '메우기', close: '닫기', back: '돌아가기', toTitle: '타이틀', next: '다음 장소로', exTest: 'EX 스테이지(확인용)', resetBook: "도감 초기화", resetKeepEx: "「특별한 날」은 그 후에도 플레이할 수 있어요.", music: '음악', sound: '효과음', tick: '째깍',
+  hint: 'A·D 이동 / 스페이스 점프 / E 「파기」「메우기」 전환', resAll: '오늘의 발견', resPart: '지금까지의 발견', broke: '깨져 버렸다. 어딘가에서 또 찾을지도.', notYet: '아직 흙 속에.',
+  bookN: n => '도감 ' + n + ' / 50', foundCount: n => '찾은 수 ' + n + ' / 50', complete: '도감 완성!', num: (n, s) => n + '번 ' + s, day: n => n + '일째', morning: '아침', noon: '낮', evening: '저녁',
+  cFragile: '깨지는 것', cShiny: '반짝반짝', cOld: '옛날 물건', cNature: '자연의 것', cOdd: '이상한 것', cBig: '큰 것',
+  sShovel: '「낡은 삽」이다! 파는 힘이 세졌어', sRod: '「낚싯대」다! 더 멀리까지 손이 닿게 됐어', sFound: s => '찾았다! 「' + s + '」', sBigSeenW: '뭔가 하얗고 큰 것이 묻혀 있어……', sBigSeen: '뭔가 큰 것이 묻혀 있어……',
+  sSkull: '「공룡 머리뼈」다! ……방금, 눈이 움직였어?', sBig: s => '「' + s + '」! 크다!', sCrack: '금이 가 버렸어…… 살살 주변을 파자', sBroke: s => '아앗, 깨져 버렸어…… 「' + s + '」', sReady: '파냈다! 가까이 가서 줍자', sAll: '오늘도 많이 찾았네.\n슬슬 집에 갈까',
+  sWorm0: '지렁이다. 실례합니다.', sWorm1: '지렁이 씨, 안녕하세요.', sWorm2: '지렁이다. 여기가 네 집이었구나.', sPeb0: '그냥 돌멩이였다.', sPeb1: '돌멩이다. 뭐, 이런 날도 있지.',
+  sBombReg: '도감 51번 「위험해 보이는 것」💣 을 등록했습니다', sBomb: '왠지 위험해 보여…… 누가 다치면 큰일이니까, 땅속 깊이 묻어 버리자', sDeeper: '더 깊이, 더 깊이……', sEx: '오늘도 잔뜩 파 볼까!',
+  sFirstAuto: '흙을 누르면 팔 수 있어. 구멍을 누르면 흙을 메울 수 있어', modeSet: '파기 / 메우기', auto: '자동', manual: '수동', hintAuto: 'A·D 이동 / 스페이스 점프',
+  sMineA: '이건……', sMineB: '밟는 순간 기폭하는 타입의……', sMineC: '지뢰!!', sMine1: '큰일이다!\n누가 밟으면 터져 버려!', sMine2: '어떡하지……', sMine3: '그래!', sMine4: '땅속 깊이 묻어 버리자!', sDanger: '위험해!', lastDay: '특별한 날',
+  sGoHome: '자, 이제 돌아가자',
+  sFew1: '휴……', sFew2: '이만큼 깊으면 괜찮겠지……', sAh: '아',
+  sDeep2: '아직 멀었어……', sDeep3: '후, 후……', sDeep4: '조금만 더……!',
+  sFlee: '위험하니까 멀리 떨어지자!',
+  handSet: '조작 방향', handL: '왼손으로 이동', handR: '오른손으로 이동', sizeSet: '스틱 크기', sizeS: '소', sizeM: '중', sizeL: '대', flickSet: '위로 밀어서 점프', on: '켜기', off: '끄기', stickSet: '스틱', stickFree: '누른 곳에 나타남', stickFix: '위치 고정',
+  sFirst: '아래의 「파기」로 흙을 팔 수 있어', sToday: '오늘은 뭐가 나올까', sAll50: '50종 전부 찾았다! ……도감 맨 끝에 아직 뭔가 있는 것 같아'},
+es: {title: 'El topo amable', start: 'Empezar', book: 'Libro', settings: 'Ajustes', home: 'Volver', found: 'Hallados', dig: 'Cavar', fill: 'Tapar', close: 'Cerrar', back: 'Volver', toTitle: 'Título', next: 'Siguiente lugar', exTest: 'Nivel EX (prueba)', resetBook: "Reiniciar libro", resetKeepEx: "Podrás seguir jugando «Un día especial».", music: 'Música', sound: 'Sonido', tick: 'tic',
+  hint: 'A/D: mover / Espacio: saltar / E: cambiar Cavar y Tapar', resAll: 'Hallazgos de hoy', resPart: 'Hallazgos hasta ahora', broke: 'Se rompió. Quizá aparezca otra vez.', notYet: 'Sigue bajo tierra.',
+  bookN: n => 'Libro ' + n + ' / 50', foundCount: n => 'Hallados ' + n + ' / 50', complete: '¡Libro completo!', num: (n, s) => 'N.º ' + n + '  ' + s, day: n => 'Día ' + n, morning: 'Mañana', noon: 'Mediodía', evening: 'Atardecer',
+  cFragile: 'Cosas frágiles', cShiny: 'Cosas brillantes', cOld: 'Cosas antiguas', cNature: 'Naturaleza', cOdd: 'Cosas raras', cBig: 'Grandes hallazgos',
+  sShovel: '¡Una pala vieja! Ahora cavo mejor.', sRod: '¡Una caña de pescar! Ahora llego más lejos.', sFound: s => '¡Encontré: ' + s + '!', sBigSeenW: 'Aquí hay enterrado algo grande y blanco…', sBigSeen: 'Aquí hay enterrado algo grande…',
+  sSkull: '¡Un cráneo de dinosaurio! … ¿Se le acaba de mover el ojo?', sBig: s => '¡' + s + '! ¡Qué grande!', sCrack: 'Ay, se agrietó… Cava con cuidado alrededor.', sBroke: s => 'Ay, no… se rompió: ' + s, sReady: '¡Ya salió! Acércate para recogerlo.', sAll: 'Hoy también encontré un montón.\nCreo que ya es hora de volver a casa.',
+  sWorm0: 'Una lombriz. Perdón por entrar así.', sWorm1: 'Hola, señora Lombriz.', sWorm2: 'Una lombriz. Así que esta era tu casa.', sPeb0: 'Solo era una piedrita.', sPeb1: 'Una piedrita. Bueno, hay días así.',
+  sBombReg: 'Añadido al libro: N.º 51 «Algo peligroso» 💣', sBomb: 'Esto parece peligroso… Alguien podría hacerse daño. Mejor lo entierro bien hondo.', sDeeper: 'Más hondo… más hondo…', sEx: '¡Hoy también voy a cavar un montón!',
+  sFirstAuto: 'Mantén pulsada la tierra para cavar. Mantén pulsado un hueco para taparlo.', modeSet: 'Cavar / Tapar', auto: 'Auto', manual: 'Manual', hintAuto: 'A/D: mover / Espacio: saltar',
+  sMineA: 'Esto es…', sMineB: 'Del tipo que estalla\nen cuanto lo pisas…', sMineC: '¡¡Una mina!!', sMine1: '¡Ay, no!\n¡Si alguien lo pisa, va a explotar!', sMine2: '¿Qué hago…?', sMine3: '¡Ya sé!', sMine4: '¡Lo enterraré bien hondo!', sDanger: '¡Cuidado!', lastDay: 'Un día especial',
+  sGoHome: 'Bueno, a casa.',
+  sFew1: 'Uf…', sFew2: 'Con esta profundidad, ya debería estar bien…', sAh: 'Ah.',
+  sDeep2: 'Todavía no…', sDeep3: 'Uf, uf…', sDeep4: '¡Ya casi…!',
+  sFlee: '¡Es peligroso! ¡Mejor me alejo!',
+  handSet: 'Controles', handL: 'Mover con la mano izquierda', handR: 'Mover con la mano derecha', sizeSet: 'Tamaño del joystick', sizeS: 'P', sizeM: 'M', sizeL: 'G', flickSet: 'Deslizar arriba para saltar', on: 'Sí', off: 'No', stickSet: 'Joystick', stickFree: 'Aparece donde tocas', stickFix: 'Posición fija',
+  sFirst: 'Toca «Cavar» abajo para cavar la tierra.', sToday: '¿Qué encontraré hoy?', sAll50: '¡Los 50 encontrados! … Pero el libro parece tener una página más.'},
+pt: {title: 'A toupeira gentil', start: 'Começar', book: 'Livro', settings: 'Ajustes', home: 'Voltar', found: 'Achados', dig: 'Cavar', fill: 'Tapar', close: 'Fechar', back: 'Voltar', toTitle: 'Título', next: 'Próximo lugar', exTest: 'Fase EX (teste)', resetBook: "Reiniciar livro", resetKeepEx: "Você ainda poderá jogar «Um dia especial».", music: 'Música', sound: 'Som', tick: 'tique',
+  hint: 'A/D: mover / Espaço: pular / E: trocar Cavar e Tapar', resAll: 'Achados de hoje', resPart: 'Achados até agora', broke: 'Quebrou. Talvez apareça de novo.', notYet: 'Ainda debaixo da terra.',
+  bookN: n => 'Livro ' + n + ' / 50', foundCount: n => 'Achados ' + n + ' / 50', complete: 'Livro completo!', num: (n, s) => 'N.º ' + n + '  ' + s, day: n => 'Dia ' + n, morning: 'Manhã', noon: 'Meio-dia', evening: 'Entardecer',
+  cFragile: 'Coisas frágeis', cShiny: 'Coisas brilhantes', cOld: 'Coisas antigas', cNature: 'Natureza', cOdd: 'Coisas esquisitas', cBig: 'Grandes achados',
+  sShovel: 'Uma pá velha! Agora cavo melhor.', sRod: 'Uma vara de pescar! Agora alcanço mais longe.', sFound: s => 'Achei: ' + s + '!', sBigSeenW: 'Tem algo grande e branco enterrado aqui…', sBigSeen: 'Tem algo grande enterrado aqui…',
+  sSkull: 'Um crânio de dinossauro! … O olho acabou de se mexer?', sBig: s => s + '! Que grande!', sCrack: 'Ih, rachou… Cave com cuidado em volta.', sBroke: s => 'Ah, não… quebrou: ' + s, sReady: 'Saiu! Chegue perto para pegar.', sAll: 'Hoje também achei um monte de coisas.\nAcho que já está na hora de voltar pra casa.',
+  sWorm0: 'Uma minhoca. Desculpe a invasão.', sWorm1: 'Olá, dona Minhoca.', sWorm2: 'Uma minhoca. Então aqui era a sua casa.', sPeb0: 'Era só uma pedrinha.', sPeb1: 'Uma pedrinha. Bem, tem dias assim.',
+  sBombReg: 'Adicionado ao livro: N.º 51 "Algo perigoso" 💣', sBomb: 'Isto parece perigoso… Alguém pode se machucar. Melhor enterrar bem fundo.', sDeeper: 'Mais fundo… mais fundo…', sEx: 'Hoje também vou cavar bastante!',
+  sFirstAuto: 'Segure na terra para cavar. Segure num buraco para tapá-lo.', modeSet: 'Cavar / Tapar', auto: 'Auto', manual: 'Manual', hintAuto: 'A/D: mover / Espaço: pular',
+  sMineA: 'Isto é…', sMineB: 'Do tipo que explode\nno instante em que se pisa…', sMineC: 'Uma mina terrestre!!', sMine1: 'Ai, não!\nSe alguém pisar nisso, vai explodir!', sMine2: 'O que eu faço…?', sMine3: 'Já sei!', sMine4: 'Vou enterrar bem fundo!', sDanger: 'Cuidado!', lastDay: 'Um dia especial',
+  sGoHome: 'Bom, hora de voltar pra casa.',
+  sFew1: 'Ufa…', sFew2: 'Com essa profundidade, deve estar tudo bem…', sAh: 'Ah.',
+  sDeep2: 'Ainda não…', sDeep3: 'Ufa, ufa…', sDeep4: 'Quase lá…!',
+  sFlee: 'É perigoso! Melhor me afastar!',
+  handSet: 'Controles', handL: 'Mover com a mão esquerda', handR: 'Mover com a mão direita', sizeSet: 'Tamanho do joystick', sizeS: 'P', sizeM: 'M', sizeL: 'G', flickSet: 'Deslizar para cima para pular', on: 'Sim', off: 'Não', stickSet: 'Joystick', stickFree: 'Aparece onde você toca', stickFix: 'Posição fixa',
+  sFirst: 'Toque em "Cavar" embaixo para cavar a terra.', sToday: 'O que será que vou achar hoje?', sAll50: 'Todos os 50 achados! … Mas o livro parece ter mais uma página.'}};
+/* 地上の穴・おわりの言葉 */
+Object.assign(STR, {sHole: ['あ、穴があいてる。\nだれかが落ちたら大変……', 'Oh, a hole.\nSomeone could fall in…'], sHoleOk: ['これでよし', 'There. All better.'],
+  resHoles: [n => 'きょう うめた穴：' + n, n => 'Holes filled today: ' + n], bookHoles: [n => 'これまでに うめた穴：' + n, n => 'Holes filled so far: ' + n],
+  thanks: ['Thank you for playing!', 'Thank you for playing!'],
+  sBugOk: ['もう大丈夫だよ', "You're safe now."],
+  guide: ["あそびかた", "How to play"], view: ["みる", "View"], gMove: ["左下をさわって、左右にたおすと歩く", "Touch the lower left and tilt left or right to walk."], gMoveR: ["右下をさわって、左右にたおすと歩く", "Touch the lower right and tilt left or right to walk."], gJump: ["スティックを上にはじくとジャンプ", "Flick the stick up to jump."], gDigA: ["土を押すと掘る。穴を押すと土を盛る", "Press on soil to dig. Press on a hole to fill it."], gDigM: ["下のボタンで「ほる」「もる」を切りかえて、押したところを掘る・盛る", "Switch Dig / Fill with the button below, then press where you want."], gHint: ["「？」の矢印の先に、宝物があるよ", "Treasure lies where the \"?\" arrow points."], gMoveK: ["A・D で歩く", "A / D to walk"], gJumpK: ["スペースでジャンプ", "Space to jump"], gDigKA: ["クリックで、土を掘る・穴に土を盛る", "Click on soil to dig, or on a hole to fill it."], gDigKM: ["下のボタンで切りかえて、クリックで掘る・盛る", "Switch Dig / Fill with the button below, then click."],
+  resetAsk: ["本当にリセットしますか？\nずかんの記録と、なかまの数がすべて消えます", "Really reset?\nAll book records and friend counts will be erased."], cancel: ["やめる", "Cancel"], resetDo: ["リセットする", "Reset"],
+  sWormFix: ['ごめんね。\nおうち、なおしておくね', "Sorry about that.\nI'll fix your home."], nWorm: ['ミミズ', 'Earthworm'],
+  sDeepHand: ['手が痛くなってきた……', 'My paws are getting sore…'], sDeerCome: ['あっ、だれか来る……！', "Oh no, someone's coming…!"], sPhew: ['ふう……よかった', 'Phew… that was close.'], sDeeper2: ['でも、まだあぶない。\nもっと深く、うめよう！', "But it's still not safe.\nLet's bury it deeper!"],
+  sVisit: ['あ、このまえの……！', "Oh, it's you from before…!"], nakama: ['なかま', 'Friends'], nLady: ['てんとう虫', 'Ladybug'], nPill: ['ダンゴムシ', 'Pill bug'], nHole: ['うめた穴', 'Holes filled'], resBugs: [n => 'きょう たすけた虫：' + n, n => 'Bugs helped today: ' + n], bookBugs: [n => 'これまでに たすけた虫：' + n, n => 'Bugs helped so far: ' + n]});   /* 日本語のときも英語の表記 */
+Object.assign(TR.zh, {resetAsk: "真的要重置吗？\n图鉴记录和伙伴数量都会被清除", cancel: "取消", resetDo: "重置", guide: "玩法", view: "查看", gMove: "按住左下角，向左右推动就能走", gMoveR: "按住右下角，向左右推动就能走", gJump: "把摇杆往上一拨就能跳", gDigA: "按住泥土就能挖，按住坑洞就能填土", gDigM: "用下方按钮切换“挖”和“填”，再按住想要的位置", gHint: "“？”箭头指向的地方有宝物哦", gMoveK: "A・D 移动", gJumpK: "空格键跳跃", gDigKA: "点击泥土就能挖，点击坑洞就能填土", gDigKM: "用下方按钮切换，再点击挖或填", sWormFix: '对不起哦。\n我帮你把家修好。', nWorm: '蚯蚓', sDeepHand: '手开始疼了……', sDeerCome: '啊，有谁过来了……！', sPhew: '呼……太好了', sDeeper2: '但还是很危险。\n再埋深一点吧！', sVisit: '啊，是上次的……！', nakama: '伙伴', nLady: '瓢虫', nPill: '鼠妇', nHole: '填好的洞', sBugOk: '已经没事了哦', resBugs: n => '今天帮助的虫子：' + n, bookBugs: n => '至今帮助的虫子：' + n, sHole: '啊，有个洞。\n要是有人掉下去就糟了……', sHoleOk: '这样就好了', resHoles: n => '今天填好的洞：' + n, bookHoles: n => '至今填好的洞：' + n, thanks: '谢谢你陪我玩！'});
+Object.assign(TR.ko, {resetAsk: "정말 초기화할까요?\n도감 기록과 친구 수가 모두 지워져요", cancel: "취소", resetDo: "초기화", guide: "놀이 방법", view: "보기", gMove: "왼쪽 아래를 누르고 좌우로 기울이면 걸어요", gMoveR: "오른쪽 아래를 누르고 좌우로 기울이면 걸어요", gJump: "스틱을 위로 튕기면 점프", gDigA: "흙을 누르면 파고, 구멍을 누르면 흙을 메워요", gDigM: "아래 버튼으로 「파기」「메우기」를 바꾸고, 원하는 곳을 눌러요", gHint: "「？」 화살표가 가리키는 곳에 보물이 있어요", gMoveK: "A·D로 걷기", gJumpK: "스페이스로 점프", gDigKA: "흙을 클릭하면 파고, 구멍을 클릭하면 메워요", gDigKM: "아래 버튼으로 바꾸고 클릭해서 파거나 메워요", sWormFix: '미안해.\n집은 고쳐 놓을게.', nWorm: '지렁이', sDeepHand: '손이 아파 오기 시작했어……', sDeerCome: '앗, 누가 오고 있어……!', sPhew: '휴…… 다행이다', sDeeper2: '그래도 아직 위험해.\n더 깊이 묻자!', sVisit: '아, 저번에 그……!', nakama: '친구들', nLady: '무당벌레', nPill: '공벌레', nHole: '메운 구멍', sBugOk: '이제 괜찮아', resBugs: n => '오늘 도와준 벌레: ' + n, bookBugs: n => '지금까지 도와준 벌레: ' + n, sHole: '아, 구멍이 뚫려 있어.\n누가 떨어지면 큰일이야……', sHoleOk: '이제 됐다', resHoles: n => '오늘 메운 구멍: ' + n, bookHoles: n => '지금까지 메운 구멍: ' + n, thanks: '함께 놀아 줘서 고마워!'});
+Object.assign(TR.es, {resetAsk: "¿Seguro que quieres reiniciar?\nSe borrarán todos los registros del libro y los amigos.", cancel: "Cancelar", resetDo: "Reiniciar", guide: "Cómo jugar", view: "Ver", gMove: "Toca abajo a la izquierda e inclina a los lados para caminar.", gMoveR: "Toca abajo a la derecha e inclina a los lados para caminar.", gJump: "Desliza el joystick hacia arriba para saltar.", gDigA: "Mantén pulsada la tierra para cavar y un hueco para taparlo.", gDigM: "Cambia entre Cavar y Tapar con el botón de abajo y pulsa donde quieras.", gHint: "Hay un tesoro hacia donde apunta la flecha «?».", gMoveK: "A / D para caminar", gJumpK: "Espacio para saltar", gDigKA: "Haz clic en la tierra para cavar o en un hueco para taparlo.", gDigKM: "Cambia con el botón de abajo y haz clic para cavar o tapar.", sWormFix: 'Perdona.\nTe arreglo la casa.', nWorm: 'Lombriz', sDeepHand: 'Me empiezan a doler las patitas…', sDeerCome: '¡Ay, alguien viene…!', sPhew: 'Uf… menos mal.', sDeeper2: 'Pero aún es peligroso.\n¡Enterrémosla más hondo!', sVisit: '¡Ay, eres tú, el de la otra vez…!', nakama: 'Amigos', nLady: 'Mariquita', nPill: 'Cochinilla', nHole: 'Agujeros tapados', sBugOk: 'Ya estás a salvo.', resBugs: n => 'Bichos ayudados hoy: ' + n, bookBugs: n => 'Bichos ayudados en total: ' + n, sHole: 'Ay, hay un agujero.\nAlguien podría caerse…', sHoleOk: 'Listo. Así está bien.', resHoles: n => 'Agujeros tapados hoy: ' + n, bookHoles: n => 'Agujeros tapados en total: ' + n, thanks: '¡Gracias por jugar!'});
+Object.assign(TR.pt, {resetAsk: "Quer mesmo reiniciar?\nTodos os registros do livro e dos amigos serão apagados.", cancel: "Cancelar", resetDo: "Reiniciar", guide: "Como jogar", view: "Ver", gMove: "Toque no canto inferior esquerdo e incline para os lados para andar.", gMoveR: "Toque no canto inferior direito e incline para os lados para andar.", gJump: "Puxe o joystick para cima para pular.", gDigA: "Segure na terra para cavar e num buraco para tapar.", gDigM: "Troque entre Cavar e Tapar no botão abaixo e toque onde quiser.", gHint: "Há um tesouro para onde aponta a seta «?».", gMoveK: "A / D para andar", gJumpK: "Espaço para pular", gDigKA: "Clique na terra para cavar ou num buraco para tapar.", gDigKM: "Troque no botão abaixo e clique para cavar ou tapar.", sWormFix: 'Desculpa.\nVou arrumar a sua casa.', nWorm: 'Minhoca', sDeepHand: 'Minhas patinhas estão começando a doer…', sDeerCome: 'Ai, alguém está vindo…!', sPhew: 'Ufa… que alívio.', sDeeper2: 'Mas ainda é perigoso.\nVamos enterrar mais fundo!', sVisit: 'Ah, é você, daquela vez…!', nakama: 'Amigos', nLady: 'Joaninha', nPill: 'Tatuzinho', nHole: 'Buracos tapados', sBugOk: 'Agora você está a salvo.', resBugs: n => 'Bichinhos ajudados hoje: ' + n, bookBugs: n => 'Bichinhos ajudados no total: ' + n, sHole: 'Ih, tem um buraco.\nAlguém pode cair…', sHoleOk: 'Pronto. Assim está bom.', resHoles: n => 'Buracos tapados hoje: ' + n, bookHoles: n => 'Buracos tapados no total: ' + n, thanks: 'Obrigado por jogar!'});
+let lang = 'ja';
+function T(k, a, b){ let v = lang === 'ja' ? STR[k][0] : lang === 'en' ? STR[k][1] : TR[lang][k]; if (v === undefined) v = STR[k][1]; return typeof v === 'function' ? v(a, b) : v; }
+const itr = d => lang === 'ja' ? [d.name, d.line] : (lang === 'en' ? EN[d.id] : ITR[lang][d.id]) || EN[d.id] || [d.name, d.line];
+const nm = d => itr(d)[0], ln = d => itr(d)[1];
+function applyLang(){ document.documentElement.lang = LANGS.find(l => l[0] === lang)[2]; document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.dataset.t); }); document.title = T('title'); updateNewBadge();
+  const long = T('title').length > 8; document.querySelector('#title h1').classList.toggle('long', long); document.getElementById('endTitle').classList.toggle('long', long);
+  const hb = document.getElementById('home').offsetWidth, bb = document.getElementById('bookBtn').offsetWidth; if (hb){ document.getElementById('bookBtn').style.right = (12 + hb + 8) + 'px'; document.getElementById('setBtn').style.right = (12 + hb + 8 + bb + 8) + 'px'; } }
+
+const CATS = [['cFragile', ['pot', 'teacup', 'bottle', 'egg', 'crystal', 'vase', 'lamp', 'hourglass', 'musicbox', 'snowglobe']], ['cShiny', ['coin', 'emerald', 'ruby', 'crown', 'ring', 'necklace', 'key', 'spoon', 'medal', 'acorn']],
+  ['cOld', ['bell', 'boot', 'ocarina', 'compass', 'telescope', 'sword', 'shield', 'map', 'shovel', 'rod']], ['cNature', ['shell', 'leaf', 'trilobite', 'stone', 'amber', 'bigacorn', 'bone', 'sharktooth', 'meteor', 'root']],
+  ['cOdd', ['dentures', 'trumpet', 'top', 'robot', 'sock']], ['cBig', ['skull', 'tusk', 'ammonite', 'statue', 'anchor']]];
+const texCache = {};
+const itemTex = id => texCache[id] || (texCache[id] = new THREE.TextureLoader().load('i/' + id + '.png'));
+const imgSrc = id => 'i/' + id + '.png';
+const SAVE_KEY = 'yasashii-mogura-save-1';
+let save = {found: [], ex: false, day: 0, mv: 60, sv: 80, lang: '', auto: true, hand: 'L', cs: 1, flick: false, stickFix: false};
+try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && Array.isArray(s.found)) save = Object.assign(save, s); } catch (e) {}
+lang = LANGS.some(l => l[0] === save.lang) ? save.lang : '';
+if (!lang) { const nl = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']); for (const n of nl) { const c = String(n).toLowerCase().slice(0, 2); if (LANGS.some(l => l[0] === c)) { lang = c; break; } } if (!lang) lang = 'en'; }
+function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+const has = id => save.found.indexOf(id) >= 0;
+const count50 = () => save.found.filter(id => id !== 'bomb').length;
+function applyPowers(){ const p = has('shovel'), r = has('rod'); BR = 0.80; digRate = p ? 6.5 : 5; pathStr = p ? 0.45 : 0.35; /* スコップは広さではなく、掘る速さが1.3倍 */ reach = r ? 11 : 7; showGear(); }
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+// ---------- 埋まっている物 ----------
+const IZ = -1;
+let items = [], pops = [], skull = null, paused = false;
+let stage = {type: 'normal', defs: [], status: {}, ending: false, endT: 0};
+const BOMB_PTS = []; for (const yy of [-0.36, -0.1, 0.2, 0.48]) for (const xx of [-0.68, -0.34, 0, 0.34, 0.68]) BOMB_PTS.push(xx, yy);
+function exposure(it){ if (it.type === 'bomb'){ let m = 0; for (let i = 0; i < BOMB_PTS.length; i += 2) if (sample(it.x + BOMB_PTS[i], it.y + BOMB_PTS[i + 1]) < 0.5) m++; return m / (BOMB_PTS.length / 2); }
+  let n = 0; const pts = it.pts; for (let i = 0; i < pts.length; i += 2) if (sample(it.x + pts[i], it.y + pts[i + 1]) < 0.5) n++; return n / (pts.length / 2); }
+function ringPts(r){ const p = [0, 0]; for (let k = 0; k < 8; k++){ const a = k * Math.PI / 4; p.push(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, Math.cos(a + 0.39) * r, Math.sin(a + 0.39) * r); } return p; }
+function freeSpot(x, y, r){
+  if (y < floorY + r + 0.8) return false;
+  for (const it of items){ if (Math.hypot(x - it.x, y - it.y) < r + it.r + 1.6) return false; }
+  for (let k = 0; k < 12; k++){ if (sample(x + Math.cos(k * 0.524) * (r + 0.6), y + Math.sin(k * 0.524) * (r + 0.6)) < 0.95) return false; }
+  return sample(x, y) > 0.95;
+}
+function place(def, r, xmin, xmax, yfn){
+  for (let t = 0; t < 500; t++){
+    const x = xmin + Math.random() * (xmax - xmin), y = yfn(x);
+    if (!freeSpot(x, y, r)) continue;
+    const it = {type: 'item', def, x, y, r, pts: ringPts(r), exp: 0, state: 'buried', g: new THREE.Group(), dmg: 0};
+    it.g.position.set(x, y, IZ); scene.add(it.g); items.push(it); return it;
+  }
+  return null;
+}
+function clearItems(){
+  for (const it of items) scene.remove(it.g);
+  for (let i = ents.length - 1; i >= 0; i--) if (ents[i].bomb) ents.splice(i, 1);
+  items = []; pops = []; skull = null; bomb = null; if (rock){ scene.remove(rock.g); rock = null; } shakeT = 0;
+  if (deer){ scene.remove(deer.g); deer = null; } for (const v of visitors) scene.remove(v.g); visitors = [];
+}
+function pickStage(){
+  const pool = DEFS.filter(d => !has(d.id));
+  const big = shuffle(pool.filter(d => d.big)).slice(0, 1), frag = shuffle(pool.filter(d => d.fragile)), norm = shuffle(pool.filter(d => !d.big && !d.fragile));
+  let out = big.concat(frag.slice(0, 2), norm).slice(0, 10);
+  for (const d of frag.slice(2)){ if (out.length >= 10) break; out.push(d); }
+  return out;
+}
+function populate(){
+  clearItems();
+  const side = Math.random() < 0.5 ? -1 : 1, depth = (a, b) => x => heightAt(x) - (a + Math.random() * (b - a));
+  let n = 0;
+  for (const def of stage.defs){
+    if (def.big){
+      const px = PX[def.id], w = def.big, h = w * px[1] / px[0], isSkull = def.id === 'skull';
+      skull = {type: 'big', def, isSkull, x: WU / 2 + side * 14, y: BASE + 9.2, r: Math.max(w, h) / 2, exp: 0, state: 'buried', g: new THREE.Group(), seen: false, awake: false, eyeS: 0, sgn: isSkull ? side : 1, ex: isSkull ? 1.066 : 0, ey: isSkull ? 1.262 : 0};
+      skull.g.position.set(skull.x, skull.y, -1.2); skull.g.scale.x = skull.sgn; scene.add(skull.g);
+      if (isSkull){ skull.eye = plane(TEX.glow, 1.5, 1.5, 0.05, skull.g, 0.3); skull.eye.position.set(skull.ex, skull.ey, 0.05); skull.eye.visible = false; }
+      skull.pic = plane(itemTex(def.id), w, h, 0, skull.g, 0.3); skull.pic.renderOrder = -1; skull.w = w; skull.h = h; bigSetup(skull);
+      skull.eyePts = [0, 0, 0.7, 0, -0.7, 0, 0, 0.7, 0, -0.7, 0.5, 0.5, -0.5, -0.5];
+      const p = []; for (let i = 0; i < 60; i++){ const a = Math.random() * 6.28, d = Math.sqrt(Math.random()); p.push(Math.cos(a) * d * w * 0.42, Math.sin(a) * d * h * 0.42); } skull.pts = p; skull.pending = !bigPts(skull);
+      items.push(skull);
+    }
+  }
+  for (const def of stage.defs){
+    if (def.big) continue;
+    const it = place(def, 0.55, 4, WU - 4, n < 3 ? depth(3, 8) : depth(6, 30)); n++;
+    if (it){ const px = PX[def.id] || [256, 256], s = 1.3 / 256; plane(itemTex(def.id), px[0] * s, px[1] * s, 0, it.g); }
+  }
+}
+function pop(it){ pops.push({g: it.g, t: 0}); it.g.position.z = 0.5; }
+function placeJunk(){
+  const depth = (a, b) => x => heightAt(x) - (a + Math.random() * (b - a));
+  for (let i = 0; i < 5; i++){
+    const worm = i < 3, it = place({id: worm ? 'worm' : 'pebble', name: ''}, 0.45, 4, WU - 4, depth(2.5, 16)); if (!it) continue;
+    it.type = 'junk'; it.worm = worm; it.lineKey = worm ? 'sWorm' + (i % 3) : 'sPeb' + (i % 2); it.t = 0;
+    if (worm) plane(loadTex('worm'), 1.25, 1.25 * 76 / 256, 0, it.g); else plane(TEX.pebble, 0.8, 0.65, 0, it.g);
+  }
+  /* 土に閉じこめられた虫（てんとう虫・ダンゴムシ）：1〜2匹。光らせず、偶然出会うだけ */
+  const nb = Math.random() < 0.5 ? 1 : 2;
+  for (let i = 0; i < nb; i++){
+    const lady = Math.random() < 0.5, it = place({id: 'bug', name: ''}, 0.45, 4, WU - 4, depth(3, 18)); if (!it) continue;
+    it.type = 'bug'; it.lady = lady; it.t = 0;
+    const [a0, a1] = lady ? [[269, 188], [257, 216]] : [[222, 230], [347, 178]], w0 = lady ? 1.05 : 0.9, w1 = lady ? 1.0 : 1.2;
+    it.p0 = plane(loadTex(lady ? 'bug_lady0' : 'bug_pill0'), w0, w0 * a0[1] / a0[0], 0, it.g, 0.05);
+    it.p1 = plane(loadTex(lady ? 'bug_lady1' : 'bug_pill1'), w1, w1 * a1[1] / a1[0], 0, it.g, 0.05); it.p1.visible = false;
+  }
+}
+const bookBtn = document.getElementById('bookBtn');
+function flyToBook(it){
+  const [sx, sy] = toScreen(it.x, it.y), px = PX[it.def.id] || [256, 256], ppu = window.innerHeight / (2 * halfH * zoom), wpx = Math.max(36, px[0] / 256 * 1.3 * ppu), hpx = wpx * px[1] / px[0];
+  const im = document.createElement('img'); im.className = 'fly'; im.src = imgSrc(it.def.id); im.alt = ''; im.style.width = wpx + 'px'; im.style.left = (sx - wpx / 2) + 'px'; im.style.top = (sy - hpx / 2) + 'px'; document.body.appendChild(im);
+  const r = bookBtn.getBoundingClientRect(), dx = r.left + r.width / 2 - sx, dy = r.top + r.height / 2 - sy, done = () => { im.remove(); bookBtn.classList.remove('bump'); void bookBtn.offsetWidth; bookBtn.classList.add('bump'); };
+  if (!im.animate){ done(); return; }
+  im.animate([{transform: 'translate(0,0) scale(1)'}, {transform: 'translate(0,-22px) scale(1.35)', offset: 0.28}, {transform: 'translate(0,-22px) scale(1.3)', offset: 0.42}, {transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.22)'}], {duration: 900, easing: 'ease-in-out'}).onfinish = done;
+}
+function register(def){ if (!has(def.id)){ save.found.push(def.id); persist(); } stage.status[def.id] = 'found'; addFound(); }
+function collect(it){
+  it.state = 'done'; register(it.def); spark(it.x, it.y, 9, 0.9); it.g.visible = false; flyToBook(it); sfx('get', 0.6);
+  if (it.def.id === 'shovel'){ applyPowers(); say(T('sShovel'), 4); }
+  else if (it.def.id === 'rod'){ applyPowers(); say(T('sRod'), 4); }
+  else say(T('sFound', nm(it.def)), 3.2);
+}
+function carve(x, y, r){
+  const ext = r + SOFT, i0 = Math.max(0, Math.floor((x - ext) / CS)), i1 = Math.min(NX - 1, Math.ceil((x + ext) / CS)), j0 = Math.max(floorJ(), Math.floor((y - ext) / CS)), j1 = Math.min(NY - 1, Math.ceil((y + ext) / CS));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){ const b = clamp01(0.5 + (Math.hypot(i * CS - x, j * CS - y) - r) / SOFT), k = i + j * NX; if (F[k] > b) F[k] = b; }
+  dirty = true;
+}
+let fragWarned = false, readyHinted = false;
+// ---------- 大物がそれぞれ動く ----------
+const shineTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 60); gr.addColorStop(0, 'rgba(255,250,215,.95)'); gr.addColorStop(0.35, 'rgba(255,236,150,.45)'); gr.addColorStop(1, 'rgba(255,236,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  g.fillStyle = '#fffdf2'; g.beginPath(); for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4 - Math.PI / 2, r = i % 2 ? 9 : 58; g.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } g.closePath(); g.fill();
+  const t = new THREE.CanvasTexture(cv); return t; })();
+const zTex = art(96, 96, (g) => { g.font = '900 78px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 14; g.strokeStyle = '#fffdf6'; g.strokeText('Z', 48, 52); g.fillStyle = '#3e180c'; g.fillText('Z', 48, 52); });
+const peekTex = itemTex('statue_peek'), ammoBodyTex = itemTex('ammobody');
+// 大物の絵の、色がついているところだけに判定の点を置く（絵の形どおりに「全部見えたか」を数える）
+function bigPts(it){
+  const img = itemTex(it.def.id).image; if (!img || !img.complete || !img.naturalWidth) return false;
+  const cv = document.createElement('canvas'), W = 64, H = Math.max(8, Math.round(64 * img.naturalHeight / img.naturalWidth)); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'); g.drawImage(img, 0, 0, W, H); const d = g.getImageData(0, 0, W, H).data, p = [];
+  for (let v = 2; v < H; v += 4) for (let u = 2; u < W; u += 4){ if (d[(v * W + u) * 4 + 3] > 200) p.push((u / W - 0.5) * it.w * it.sgn, (0.5 - v / H) * it.h); }
+  if (p.length < 12) return false; it.pts = p; it.r = Math.max(it.w, it.h) / 2; return true;
+}
+function bigSetup(it){
+  const id = it.def.id, w = it.w, h = it.h;
+  it.bt = 0; it.nextT = 2 + Math.random() * 2;
+  if (id === 'tusk'){ it.star = plane(shineTex, 1.6, 1.6, 0.06, it.g, 0.01); it.star.position.set(0.474 * w, 0.458 * h, 0.06); it.star.scale.setScalar(0.001); }
+  if (id === 'statue'){ it.zs = []; for (let k = 0; k < 3; k++){ const m = plane(zTex, 0.9, 0.9, 0.06, it.g, 0.01); m.material = m.material.clone(); m.material.opacity = 0; m.visible = false; it.zs.push({m, t: -1}); } it.zNext = 0.6; it.peek = 0; }
+  if (id === 'anchor'){   // 上の輪っかを支点にする
+    const piv = new THREE.Group(), rx = (245 / 504 - 0.5) * w, ry = (0.5 - 85 / 512) * h; piv.position.set(rx, ry, 0); it.g.add(piv); it.g.remove(it.pic); piv.add(it.pic); it.pic.position.set(-rx, -ry, 0); it.piv = piv;
+  }
+  if (id === 'ammonite'){   // 殻の口から中身が出てくる
+    const bw = 3.8, bh = bw * 326 / 384, piv = new THREE.Group(); piv.position.set((448 / 493 - 0.5) * w, (0.5 - 330 / 512) * h, -0.02); piv.rotation.z = 0.26; /* 殻のすき間（口）から右上へ */ it.g.add(piv);
+    it.body = plane(ammoBodyTex, bw, bh, 0, piv, 0.3); it.body.renderOrder = -2; it.bw = bw; it.bodyY = (0.505 - 0.5) * bh;
+    { const nl = 1.6, nh = 0.34 * bh, neck = new THREE.Mesh(new THREE.PlaneGeometry(nl, nh), new THREE.MeshBasicMaterial({color: 0xfeb295, transparent: true, side: THREE.DoubleSide}));   // 根元から殻の中へのびる「首」：すき間を埋める
+      neck.position.set(-bw / 2 - nl / 2 + 0.025 * bw, (0.5 - (103 + 226) / 2 / 326) * bh, 0.002); neck.renderOrder = -1.5; it.body.add(neck); it.neck = neck; } it.out = 0; it.body.position.set(bw / 2 - bw * 0.95, it.bodyY, 0);
+  }
+}
+function bigAnim(it, dt){
+  const id = it.def.id; it.bt += dt;
+  if (id === 'tusk'){   // 先っぽが「キラーン」
+    it.nextT -= dt; if (it.nextT <= 0){ it.nextT = 3 + Math.random() * 2.5; it.shine = 0; }
+    if (it.shine !== undefined){ it.shine += dt / 0.75; const u = it.shine; it.star.scale.setScalar(Math.max(0.001, Math.sin(Math.min(1, u) * Math.PI) * 1.1)); it.star.rotation.z = u * 1.6; if (u >= 1){ it.shine = undefined; it.star.scale.setScalar(0.001); } }
+  }
+  if (id === 'statue'){
+    const away = hero.face * (it.x - hero.x) < 0 && Math.abs(it.x - hero.x) < 16;   // もぐらが背中を向けていると、こっそり片目を開ける
+    it.peek = away ? it.peek + dt : 0;
+    const open = it.peek > 0.6; if (open !== it.opened){ it.opened = open; it.pic.material.map = open ? peekTex : itemTex('statue'); it.pic.material.needsUpdate = true; }
+    const br = open ? 0 : Math.sin(it.bt * 2.1); it.pic.scale.set(1 - br * 0.008, 1 + br * 0.022, 1); it.pic.position.y = br * 0.022 * it.h / 2;
+    it.zNext -= dt; if (it.zNext <= 0 && !open){ it.zNext = 1.3; const z = it.zs.find(q => q.t < 0); if (z){ z.t = 0; z.m.visible = true; } }
+    for (const z of it.zs){ if (z.t < 0) continue; z.t += dt / 2.4; const u = z.t; z.m.position.set(0.30 * it.w + u * 0.9, 0.36 * it.h + u * 1.6, 0.06); z.m.scale.setScalar(0.55 + u * 0.6); z.m.rotation.z = -0.2 + Math.sin(u * 6) * 0.12; z.m.material.opacity = Math.min(1, u * 5) * (1 - u); if (u >= 1){ z.t = -1; z.m.visible = false; } }
+  }
+  if (id === 'anchor') it.piv.rotation.z = Math.sin(it.bt * 1.7) * 0.075;
+  if (id === 'ammonite'){
+    it.nextT -= dt; if (it.nextT <= 0 && it.phase === undefined){ it.phase = 0; it.pt = 0; }
+    let target = 0;
+    if (it.phase !== undefined){ it.pt += dt; target = it.pt < 3.0 ? 1 : 0; if (it.pt > 3.6){ it.phase = undefined; it.nextT = 4 + Math.random() * 4; } }
+    it.out += (target - it.out) * Math.min(1, dt * (target ? 5 : 7));
+    const look = it.phase !== undefined && it.pt > 0.7 && it.pt < 2.8 ? Math.sin((it.pt - 0.7) * 3.2) * 0.16 : 0;
+    it.body.position.set(it.bw / 2 - it.bw * (0.95 - 0.88 * it.out), it.bodyY, 0); it.body.rotation.z = look; it.body.scale.y = 1 + Math.sin(it.bt * 5) * 0.03 * it.out; it.body.material.opacity = Math.min(1, it.out * 2.5); it.neck.material.opacity = it.body.material.opacity; it.body.visible = it.out > 0.02;   // 引っこんだら見えなくする
+  }
+}
+/* ミミズがおうちに帰ったら、もぐらがあやまって、掘ってしまったところを元に戻す */
+function fixWormHome(it){
+  const r = 0.75, i0 = Math.max(0, Math.floor((it.x - r) / CS)), i1 = Math.min(NX - 1, Math.ceil((it.x + r) / CS)), j0 = Math.max(0, Math.floor((it.y - r) / CS)), j1 = Math.min(NY - 1, Math.ceil((it.y + r) / CS));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){
+    const x = i * CS, y = j * CS, d = Math.hypot(x - it.x, y - it.y); if (d > r) continue;
+    if (Math.hypot(x - hero.x, y - hero.y) < hero.r + 0.2) continue;   // もぐらのいる所はうめない
+    const k = i + j * NX, v = Math.min(F0[k], 0.5 + (r - d) * 1.6); if (v > F[k]) F[k] = v;
+  }
+  dirty = true; spark(it.x, it.y, 6, 0.6); sfx('put', 0.5); say(T('sWormFix'), 3);
+  save.worms = (save.worms || 0) + 1; persist();
+}
+function updateBug(it, dt){
+  if (it.state === 'buried'){
+    if (it.exp >= 0.8){   /* まわりの土をほぼ掘り出したら、助けた */
+      it.state = 'free'; it.t = 0; it.p0.visible = false; it.p1.visible = true; it.g.position.z = 0.6;
+      it.dir = Math.sign(it.x - hero.x) || 1; it.g.scale.x = it.dir > 0 ? -1 : 1;   // 絵は左向きなので、右へ行くときは反転
+      spark(it.x, it.y, 9, 0.8); sfx('get', 0.6); say(T('sBugOk'), 3);
+      stage.bugs = (stage.bugs || 0) + 1; save.bugs = (save.bugs || 0) + 1; if (it.lady) save.bugsL = (save.bugsL || 0) + 1; else save.bugsP = (save.bugsP || 0) + 1; persist();
+    }
+    return;
+  }
+  it.t += dt; const fade = Math.max(0, 1 - Math.max(0, it.t - 1.8) / 1.0);
+  if (it.lady){ it.g.position.y += dt * 1.3; it.g.position.x += it.dir * dt * 0.5 + Math.sin(it.t * 7) * dt * 0.6; it.g.rotation.z = Math.sin(it.t * 9) * 0.08; }   // てんとう虫はふわふわ上へ飛んでいく
+  else { it.g.position.x += it.dir * dt * 0.9; it.g.position.y = it.y + Math.abs(Math.sin(it.t * 10)) * 0.04; }   // ダンゴムシはとことこ歩いて去る
+  it.p1.material.opacity = fade; if (fade <= 0){ it.state = 'done'; it.g.visible = false; }
+}
+function updateItems(dt, changed){
+  const digging = ptr.down && mode === 'dig' && ptr.ok;
+  let open = 0;
+  for (const it of items){
+    if (it.state === 'done') continue;
+    if (changed && it.state !== 'awake') it.exp = exposure(it);
+    if (it.type === 'bomb') continue;
+    if (it.type === 'bug'){ updateBug(it, dt); continue; }
+    if (it.type === 'junk'){
+      if (it.state === 'buried'){ if (it.exp >= 0.6){ it.state = 'ready'; say(T(it.lineKey), 3.2); if (!it.worm) it.state = 'done'; } continue; }
+      it.t += dt; it.g.rotation.z = Math.sin(time * 9) * 0.12; it.g.scale.set(1 + Math.sin(time * 12) * 0.06, 1 - Math.sin(time * 12) * 0.06, 1);   // ミミズはくねくねして、もぐって消える
+      if (it.t > 3.3){ const sc = Math.max(0, 1 - (it.t - 3.3) * 2.2); it.g.scale.setScalar(sc); it.g.position.y -= dt * 0.8; if (sc <= 0){ it.state = 'done'; it.g.visible = false; fixWormHome(it); } }
+      continue;
+    }
+    if (it.type === 'big'){
+      if (!it.found) open++;
+      if (!it.seen && it.exp > 0.05){ it.seen = true; say(T(it.isSkull ? 'sBigSeenW' : 'sBigSeen'), 4); }
+      if (it.pending && bigPts(it)) it.pending = false;
+      if (!it.found && changed){
+        if (it.isSkull && !it.awake){   // 目の穴が見えたら、目だけ先に開く（見つけた判定はまだ）
+          let n = 0; for (let i = 0; i < it.eyePts.length; i += 2) if (sample(it.x + it.ex * it.sgn + it.eyePts[i], it.y + it.ey + it.eyePts[i + 1]) < 0.5) n++;
+          if (n >= 5){ it.awake = true; it.eye.visible = true; }
+        }
+        if (!it.pending && it.exp >= 0.9){   // 全体の9割が見えたら「見つけた」
+          it.found = true; it.awake = true; if (it.isSkull) it.eye.visible = true; register(it.def); open--;
+          focus.x = it.x; focus.y = it.y; focus.t = 3.4; focus.z = Math.max(1.15, Math.min(1.9, (it.def.big / 2 + 1.3) / halfW)); spark(it.x, it.y, 16, it.def.big * 0.4); sfx('big', 0.8);
+          say(it.isSkull ? T('sSkull') : T('sBig', nm(it.def)), it.isSkull ? 5 : 4.5);
+        }
+      }
+      if (it.awake && !it.isSkull && it.def.big) bigAnim(it, dt);
+      if (it.awake && it.isSkull){
+        it.eyeS = Math.min(1, it.eyeS + dt * 1.2); it.eye.scale.setScalar(0.05 + 0.95 * it.eyeS);
+        const dx = (hero.x - (it.x + it.ex * it.sgn)) * it.sgn, dy = hero.y - (it.y + it.ey), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 3) * 0.55;
+        it.eye.position.x += (it.ex + dx / d * k - it.eye.position.x) * Math.min(1, dt * 4); it.eye.position.y += (it.ey + dy / d * k - it.eye.position.y) * Math.min(1, dt * 4);
+      }
+      continue;
+    }
+    open++;
+    const dh = Math.hypot(hero.x - it.x, hero.y - it.y), dp = Math.hypot(ptr.wx - it.x, ptr.wy - it.y);
+    if (it.def.fragile && digging && it.exp > 0.15 && dp < it.r * 0.85){
+      it.dmg += dt; it.g.rotation.z = Math.sin(time * 50) * 0.08;
+      if (!it.cracked && it.dmg > 0.18){ it.cracked = true; plane(TEX.crack, 0.8, 0.8, 0.02, it.g, 0.3); crumb(it.x, it.y, 4, 0xe8dcc8); say(T('sCrack'), 3.5); }
+      if (it.dmg > 0.62){ sfx('break', 0.5); it.state = 'done'; it.g.visible = false; stage.status[it.def.id] = 'broken'; crumb(it.x, it.y, 16, 0xe8dcc8); say(T('sBroke', nm(it.def))); open--; continue; }
+    } else it.g.rotation.z = 0;
+    if (!it.peeked && it.exp > 0.12){ it.peeked = true; spark(it.x, it.y, 3, 0.6); }
+    if (it.state === 'buried' && it.exp >= 0.8){ it.state = 'ready'; spark(it.x, it.y, 7, 0.8); if (!readyHinted){ readyHinted = true; say(T('sReady'), 4); } }
+    if (it.state === 'ready'){
+      it.g.scale.setScalar(1 + Math.sin(time * 6) * 0.07); if (Math.random() < dt * 1.6) spark(it.x, it.y, 1, 0.7);
+      if (dh < it.r + hero.r + 1.0){ collect(it); open--; }
+    }
+  }
+  for (let i = pops.length - 1; i >= 0; i--){ const p = pops[i]; p.t += dt; const u = p.t / 0.6; p.g.position.y += dt * 2.2; p.g.scale.setScalar(Math.max(0.01, (1 + Math.sin(u * 3.14) * 0.5) * (1 - u * u))); if (u >= 1){ p.g.visible = false; pops.splice(i, 1); } }
+  // ステージの終わり
+  // 最後の宝の吹き出しと寄りの演出が終わってから1秒あけて「ぜんぶ見つけた」へ
+  if (stage.type === 'normal' && stage.defs.length && !stage.ending && open === 0){ stage.ending = true; stage.endT = 0; stage.endPhase = 0; stage.lastT = 0; }
+  if (stage.ending){
+    stage.endT += dt;
+    if (stage.endPhase === 0){
+      stage.lastT += dt;
+      if (bubbleT > 0 || focus.t > 0 || stage.lastT < 0.9) stage.endT = 0;
+      else if (stage.endT >= 1.0){ stage.endPhase = 1; stage.endT = 0; say(T('sAll'), 3.2); }
+    } else if (stage.endT > 2.8){ stage.ending = false; showResults(true); }
+  }
+}
+function tapItem(){
+  for (const it of items){
+    if (it.state !== 'ready' || it.type !== 'item') continue;
+    if (Math.hypot(ptr.wx - it.x, ptr.wy - it.y) < it.r + 0.35 && Math.hypot(hero.x - it.x, hero.y - it.y) < reach + it.r){ collect(it); return true; }
+  }
+  return false;
+}
+// もぐらの鼻：近くに埋まっている物があると「？」が出る
+const noseEl = document.getElementById('nose'), noseArr = document.getElementById('noseArr'); let noseT = 0, noseTarget = null, noseAng = null;
+function updateNose(dt){
+  noseT -= dt;
+  if (noseT <= 0){
+    noseT = 0.25; noseTarget = null; let best = 10;
+    for (const it of items){
+      if (it.state === 'done' || it.type === 'junk' || it.type === 'bug' || (it.type === 'big' && it.found) || (it.type === 'bomb' && it.state !== 'buried')) continue;
+      if (it.type !== 'big' && it.exp > 0.3) continue;
+      const tx = it.type === 'big' ? it.x + it.ex * it.sgn : it.x, ty = it.type === 'big' ? it.y + it.ey : it.y, d = Math.hypot(tx - hero.x, ty - hero.y);
+      if (d < best){ best = d; noseTarget = {x: tx, y: ty, d}; }
+    }
+  }
+  if (!noseTarget || ended || paused){ noseEl.style.opacity = 0; noseArr.style.opacity = 0; noseAng = null; return; }
+  const dx = noseTarget.x - hero.x, dy = noseTarget.y - hero.y, d = Math.hypot(dx, dy) || 1, near = clamp01(1 - (noseTarget.d - 2.5) / 7.5);
+  const [sx, sy] = toScreen(hero.x + dx / d * 1.95, hero.y + 0.25 + dy / d * 1.35);
+  const wob = Math.sin(time * (4 + near * 8)) * (2 + near * 3);
+  noseEl.textContent = noseTarget.d < 3 ? '！' : '？';
+  noseEl.style.fontSize = Math.round(15 + near * 17) + 'px'; noseEl.style.opacity = 0.45 + near * 0.55;
+  noseEl.style.transform = 'translate(' + Math.round(sx) + 'px,' + Math.round(sy + wob) + 'px) translate(-50%,-50%)';
+  // 宝のある方向を指す矢印（「？」のまわりを回る）
+  const [hx, hy] = toScreen(hero.x, hero.y), [qx, qy] = toScreen(noseTarget.x, noseTarget.y);
+  const want = Math.atan2(qy - (sy + wob), qx - sx);
+  if (noseAng === null) noseAng = want; else { let da = want - noseAng; da = Math.atan2(Math.sin(da), Math.cos(da)); noseAng += da * Math.min(1, dt * 10); }
+  const close = noseTarget.d < 3, fs = 15 + near * 17, R = fs * (close ? 0.68 : 0.85) + 9 + Math.sin(time * (5 + near * 7)) * (1.5 + near * 3), sz = Math.round(15 + near * 10);
+  const ax = sx + Math.cos(noseAng) * R, ay = sy + wob + Math.sin(noseAng) * R;
+  noseArr.style.width = noseArr.style.height = sz + 'px'; noseArr.style.opacity = 0.45 + near * 0.55;
+  noseArr.style.transform = 'translate(' + Math.round(ax) + 'px,' + Math.round(ay) + 'px) translate(-50%,-50%) rotate(' + noseAng.toFixed(3) + 'rad)';
+}
+
+// ---------- あぶなそうなもの（EXステージだけ） ----------
+let bomb = null, endT = 0, sweatT = 0, sweatSide = 1;
+function sweat(){   // 頭の上に汗マークがぴゅっと出る（向きに合わせて左右反転）
+  const f = hero.face, [sx, sy] = toScreen(hero.x - f * 0.05, hero.y + 0.66), e = document.createElement('img');   // 頭の後ろ側へ飛ぶ
+  e.className = 'sweat'; e.src = 'i/sweat.png'; e.alt = ''; e.style.left = sx + 'px'; e.style.top = sy + 'px'; e.style.setProperty('--fx', f > 0 ? -1 : 1);
+  document.body.appendChild(e); setTimeout(() => e.remove(), 700);
+}
+function spawnBomb(){
+  const r = 0.5, bx = EXL.mineX, by = exMineY();   // 当たり判定はもぐらと同じくらいの太さ（絵は横1.5m）   // 横穴の突き当たりの少し先、地表のすぐ下に埋まっている
+  bomb = {type: 'bomb', bomb: true, x: bx, y: by, r, pts: ringPts(r), exp: 0, state: 'buried', g: new THREE.Group(), t: 0, vx: 0, vy: 0, rest: 0.1, fr: 0.05, ground: false, isChar: false, tickT: 0, rot: 0, half: false, talkT: 0, talkN: 0, dangerCd: 0};
+  bomb.g.position.set(bx, by, IZ); scene.add(bomb.g); plane(itemTex('bomb'), 1.5, 1.19, 0, bomb.g).position.y = 0.09; items.push(bomb);
+}
+// 見つけたら、もぐらは止まって4つのセリフ → 底が抜けて、下を掘って落としていく
+// [セリフ, 表示秒, カメラ（near=地雷に寄る / mid=両方）]。時間で自動に進み、タップで次へ
+const MINE_TALK = [['sMineA', 1.4, 'near'], ['sMineB', 2.4, 'near'], ['sMineC', 1.6, 'punch'], ['sMine1', 2.4, 'mid'], ['sMine2', 1.6, 'mid']];   // ここで止めて、プレイヤーが選ぶ
+let talkLock = false;
+function focusOn(x, y, z){ focus.x = hero.x + (x - hero.x) / 0.75; focus.y = hero.y + 1.2 + (y - hero.y - 1.2) / 0.75; focus.z = z; focus.t = 0.5; }   // カメラの中心をちょうど (x, y) に
+function talkNext(){
+  bomb.talkN = Math.floor(bomb.talkN) + 1; bomb.lineT = 0;
+  if (bomb.talkN >= MINE_TALK.length){ startChoose(); return; }
+  const m = MINE_TALK[bomb.talkN]; bubble.classList.toggle('big', m[2] === 'punch'); say(T(m[0]), m[1] + 6);
+  if (m[2] === 'punch'){ shakeT = 0.35; shakeA = 0.12; }
+}
+// セリフ中のタップ：文字が出ている途中なら全文を出す、出きっていれば次へ
+function talkTap(){
+  if (!bomb || bomb.state !== 'talk' || bomb.talkN < 0) return false;
+  if (bubN < bubMsg.length){ bubN = bubMsg.length; bubA.textContent = bubMsg; bubB.textContent = ''; } else talkNext();
+  return true;
+}
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('button, .sheet, #stickZone')) return; talkTap(); });
+window.addEventListener('keydown', e => { if ((e.code === 'Space' || e.code === 'Enter') && talkTap()) e.preventDefault(); });
+function findBomb(){
+  bomb.state = 'talk'; bomb.talkT = 0; bomb.talkN = -1; bomb.lineT = 0; talkLock = true; ptr.down = false; keys.left = keys.right = keys.jump = false; document.body.classList.add('cine', 'lbox');
+  if (!has('bomb')){ save.found.push('bomb'); save.newBomb = true; persist(); }
+}
+// 選ぶ：支えの土を掘れば「埋める」、来た道を戻れば「逃げる」
+let buryWall = null, fleeWall = null, fleeEnd = false, goodEnd = false;
+function startChoose(){
+  bomb.state = 'choose'; bomb.cT = 0; bomb.saidFlee = false; talkLock = true; bomb.peek = true; document.body.classList.remove('cine', 'lbox'); bubble.classList.remove('big'); zoomRate = 2.2;
+  exBuildMask(); spawnDeer();   /* しかが歩いてくる：まず少しだけカメラで見せる */
+}
+function startBury(){   // ルート1：支えを掘ったら地雷が沈んで、決意する
+  bomb.state = 'bury'; bomb.bT = 0; talkLock = true; ptr.down = false; keys.left = keys.right = keys.jump = false;
+  ents.push(bomb); buryWall = Math.min(hero.x, EXL.mineX - EXL.colW - hero.r) - 0.2;
+}
+function mineAwake(){
+  exOpen = true; exBuildMask(); buildMesh(HARD, hardFill, hardLine, 0.1);   // 縦穴が掘れるようになる
+  for (let k = 0; k < 6; k++) crumb(EXL.mineX + (Math.random() - .5) * 1.6, bomb.y - 1 - k * 0.8, 3, undefined, 0, -0.5);
+  bomb.state = 'awake'; bomb.startY = bomb.y; bomb.line = bomb.y - EXL.depth; if (!ents.includes(bomb)) ents.push(bomb); talkLock = false; document.body.classList.remove('cine', 'lbox'); bubble.classList.remove('big'); zoomRate = 2.2;
+}
+function updateBomb(dt){
+  if (!bomb) return;
+  if (bomb.state === 'buried'){ if (bomb.exp >= 0.95) findBomb(); return; }
+  if (bomb.state === 'talk'){
+    bomb.talkT += dt; bomb.lineT += dt; ptr.down = false; keys.left = keys.right = keys.jump = false; autoWalk = 0;
+    const toMine = Math.sign(bomb.x - hero.x) || 1, gap = Math.abs(bomb.x - hero.x);
+    if (bomb.talkN === -1){   // 近すぎたら、地雷を向いたまま後ずさり
+      if (gap < 2.3 && bomb.talkT < 1.6) autoWalk = -toMine * 0.32; else { bomb.talkN = -0.5; bomb.lineT = 0; }
+    }
+    if (bomb.talkN === -0.5 && bomb.lineT > 0.5){ talkNext(); }
+    hero.face = toMine;
+    if (bomb.talkN >= 0 && MINE_TALK[bomb.talkN][0] === 'sMine2'){ bomb.swT = (bomb.swT || 0) - dt; if (bomb.swT <= 0){ bomb.swT = 0.4; sweat(); } }   /* 「どうしよう……」の間は汗 */
+    const cm = bomb.talkN >= 0 ? MINE_TALK[bomb.talkN][2] : 'near';
+    if (cm === 'mid'){ focusOn((hero.x + bomb.x) / 2, (hero.y + bomb.y) / 2 + 0.2, 0.85); zoomRate = 2.2; }
+    else { focusOn(hero.x + (bomb.x - hero.x) * 0.65, bomb.y + 0.3, cm === 'punch' ? 0.6 : 0.7); zoomRate = cm === 'punch' ? 6 : 1.4; }
+    if (bomb.talkN >= 0 && bubN >= bubMsg.length && bomb.lineT >= MINE_TALK[bomb.talkN][1] + 0.3) talkNext();
+    return;
+  }
+  updateDeer(dt);
+  if (bomb.state === 'choose'){
+    bomb.cT += dt; bomb.g.position.set(bomb.x, bomb.y, 0.25);
+    if (bomb.peek){   // 「あっ、だれか来る……！」と、しかの方を見せてから自由に動ける
+      ptr.down = false; keys.left = keys.right = keys.jump = false; autoWalk = 0;
+      if (deer){ const z = Math.min(2.8, Math.max(1, (deer.x - hero.x + 3.5) / (2 * halfW))); focusOn((hero.x + deer.x) / 2, (hero.y + heightAt(deer.x)) / 2 + 0.6, z); zoomRate = 1.6; }
+      if (bomb.cT > 0.4 && !bomb.saidCome){ bomb.saidCome = true; say(T('sDeerCome'), 2.4); }
+      if (bomb.cT > 2.8){ bomb.peek = false; talkLock = false; zoomRate = 2.2; }
+      return;
+    }
+    /* 地雷の真下を掘りつづけた時間をためる（音もひびも出さない）。合わせて約10秒で、ふつうに掘れるようになる */
+    if (!bomb.soft && ptr.down && mode === 'dig' && inReach(ptr.wx, ptr.wy) && Math.abs(ptr.wx - bomb.x) < 1.4 && ptr.wy < exMineY() - 0.2 && ptr.wy > exMineY() - 2.8){ bomb.hardT = (bomb.hardT || 0) + dt; if (bomb.hardT >= DEER.hard){ bomb.soft = true; exBuildMask(); } }
+    let air = 0, tot = 0; for (const dx of [-0.6, -0.3, 0, 0.3, 0.6]) for (const dy of [-0.75, -1.0, -1.25, -1.5]){ tot++; if (sample(bomb.x + dx, bomb.y + dy) < 0.5) air++; }
+    if (air / tot >= 0.85 && !bomb.saidFlee){ startBury(); return; }   /* 真下の土をほとんど掘ったら、地雷がストンと落ちて「そうだ！」 */
+    if (!bomb.saidFlee && bomb.x - hero.x > 5){ bomb.saidFlee = true; bomb.fleeAt = bomb.cT; say(T('sFlee'), 2.6); fleeWall = hero.x; exBuildMask(); }   // 離れると決めたら、もう右へは戻れない（支えの土も掘れないまま）
+    return;   /* 逃げても迷っていても、しかが地雷の真上に着いたら踏んでしまう（updateDeer） */
+  }
+  if (bomb.state === 'flee'){
+    const before = bomb.fT; bomb.fT += dt; const at = t => before < t && bomb.fT >= t;
+    ptr.down = false; keys.left = keys.right = keys.jump = false; autoWalk = 0;
+    if (bomb.fled){ if (bomb.fT < 3.1) focusOn(hero.x, hero.y + 0.6, 1); else focusOn(hero.x, hero.y + 0.5, 0.72); }
+    else { const tx = deer ? deer.x : bomb.x; focusOn((hero.x + tx) / 2, (hero.y + heightAt(tx)) / 2 + 0.5, bomb.fT < 3.1 ? Math.min(1.6, Math.max(0.9, (Math.abs(tx - hero.x) + 3) / (2 * halfW))) : 0.8); }   // 間に合わなかったときは、しかともぐらを両方見せる
+    if (at(0.7)) sfx('click', 0.5, 1, bomb.fled ? 2600 : 4200);   /* 「カチッ」→（逃げたときは、ゆっくり振り返る）→「あ」→ 真っ白 */
+    if (bomb.fled){ if (at(1.9)) slowTurn = true; if (bomb.fT >= 1.9) hero.face = 1; }
+    else hero.face = Math.sign(bomb.x - hero.x) || 1;
+    if (at(3.1)){ bubble.classList.add('big'); say(T('sAh'), 9); zoomRate = 0.45; }
+    if (at(4.5) && !ended){ ended = true; endT = 0; document.body.classList.add('ended'); }
+    return;
+  }
+  if (bomb.state === 'bury'){
+    const before = bomb.bT; bomb.bT += dt; const at = t => before < t && bomb.bT >= t;
+    ptr.down = false; keys.left = keys.right = keys.jump = false;
+    if (at(0.9)) say(T('sMine3'), 1.4);
+    if (at(2.1)) say(T('sMine4'), 2.6);
+    if (bomb.bT >= 4.0){ mineAwake(); return; }
+  }
+  if (bomb.state === 'bury'){ bomb.g.position.set(bomb.x, bomb.y, 0.25); return; }
+  bomb.t += dt; bomb.rot += (Math.max(-0.35, Math.min(0.35, -bomb.vx * 0.12)) - bomb.rot) * Math.min(1, dt * 6);   // 円盤なので転がさず、少しかたむくだけ
+  bomb.g.position.set(bomb.x, bomb.y, 0.25); bomb.g.rotation.z = bomb.rot;
+  if (ended || bomb.state === 'finale') return;
+  const prog = clamp01((bomb.startY - bomb.y) / (bomb.startY - bomb.line));
+  // 上に乗ったら「あぶない！」と跳ねのく
+  bomb.dangerCd -= dt;
+  // 下にすき間があるのに引っかかって止まっていたら、左右の壁がぽろぽろ崩れて落ちる
+  if (Math.abs(bomb.vy) < 0.2 && Math.abs(bomb.vx) < 0.2 && bomb.y > bomb.line + 0.6 && sample(bomb.x, bomb.y - bomb.r - 0.35) < 0.5){
+    bomb.stuckT = (bomb.stuckT || 0) + dt;
+    if (bomb.stuckT > 0.2){ bomb.stuckT = 0; for (const sx of [-1, 1]) carve(bomb.x + sx * 0.7, bomb.y - 0.1, 0.48); carve(bomb.x, bomb.y - bomb.r - 0.1, 0.48);   /* 引っかかったら、すぐ左右の壁が崩れて落ちる */ crumb(bomb.x, bomb.y, 5, undefined, 0, -0.4); dirty = true; }
+  } else bomb.stuckT = 0;
+  // 掘っている間は💦
+  if (ptr.down && ptr.ok){ sweatT -= dt; if (sweatT <= 0){ sweatT = 0.5 - 0.28 * prog; sweat(); } } else sweatT = 0;   // 深くなるほど汗が増える
+  for (const [p, key] of [[0.25, 'sDeeper'], [0.5, 'sDeep2'], [0.62, 'sDeepHand'], [0.75, 'sDeep3'], [0.92, 'sDeep4']]){ if (prog > p && !bomb['said' + p]){ bomb['said' + p] = true; say(T(key), 3); } }   // がんばって埋めるひとりごと
+  bomb.restT = Math.abs(bomb.vy) < 0.3 && bomb.y <= bomb.line + 0.6 ? (bomb.restT || 0) + dt : 0;   // 線の近くで止まっていても始める（保険）
+  if (bomb.t > 4 && ((bomb.y <= bomb.line && Math.abs(bomb.vy) < 0.5) || bomb.restT > 1)){ bomb.state = 'finale'; bomb.fT = 0; bomb.ph = 0; buryWall = null; /* 最後の場面では、左の見えない壁を外す（帰り道で引っかからないように） */ talkLock = true; ptr.down = false; keys.left = keys.right = keys.jump = false; toastEl.style.opacity = 0; document.body.classList.add('cine', 'lbox'); }
+}
+// ---------- とくべつなひ：地表の右から、しかが歩いてくる（地雷の真上に着くまでが制限時間） ----------
+const DEER = {v: 0.6, dist: 8.4, h: 1.6, hard: 10};   /* 歩く速さ・出てくる距離（＝自由に動ける時間で約14秒）・地雷の真下の固い土を掘りきるのにかかる時間 */
+let deer = null;
+const deerTex = [loadTex('deer0'), loadTex('deer1')];
+function spawnDeer(){
+  const g = new THREE.Group(), w = DEER.h * 420 / 396;
+  const p0 = plane(deerTex[0], w, DEER.h, 0, g, 0.3), p1 = plane(deerTex[1], w, DEER.h, 0, g, 0.3); p1.visible = false;
+  deer = {g, p0, p1, x: EXL.mineX + DEER.dist, t: 0, fr: 0, frT: 0, state: 'walk', said: 0}; g.position.z = 0.1; scene.add(g); placeDeer();
+}
+function placeDeer(){ deer.g.position.x = deer.x; deer.g.position.y = heightAt(deer.x) + DEER.h / 2 - 0.06; }
+function updateDeer(dt){
+  if (!deer) return;
+  deer.t += dt;
+  const wait = deer.state === 'walk' && bomb && (bomb.peek || bomb.state === 'bury');   /* しかを見せている間と「そうだ！」のセリフの間は、立ち止まって待つ */
+  if ((deer.state === 'walk' || deer.state === 'pass') && !wait){
+    deer.x -= DEER.v * dt; deer.frT += dt;
+    if (deer.frT > 0.34){ deer.frT = 0; deer.fr ^= 1; deer.p0.visible = !deer.fr; deer.p1.visible = !!deer.fr;   // 2コマで歩く。1歩ごとに足音（近いほど大きく）
+      const d = Math.abs(deer.x - hero.x); sfx('deer', Math.max(0.08, 0.5 - d * 0.03), 0.95 + Math.random() * 0.1, 2400); }
+    placeDeer();
+  }
+  if (deer.state === 'walk' && bomb && deer.x <= bomb.x + 0.1){   /* 地雷の真上に着いた */
+    const dropped = bomb.state === 'bury' || bomb.state === 'awake' || bomb.state === 'finale';   /* 地雷が穴に落ちていれば、もう地表にはないので踏まない */
+    if (dropped){ deer.state = 'pass'; deer.passT = 0; }   // 間に合った：何も知らずに通りすぎる
+    else { deer.state = 'stop'; deer.p0.visible = true; deer.p1.visible = false; startBoomEnd(bomb.state === 'choose' && bomb.saidFlee); }
+  }
+  if (deer.state === 'pass'){
+    deer.passT += dt;
+    if (deer.passT > 1.6 && deer.said === 0){ deer.said = 1; say(T('sPhew'), 2.4); }
+    if (deer.passT > 4.2 && deer.said === 1){ deer.said = 2; say(T('sDeeper2'), 3.4); }
+    if (deer.x < -3){ scene.remove(deer.g); deer = null; }
+  }
+}
+/* 踏まれてしまう結末（逃げた・間に合わなかった）：カチッ → 「あ」→ 真っ白 */
+function startBoomEnd(fled){
+  bomb.state = 'flee'; bomb.fT = 0; bomb.fled = fled; talkLock = true; ptr.down = false; keys.left = keys.right = keys.jump = false; autoWalk = 0; autoDig = false;
+  document.body.classList.add('cine', 'lbox'); bubble.style.opacity = 0; bubbleT = 0; toastEl.style.opacity = 0;
+}
+
+// ---------- さいご：「ふう」→ 岩が落ちてくる →「あ」→ 真っ白 ----------
+const rockTex = art(256, 256, (g, w, h) => {
+  const pts = []; for (let i = 0; i < 11; i++){ const a = i / 11 * 6.283, r = 104 + Math.sin(i * 2.7) * 9 + (i % 3) * 4; pts.push([128 + Math.cos(a) * r, 132 + Math.sin(a) * r * 0.9]); }
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath();
+  const gr = g.createLinearGradient(0, 30, 0, 230); gr.addColorStop(0, '#a89a88'); gr.addColorStop(1, '#7f7062'); g.fillStyle = gr; g.fill();
+  g.lineWidth = 11; g.lineJoin = 'round'; g.strokeStyle = '#3e180c'; g.stroke();
+  g.save(); g.lineWidth = 6; g.lineCap = 'round'; g.globalAlpha = 0.55; g.beginPath(); g.moveTo(92, 92); g.lineTo(118, 122); g.lineTo(108, 150); g.moveTo(170, 160); g.lineTo(186, 182); g.stroke(); g.restore();
+  g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.ellipse(92, 70, 30, 14, -0.4, 0, 6.283); g.fill();
+  g.fillStyle = 'rgba(62,24,12,.35)'; for (const [x, y, r] of [[150, 100, 6], [80, 170, 5], [176, 128, 4], [130, 200, 5]]){ g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); }
+});
+const ROCK_R = 1.0; let rock = null, shakeT = 0, shakeA = 0;
+let autoWalk = 0, autoDig = false, slowTurn = false, zoomRate = 2.2;
+function finaleCam(z){ focus.t = 0.5; focus.z = z; }
+function updateFinale(dt){
+  if (!bomb || bomb.state !== 'finale') return;
+  const F = bomb, before = F.fT; F.fT += dt; const at = t => before < t && F.fT >= t;
+  ptr.down = false; keys.left = keys.right = keys.jump = false; autoDig = false; autoWalk = 0;
+  bomb.g.position.set(bomb.x, bomb.y, 0.25);
+  // カメラ：もぐらと地雷の両方が入るように（「あ」では、もぐらへゆっくり寄る）
+  if (F.ph === 0){ focus.x = (hero.x + bomb.x) / 2; focus.y = (hero.y + bomb.y) / 2 + 0.2; finaleCam(1); }
+  else focusOn(F.cx, F.cy, 1);   /* 帰りはじめたら、カメラはその場に止まって、もぐらだけが画面の外へ */
+  if (F.ph === 0){
+    if (at(0.6)) say(T('sFew1'), 1.4);
+    if (at(2.4)) say(T('sFew2'), 2.4);
+    if (at(5.4)) say(T('sGoHome'), 1.6);
+    if (F.fT >= 6.4 && (Math.abs(hero.vy) < 0.3 || F.fT > 9)){   // 横に穴を掘って帰りはじめる（もぐらが落ち着いてから）
+      F.ph = 1; F.dir = -1; F.cx = cam.x; F.cy = cam.y; F.goal = Math.min(hero.x - 4.2, cam.x - halfW * zoom - 4);   // 今いる高さのまま、左へ掘って帰る（画面の外まで）
+      F.ty = hero.y; F.hardT = 0; F.t1 = F.fT; hero.kin = true; hero.vy = 0;
+      carve(hero.x, hero.y + 0.1, 0.85);   // 足もとと頭の上も少し広げて、引っかからないように
+    }
+  }
+  if (F.ph === 1){
+    const dir = F.dir; autoDig = true; autoWalk = dir * 0.3; hero.face = dir;
+    hero.x += dir * 1.4 * dt; hero.y = F.ty; hero.vy = 0; hero.vx = dir * 1.4; hero.ground = true; hero.air = 0;   // 同じ高さのまま、一定の速さで左へ
+    const cx = hero.x + dir * 0.95; carve(cx, F.ty + 0.25, 0.8); carve(hero.x + dir * 0.4, F.ty + 0.25, 0.72); carve(hero.x - dir * 0.3, F.ty + 0.25, 0.72); dirty = true;   // 床がもぐらの足もとの高さになるように掘る
+    { const i0 = Math.floor((cx - 1.1) / CS), i1 = Math.ceil((cx + 1.1) / CS), j0 = Math.floor((F.ty - 1.1) / CS), j1 = Math.ceil((F.ty + 1.1) / CS);   // 掘ったところだけ、かたい土の色を消す
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){ const k = i + j * NX; if (Math.hypot(i * CS - cx, j * CS - F.ty) < 1.0){ HARD[k] = Math.min(HARD[k], F[k]); } } }
+    F.hardT -= dt; if (F.hardT <= 0){ F.hardT = 0.12; const [a, b] = viewRows(8); buildMesh(HARD, hardFill, hardLine, 0.1, a, b); }
+    const before2 = paw.ph; paw.ph += dt / 0.25; if (before2 < 0.3 && paw.ph >= 0.3){ sfx('dig', 0.8, 0.85 + Math.random() * 0.08); crumb(hero.x + dir * 1.1, F.ty, 3, undefined, -dir, 0.3); } if (paw.ph >= 1) paw.ph -= 1;
+    curDig.visible = true; curDig.position.set(hero.x + dir * 1.15, F.ty + 0.1, 1); curDig.userData.r.material.opacity = 0; curDig.userData.h.material.opacity = 1;
+    pawPose(dt, curDig, dir > 0 ? 0 : Math.PI, true, false);
+    if (!ended && hero.x + 1.4 < cam.x - halfW * zoom){ ended = true; endT = 0; goodEnd = true; endEl.classList.add('good'); document.body.classList.add('ended'); }   /* 画面の外に出たら、フェードアウト */
+    if ((hero.x - F.goal) * dir >= 0){ F.ph = 2; curDig.visible = false; curDig.userData.r.material.opacity = 1; autoWalk = 0; autoDig = false; }
+  }
+  if (F.ph === 2){ autoWalk = 0; hero.vx = 0; }
+}
+const endBack = document.getElementById('endBack');
+function updateEnding(dt){
+  if (!ended) return;
+  const before = endT; endT += dt; const at = s => before < s && endT >= s;
+  if (goodEnd){   /* 埋めたルート：ねむっているもぐら ＋ タイトル ＋ ありがとう */
+    if (at(0.2)) endEl.classList.add('on');
+    if (at(0.25)) buildEndBugs();
+    if (at(3.4)){ document.getElementById('endImg').classList.add('show'); document.getElementById('endPic').classList.add('show'); }
+    if (at(5.0)) document.getElementById('endTitle').classList.add('show');
+    if (at(6.6)) document.getElementById('endThanks').classList.add('show');
+    if (at(9.5)) endBack.classList.add('show');
+    return;
+  }
+  if (at(0.9)){ endEl.classList.add('on'); sfx('boom', 0.8); }
+  if (at(6.2)) document.getElementById('endTitle').classList.add('show');
+  if (at(8.6)) document.getElementById('endThanks').classList.add('show');
+  if (at(13)) endBack.classList.add('show');
+}
+endBack.addEventListener('click', () => { save.ex = true; persist(); pageTurn(showTitle); });
+
+// ---------- これまでに助けた虫が、ときどき地表に遊びに来る（確定ではなくランダム） ----------
+let visitors = [];
+function spawnVisitors(){
+  for (const lady of [true, false]){
+    const n = lady ? (save.bugsL || 0) : (save.bugsP || 0); if (!n || Math.random() > Math.min(0.6, 0.25 + n * 0.08)) continue;
+    const g = new THREE.Group(), x = WU / 2 + (Math.random() < 0.5 ? -1 : 1) * (2.5 + Math.random() * 5);
+    const a = lady ? [257, 216] : [347, 178], w = lady ? 0.8 : 0.95; plane(loadTex(lady ? 'bug_lady1' : 'bug_pill1'), w, w * a[1] / a[0], 0, g, 0.3);
+    g.position.z = 0.05; scene.add(g); visitors.push({g, lady, x, x0: x, t: Math.random() * 6, dir: Math.random() < 0.5 ? -1 : 1, h: w * a[1] / a[0], said: false});
+  }
+}
+function updateVisitors(dt){
+  for (const v of visitors){
+    v.t += dt;
+    if (v.lady){ v.x = v.x0 + Math.sin(v.t * 0.5) * 2.2; const y = heightAt(v.x) + 0.9 + Math.sin(v.t * 1.7) * 0.3; v.g.position.set(v.x, y, 0.05); v.g.scale.x = Math.cos(v.t * 0.5) > 0 ? -1 : 1; v.g.rotation.z = Math.sin(v.t * 9) * 0.07; }   // 草の上をふわふわ飛ぶ
+    else { v.x += v.dir * dt * 0.35; if (Math.abs(v.x - v.x0) > 2.5) v.dir = -Math.sign(v.x - v.x0); v.g.position.set(v.x, heightAt(v.x) + v.h / 2 - 0.04 + Math.abs(Math.sin(v.t * 9)) * 0.03, 0.05); v.g.scale.x = v.dir > 0 ? -1 : 1; }   // 地表をとことこ歩く
+    if (!v.said && bubbleT <= 0 && !talkLock && Math.abs(hero.x - v.x) < 3.5 && hero.y > heightAt(hero.x) - 4){ v.said = true; say(T('sVisit'), 2.8); }
+  }
+}
+
+// ---------- 地上まで開いた穴 ----------
+/* 最後の絵：これまでに助けた虫が、もぐらのまわりでいっしょに眠る（多いほどにぎやか・最大6匹） */
+function buildEndBugs(){
+  const pic = document.getElementById('endPic'); pic.querySelectorAll('.zz').forEach(e => e.remove()); pic.classList.remove('show');
+  /* もぐらはまん中。1匹目はもぐらの顔の前（左）、残りはもぐらの下の土の手前に、まん中から左右へ同じ間で並べる */
+  const n = Math.min(6, Math.min(3, save.bugsL || 0) + Math.min(3, save.bugsP || 0)), L1 = [5, 63, 1], L2 = [3, 86, 1];
+  const row = k => Array.from({length: k}, (_, i) => [50 + (i - (k - 1) / 2) * 15 - 6, 84, i < k / 2 ? 1 : 0]);
+  const SLOTS = n <= 1 ? [L1] : n === 6 ? [L1, L2, ...row(4)] : [L1, ...row(n - 1)];   // [左%, 上%, 反転（もぐらの方を向く）]
+  const list = []; let l = Math.min(3, save.bugsL || 0), pll = Math.min(3, save.bugsP || 0);
+  while ((l || pll) && list.length < 6){ if (l){ list.push('sleep_lady'); l--; } if (pll && list.length < 6){ list.push('sleep_pill'); pll--; } }
+  list.forEach((name, i) => { const [x, y, f] = SLOTS[i], im = el('img', 'zz'); im.src = 'i/' + name + '.png'; im.alt = ''; im.style.left = x + '%'; im.style.top = y + '%'; if (f) im.style.transform = 'scaleX(-1)'; pic.appendChild(im); });
+}
+function updateHoles(dt){
+  if (!stage || stage.type === 'ex' || INS) return;
+  holeScanT -= dt;
+  if (holeScanT <= 0){
+    holeScanT = 0.2; const segs = []; let s0 = -1;
+    for (let i = 0; i <= NX; i++){   /* 草の層のまん中の高さで、土がない列 = 地上までつながっている */
+      let open = false; if (i < NX){ const j = Math.round((heightAt(i * CS) - CRUST * 0.5) / CS); open = j >= 0 && j < NY && F[i + j * NX] < 0.5; }
+      if (open && s0 < 0) s0 = i; if (!open && s0 >= 0){ segs.push([s0 * CS, (i - 1) * CS]); s0 = -1; }
+    }
+    for (const h of holes){ if (h.open && !segs.some(g => g[0] - 0.3 <= h.x + 0.9 && g[1] + 0.3 >= h.x - 0.9)){ h.open = false; sealHole(h); } }
+    for (const g of segs){ const cx = (g[0] + g[1]) / 2; if (!holes.some(h => h.open && Math.abs(h.x - cx) < 1.2)) holes.push({x: cx, d: 2, open: true, noticed: false}); }
+  }
+  if (bubbleT <= 0 && !stage.ending && doorT <= 0 && !talkLock){
+    for (const h of holes){
+      if (!h.open || h.noticed) continue; const top = heightAt(h.x);
+      if (Math.abs(hero.x - h.x) < 2.4 && hero.y > top - h.d - 2.5 && hero.y < top + 3){ h.noticed = true; say(T('sHole'), 3.6); break; }
+    }
+  }
+}
+function sealHole(h){
+  stage.holes = (stage.holes || 0) + 1; save.holes = (save.holes || 0) + 1; persist();
+  spark(h.x, heightAt(h.x) - 0.1, 8, 0.9); sfx('get', 0.6); say(T('sHoleOk'), 2.4);
+}
+
+// ---------- 結果の画面・ずかん ----------
+const resEl = document.getElementById('result'), resGrid = document.getElementById('resGrid'), resNote = document.getElementById('resNote');
+const bookEl = document.getElementById('book'), bookGrid = document.getElementById('bookGrid'), bookNote = document.getElementById('bookNote'), detail = document.getElementById('detail');
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function showResults(all){
+  sfx('page', 0.6);
+  paused = true; ptr.down = false; keys.left = keys.right = keys.jump = false; bubble.style.opacity = 0; bubbleT = 0;
+  resGrid.textContent = '';
+  document.getElementById('resTitle').textContent = T(all ? 'resAll' : 'resPart');
+  for (const d of stage.defs){
+    const st = stage.status[d.id], c = el('div', 'rcard' + (st === 'found' ? '' : st === 'broken' ? ' broken' : ' none'));
+    if (st){ const im = el('img'); im.src = imgSrc(d.id); im.alt = ''; c.appendChild(im); } else c.appendChild(el('div', 'q', '？'));
+    c.appendChild(el('div', 'rn', st ? nm(d) : '？？？'));
+    c.appendChild(el('div', 'rl', st === 'found' ? ln(d) : st === 'broken' ? T('broke') : T('notYet')));
+    resGrid.appendChild(c);
+  }
+  const full = count50() >= TOTAL; resNote.textContent = (full ? T('complete') + '  ' + T('bookN', count50()) : T('bookN', count50())) + (stage.holes ? '\n' + T('resHoles', stage.holes) : '') + (stage.bugs ? '\n' + T('resBugs', stage.bugs) : '');
+  document.getElementById('resNext').style.display = full ? 'none' : ''; document.getElementById('resEx').style.display = full ? '' : 'none'; document.getElementById('resExT').style.display = full ? 'none' : '';
+  if (full && all) for (let i = 0; i < 3; i++) setTimeout(() => sfx('get', 0.5, 1 + i * 0.12), 500 + i * 180);
+  resEl.classList.add('on');
+}
+function detailFx(id){   // ずかんの大物も動かす
+  const box = document.getElementById('dPic'); box.className = 'dpic ' + id; box.querySelectorAll('.fx').forEach(e => e.remove());
+  if (id === 'statue') for (let k = 0; k < 3; k++){ const z = el('span', 'fx zz', 'Z'); z.style.animationDelay = (k * 1.2) + 's'; box.appendChild(z); }
+  if (id === 'tusk') box.appendChild(el('span', 'fx star'));
+  if (id === 'skull'){ const w = el('span', 'fx seye'), im = el('img'); im.src = TEX.glow.image.toDataURL(); im.alt = ''; w.appendChild(im); box.appendChild(w); }   // 目の穴に光る目が浮かぶ
+  if (id === 'ammonite'){ const b = el('div', 'fx abody'), im = el('img'); im.src = 'i/ammobody.png'; im.alt = ''; b.appendChild(im); b.appendChild(el('span', 'neck')); box.appendChild(b); }
+}
+function showBook(note){
+  sfx('page', 0.6);
+  paused = true; ptr.down = false; detail.classList.remove('on'); bookGrid.textContent = '';
+  let num = 0; const byId = {}; for (const d of DEFS) byId[d.id] = d;
+  const slot = (d, last) => {
+    num++; const n = num, got = has(d.id), c = el('button', 'bslot' + (got ? ' got' : '') + (last ? ' last' : ''));
+    if (got){ const im = el('img'); im.src = imgSrc(d.id); im.alt = nm(d); c.appendChild(im); c.addEventListener('click', () => { sfx('ui', 0.45); document.getElementById('dImg').src = imgSrc(d.id); detailFx(d.id); document.getElementById('dName').textContent = T('num', n, nm(d)); document.getElementById('dLine').textContent = ln(d); detail.classList.add('on'); }); }
+    else c.appendChild(el('span', '', '？'));
+    c.appendChild(el('i', '', String(n))); bookGrid.appendChild(c);
+  };
+  for (const [ck, ids] of CATS){ bookGrid.appendChild(el('div', 'bcat', T(ck))); for (const id of ids) slot(byId[id]); }
+  bookGrid.appendChild(el('div', 'bcat', '？？？')); slot(BOMB_DEF, true); const bombSlot = bookGrid.lastChild;
+  /* なかまページ：助けた虫と、埋めた穴の数 */
+  bookGrid.appendChild(el('div', 'bcat', T('nakama'))); const nk = el('div', 'nakama');
+  for (const [src, key, n] of [['i/bug_lady1.png', 'nLady', save.bugsL || 0], ['i/bug_pill1.png', 'nPill', save.bugsP || 0], ['i/worm.png', 'nWorm', save.worms || 0], [null, 'nHole', save.holes || 0]]){
+    const c = el('div', 'nk' + (n ? ' got' : '')); if (src){ const im = el('img'); im.src = src; im.alt = ''; c.appendChild(im); } else c.appendChild(el('span', 'nkhole'));
+    c.appendChild(el('b', '', '×' + n)); c.appendChild(el('i', '', T(key))); nk.appendChild(c);
+  }
+  bookGrid.appendChild(nk);
+  if (save.newBomb && has('bomb')){ bombSlot.classList.add('newglow'); save.newBomb = false; persist(); setTimeout(() => { try { bombSlot.scrollIntoView({block: 'center', behavior: 'smooth'}); } catch (e) {} }, 350); } updateNewBadge();
+  document.getElementById('bookEx').style.display = exAvail() ? '' : 'none';
+  bookNote.textContent = note || T('foundCount', count50()) + (save.holes ? '　' + T('bookHoles', save.holes) : '') + (save.bugs ? '　' + T('bookBugs', save.bugs) : '');
+  bookEl.classList.add('on');
+}
+function closeBook(){ bookEl.classList.remove('on'); if (!resEl.classList.contains('on') && !titleEl.classList.contains('on')) paused = false; canvas.focus(); }
+document.getElementById('bookBtn').addEventListener('click', () => { sfx('ui', 0.45); showBook(); });
+document.getElementById('bookClose').addEventListener('click', closeBook);
+document.getElementById('dClose').addEventListener('click', () => detail.classList.remove('on'));
+const titleEl = document.getElementById('title'), doorEl = document.getElementById('door'), flipEl = document.getElementById('flip'), setEl = document.getElementById('set');
+function pageTurn(cb){ sfx('page', 0.6); flipEl.classList.remove('go'); void flipEl.offsetWidth; flipEl.classList.add('go'); setTimeout(cb, 360); }
+function updateNewBadge(){ const b = document.getElementById('tBook'); let n = b.querySelector('.newb'); if (save.newBomb && has('bomb')){ if (!n){ n = el('span', 'newb', 'NEW'); b.style.position = 'relative'; b.appendChild(n); } } else if (n) n.remove(); }
+/* 一度でも「とくべつなひ」が出たら、ずかんをリセットしても遊べるまま */
+function exAvail(){ if (count50() >= TOTAL && !save.exOpened){ save.exOpened = true; persist(); } return count50() >= TOTAL || !!save.exOpened; }
+function showTitle(){ updateNewBadge(); document.body.classList.remove('cine', 'lbox'); paused = true; resEl.classList.remove('on'); bookEl.classList.remove('on'); endEl.classList.remove('on'); document.body.classList.remove('ended'); document.getElementById('tEx').style.display = exAvail() ? '' : 'none'; titleEl.classList.add('on'); }
+function goStage(type){ pageTurn(() => { titleEl.classList.remove('on'); startStage(type); }); }
+const click = (id, fn) => document.getElementById(id).addEventListener('click', () => { initAudio(); sfx('ui', 0.45); fn(); });
+/* あそびかた：いちばん最初に1回だけ出す。設定からいつでも見られる */
+const guideEl = document.getElementById('guide'); let guideThen = null;
+const GI = {
+  stick: '<svg viewBox="0 0 64 52"><circle cx="32" cy="26" r="17" fill="rgba(255,248,234,.7)" stroke="#3e180c" stroke-width="2.5"/><circle cx="32" cy="26" r="8" fill="#fff8ec" stroke="#3e180c" stroke-width="2.5"/><path d="M6 26 l7 -6 v12z M58 26 l-7 -6 v12z" fill="#3e180c"/></svg>',
+  flick: '<svg viewBox="0 0 64 52"><circle cx="32" cy="30" r="17" fill="rgba(255,248,234,.7)" stroke="#3e180c" stroke-width="2.5"/><circle cx="32" cy="20" r="8" fill="#fff8ec" stroke="#3e180c" stroke-width="2.5"/><path d="M32 1 l-7 7 h14z" fill="#3e180c"/></svg>',
+  dig: '<svg viewBox="0 0 64 52"><rect x="2" y="6" width="60" height="44" rx="8" fill="#c99a6c"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="#6b4630" stroke="#3e180c" stroke-width="2"/><circle cx="44" cy="26" r="9" fill="none" stroke="#fff8ec" stroke-width="2.5" stroke-dasharray="4 3"/></svg>',
+  hint: '<svg viewBox="0 0 64 52"><text x="14" y="36" font-size="30" font-weight="700" fill="#3e180c" font-family="sans-serif">?</text><path d="M40 20 l12 8 l-12 8z" fill="#3e180c"/></svg>',
+  keys: '<svg viewBox="0 0 64 52"><rect x="3" y="12" width="26" height="26" rx="5" fill="#fff8ec" stroke="#3e180c" stroke-width="2.5"/><rect x="35" y="12" width="26" height="26" rx="5" fill="#fff8ec" stroke="#3e180c" stroke-width="2.5"/><text x="16" y="31" font-size="15" font-weight="700" text-anchor="middle" fill="#3e180c" font-family="sans-serif">A</text><text x="48" y="31" font-size="15" font-weight="700" text-anchor="middle" fill="#3e180c" font-family="sans-serif">D</text></svg>',
+  space: '<svg viewBox="0 0 64 52"><rect x="2" y="16" width="60" height="22" rx="5" fill="#fff8ec" stroke="#3e180c" stroke-width="2.5"/><text x="32" y="32" font-size="11" font-weight="700" text-anchor="middle" fill="#3e180c" font-family="sans-serif">SPACE</text></svg>',
+  mouse: '<svg viewBox="0 0 64 52"><rect x="20" y="4" width="24" height="40" rx="12" fill="#fff8ec" stroke="#3e180c" stroke-width="2.5"/><path d="M32 4 v14 M20 18 h24" stroke="#3e180c" stroke-width="2"/><path d="M21 17 v-1 a11 11 0 0 1 11 -11 v12z" fill="#e8a07a"/></svg>'
+};
+function openGuide(then){
+  const touch = document.body.classList.contains('touch'), rows = touch
+    ? [[GI.stick, save.hand === 'R' ? 'gMoveR' : 'gMove'], [GI.flick, 'gJump'], [GI.dig, save.auto ? 'gDigA' : 'gDigM'], [GI.hint, 'gHint']]
+    : [[GI.keys, 'gMoveK'], [GI.space, 'gJumpK'], [GI.mouse, save.auto ? 'gDigKA' : 'gDigKM'], [GI.hint, 'gHint']];
+  document.getElementById('gList').innerHTML = rows.map(([svg, k]) => '<div class="gRow">' + svg + '<span>' + T(k).replace(/[<>&]/g, '') + '</span></div>').join('');
+  document.getElementById('gGo').textContent = T(then ? 'start' : 'close'); guideThen = then; guideEl.classList.add('on');
+}
+click('gGo', () => { guideEl.classList.remove('on'); if (guideThen){ save.guided = true; persist(); const f = guideThen; guideThen = null; f(); } });
+click('gOpen', () => openGuide(null));
+click('tStart', () => { if (!pickStage().length){ showBook(T('sAll50')); return; } if (!save.guided) openGuide(() => goStage('normal')); else goStage('normal'); });
+click('tEx', () => goStage('ex')); click('tBook', () => showBook()); click('bookEx', () => goStage('ex'));
+document.getElementById('tEx').style.display = exAvail() ? '' : 'none';   /* 起動したときのタイトル画面にも、とくべつなひのボタンを出す */
+let setFromGame = false;
+click('tSet', () => { setFromGame = false; setEl.classList.add('on'); }); click('setClose', () => { setEl.classList.remove('on'); persist(); if (setFromGame){ setFromGame = false; paused = false; } });
+click('setBtn', () => { if (paused || ended || doorT > 0) return; setFromGame = true; paused = true; ptr.down = false; keys.left = keys.right = keys.jump = false; setEl.classList.add('on'); });
+function applyAuto(){ document.body.classList.toggle('auto', !!save.auto); document.getElementById('mAuto').classList.toggle('on', !!save.auto); document.getElementById('mManual').classList.toggle('on', !save.auto);
+  const hs = document.querySelector('#hint span'); hs.dataset.t = save.auto ? 'hintAuto' : 'hint'; hs.textContent = T(hs.dataset.t); if (!save.auto) setMode(mode); }
+click('hL', () => { save.hand = 'L'; persist(); applyControls(); }); click('hR', () => { save.hand = 'R'; persist(); applyControls(); });
+for (let k = 0; k < 3; k++) click('cs' + k, () => { save.cs = k; persist(); applyControls(); });
+
+click('sFree', () => { save.stickFix = false; persist(); applyControls(); }); click('sFix', () => { save.stickFix = true; persist(); applyControls(); });
+click('mAuto', () => { save.auto = true; persist(); applyAuto(); }); click('mManual', () => { save.auto = false; persist(); setMode('dig'); applyAuto(); });
+const volM = document.getElementById('volM'), volS = document.getElementById('volS'); volM.value = save.mv; volS.value = save.sv;
+volM.addEventListener('input', () => { save.mv = +volM.value; }); volS.addEventListener('input', () => { save.sv = +volS.value; }); volS.addEventListener('change', () => { initAudio(); sfx('get', 0.6); });
+function setLang(l){ lang = l; save.lang = l; persist(); applyLang(); document.querySelectorAll('#tLang button').forEach(b => b.classList.toggle('on', b.dataset.l === l)); document.getElementById('foundT').textContent = stage.type === 'ex' ? '？' : stage.defs.length; }
+{ const tl = document.getElementById('tLang'); LANGS.forEach(l => { const b = document.createElement('button'); b.className = 'card'; b.type = 'button'; b.dataset.l = l[0]; b.lang = l[2]; b.textContent = l[1]; b.addEventListener('click', () => { initAudio(); sfx('ui', 0.5); setLang(l[0]); }); tl.appendChild(b); }); }
+/* ずかんのリセットは、確かめてから */
+const confEl = document.getElementById('conf');
+click('bookReset', () => { document.getElementById('confMsg').textContent = T('resetAsk') + (exAvail() ? '\n' + T('resetKeepEx') : ''); confEl.classList.add('on'); });
+click('confNo', () => confEl.classList.remove('on'));
+click('confYes', () => {
+  confEl.classList.remove('on');
+  save.found = []; save.ex = false; save.day = 0; save.holes = 0; save.bugs = 0; save.bugsL = 0; save.bugsP = 0; save.worms = 0; save.newBomb = false; persist();
+  bookEl.classList.remove('on'); if (titleEl.classList.contains('on')) showTitle(); else goStage('normal');
+});
+click('home', () => { if (!ended && !paused && stage.type === 'normal') showResults(false); else if (stage.type === 'ex' && !ended) pageTurn(showTitle); });
+click('resNext', () => goStage('normal')); click('resBook', () => showBook()); click('resEx', () => goStage('ex')); click('resExT', () => goStage('ex')); click('resHome', () => pageTurn(showTitle));
+
+// ---------- 掘る・盛るの操作 ----------
+let emptyT = 0, taughtAdd = false;
+const inReach = (x, y) => Math.hypot(x - hero.x, y - (hero.y + 0.3)) <= reach;
+// 手の動き：爪を掘る方向に向けて、「突き出す→かき戻す」をくり返す
+const paw = {rot: 0, ph: 0, off: 0, tilt: 0, got: 0, pop: 0, push: 0};
+const PAW_A = 0.34;
+function pawPose(dt, cur, ang, active, add){
+  const h = cur.userData.h, target = ang - Math.PI / 2;
+  let d = ((target - paw.rot + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; paw.rot += d * Math.min(1, dt * 14);
+  let off = 0, tilt = 0;
+  if (add){ paw.pop = Math.max(0, paw.pop - dt * 3.2); off = 0.26 * Math.sin(Math.PI * (1 - paw.pop)) * (paw.pop > 0 ? 1 : 0); }
+  else if (active){
+    const p = paw.ph;
+    if (p < 0.3){ off = PAW_A * Math.sin(p / 0.3 * Math.PI / 2); }
+    else { const u = (p - 0.3) / 0.7; off = PAW_A * Math.cos(u * Math.PI / 2) - 0.16 * Math.sin(u * Math.PI); tilt = -0.32 * Math.sin(u * Math.PI); }
+  }
+  paw.off += (off - paw.off) * Math.min(1, dt * 40); paw.tilt += (tilt - paw.tilt) * Math.min(1, dt * 40);
+  h.rotation.z = paw.rot + paw.tilt; h.position.set(Math.cos(ang) * paw.off, Math.sin(ang) * paw.off, 0.01);
+  paw.push = !add && active ? paw.off / PAW_A : 0;
+}
+function edit(dt){
+  const show = ptr.has && !ended && !paused && !talkLock; if (show && save.auto && !ptr.down){ toWorld(); autoPick(); } curDig.visible = show && mode === 'dig'; curAdd.visible = show && mode === 'add';
+  ptr.ok = false; paw.push = 0; if (!show){ showBan(false); return; }
+  toWorld(); if (save.auto && !ptr.down) autoPick();
+  const cur = mode === 'dig' ? curDig : curAdd, add = mode === 'add';
+  const ban = inReach(ptr.wx, ptr.wy) && (add ? sample0(ptr.wx, ptr.wy) > 0.3 && sample(ptr.wx, ptr.wy) < 0.5 && nearMine(ptr.wx, ptr.wy) : sample(ptr.wx, ptr.wy) >= 0.5 && noDigAt(ptr.wx, ptr.wy));
+  const ok = inReach(ptr.wx, ptr.wy) && (!add || sample0(ptr.wx, ptr.wy) > 0.3) && !(save.auto && autoNone) && !ban;
+  showBan(ban);
+  cur.position.set(ptr.wx, ptr.wy, 1); cur.scale.setScalar(Math.max(0.62, BR * (add ? 0.85 : 1))); cur.userData.r.material.opacity = cur.userData.h.material.opacity = ok ? 1 : 0.35;
+  cur.userData.r.scale.setScalar(BR * (add ? 0.85 : 1) / cur.scale.x);
+  let ax = ptr.wx - hero.x, ay = ptr.wy - (hero.y + 0.1); const al = Math.hypot(ax, ay) || 1; ax /= al; ay /= al;
+  const active = ptr.down && ok;
+  if (active){ const mx = ptr.wx - ptr.lx, my = ptr.wy - ptr.ly, ml = Math.hypot(mx, my); if (ml / Math.max(dt, 1e-3) > 3){ ax += mx / ml * 0.6; ay += my / ml * 0.6; } }
+  const ang = Math.atan2(ay, ax);
+  if (!active){ paw.ph = 0; paw.got = 0; pawPose(dt, cur, ang, false, add); if (!ptr.down) return; ptr.lx = ptr.wx; ptr.ly = ptr.wy; return; }
+  ptr.ok = true; hardHit = 0; hardDug = 0;
+  const dx = ptr.wx - ptr.lx, dy = ptr.wy - ptr.ly, dist = Math.hypot(dx, dy), n = Math.min(24, Math.floor(dist / 0.25));
+  let res = 0, got = 0;
+  for (let s = 1; s <= n; s++){ const qx = ptr.lx + dx * s / n, qy = ptr.ly + dy * s / n; if (!inReach(qx, qy)) continue; const r = stamp(qx, qy, add, pathStr); if (add) res = r; else got += r; }
+  const r = stamp(ptr.wx, ptr.wy, add, Math.min(1, dt * (add ? 7 : digRate)));
+  if (add) res = r; else { got += r; crumble(ptr.wx, ptr.wy); }
+  ptr.lx = ptr.wx; ptr.ly = ptr.wy;
+  if (!add){
+    const before = paw.ph; paw.ph += dt / 0.25; paw.got += got;
+    if (before < 0.3 && paw.ph >= 0.3 && paw.got > 0.004){       // 爪が土に当たる瞬間
+      const li = layerOf(Math.max(0, Math.min(NX - 1, Math.round(ptr.wx / CS))), Math.round(ptr.wy / CS)); sfx('dig', 0.9, LPITCH[li] * (0.96 + Math.random() * 0.08));
+      crumb(ptr.wx, ptr.wy, 4, undefined, -Math.cos(ang), -Math.sin(ang));
+    }
+    if (paw.ph >= 1){ paw.ph -= 1; paw.got = 0; }
+  }
+  pawPose(dt, cur, ang, true, add);
+}
+
+const SKIES = {
+  morning: {bg: 0xfbead8, h1: 0xe3e6c6, h2: 0xcbdcb0, sx: -12, sy: 59, dim: 1},
+  noon: {bg: 0xdff0ee, h1: 0xcfe6cf, h2: 0xb9dbb5, sx: 9, sy: 64, dim: 1},
+  evening: {bg: 0xf7cfa6, h1: 0xdcc6a2, h2: 0xc7ae88, sx: 13, sy: 58, dim: 0.96},
+  ex: {bg: 0xb9a7c2, h1: 0x9c8fae, h2: 0x86799b, sx: 0, sy: 0, dim: 0.88},
+};
+// 地上の飾り（花・木・ちょうちょ）。足元の土を掘ると、ぽろっと落ちて消える
+let decor = [], flies = [];
+function setupDecor(on){
+  for (const d of decor) scene.remove(d.m); for (const f of flies) scene.remove(f.m); decor = []; flies = [];
+  if (!on) return;
+  const spots = []; let x = 2 + Math.random() * 2;
+  while (x < WU - 2){ if (Math.abs(x - WU / 2) > 2.2 && !holes.some(h => Math.abs(x - h.x) < 2.2)) spots.push(x); x += 2.2 + Math.random() * 3.2; }
+  for (const sx of spots){
+    const tree = Math.random() < 0.28, hgt = tree ? 3.0 + Math.random() * 1.2 : 0.95 + Math.random() * 0.5, wid = hgt * (tree ? 381 / 384 : 256 / 220);
+    const m = plane(loadTex(tree ? 'tree' : 'flowers'), wid, hgt, 0, scene, 0.35), gy = heightAt(sx);
+    m.position.set(sx, gy + hgt / 2 - 0.1, tree ? -0.6 : 0.14); if (Math.random() < 0.5) m.scale.x = -1; m.rotation.z = Math.max(-0.25, Math.min(0.25, Math.atan2(heightAt(sx + 0.4) - heightAt(sx - 0.4), 0.8))) * 0.6;
+    decor.push({m, x: sx, y: gy, vy: 0, fall: false, tree});
+  }
+  for (let i = 0; i < 3; i++){ const m = plane(loadTex('butterfly'), 0.62, 0.48, 0.2, scene, 0.35); flies.push({m, x: 6 + Math.random() * (WU - 12), ph: Math.random() * 6.28, dir: Math.random() < .5 ? -1 : 1, sp: 0.5 + Math.random() * 0.5}); }
+}
+function updateDecor(dt, changed){
+  for (const d of decor){
+    if (!d.fall){ if (changed && sample(d.x, d.y - 0.45) < 0.5){ d.fall = true; d.vy = 2.5; crumb(d.x, d.y, 4, 0xa9c06b); } continue; }
+    d.vy -= 16 * dt; d.m.position.y += d.vy * dt; d.m.rotation.z += dt * 2.5 * (d.m.scale.x > 0 ? 1 : -1); const sc = Math.max(0, Math.abs(d.m.scale.y) - dt * 1.6); d.m.scale.set(Math.sign(d.m.scale.x) * sc, sc, 1); if (sc <= 0) d.m.visible = false;
+  }
+  for (const f of flies){
+    f.ph += dt; f.x += f.dir * f.sp * dt; if (f.x < 3){ f.dir = 1; } else if (f.x > WU - 3){ f.dir = -1; }
+    const y = heightAt(f.x) + 2.0 + Math.sin(f.ph * 1.3) * 0.7 + Math.sin(f.ph * 3.1) * 0.25;
+    f.m.position.set(f.x, y, 0.2); f.m.scale.x = 0.25 + 0.75 * Math.abs(Math.sin(f.ph * 9)); f.m.rotation.z = Math.sin(f.ph * 2) * 0.2;
+  }
+}
+const cam = {x: 0, y: 0}; let camFloor = 0, rockFade = 0;
+// かたい底（ここより下は掘れない）。ボタンに隠れないよう、底は画面の少し上に見せる
+function band(top){
+  const g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(WU + 80, 40), new THREE.MeshBasicMaterial({color: 0x5b4037, transparent: true}));
+  m.position.set(WU / 2, top - 20, 0); const l = new THREE.Mesh(new THREE.PlaneGeometry(WU + 80, 0.14), new THREE.MeshBasicMaterial({color: 0x3e180c, transparent: true})); l.position.set(WU / 2, top, 0.01);
+  g.add(m, l); g.position.z = 0.5; scene.add(g); return {g, m, l};
+}
+const rockLow = band(0.75), rockMid = band(BASE + 0.75);
+const uiUnits = () => (document.body.classList.contains('touch') ? 182 : 100) / (window.innerHeight / (2 * halfH * zoom));
+let doorT = 0;
+function startStage(type, quiet){
+  stage = {type, defs: type === 'ex' ? [] : pickStage(), status: {}, ending: false, endT: 0};
+  resEl.classList.remove('on'); bookEl.classList.remove('on'); paused = false;
+  floorY = BASE + 1; camFloor = floorY - 0.25 - uiUnits(); rockFade = 0; rockMid.g.visible = true; rockMid.m.material.opacity = rockMid.l.material.opacity = 1;
+  if (type === 'ex'){ floorY = 1; camFloor = floorY - 0.25 - uiUnits(); rockMid.g.visible = false; }   // とくべつなひは底の制限なし
+  generate(); stock = 0; dirty = true;
+  for (const m of [frontMat, backMat]){ m.uniforms.hA.value = hA; m.uniforms.hB.value = hB; m.uniforms.hK.value = hK; m.uniforms.hBase.value = hBase; }
+  for (const hm of hillMeshes) hm.position.y = hBase - 50;
+  const skyName = type === 'ex' ? 'ex' : ['morning', 'noon', 'noon', 'evening'][Math.floor(Math.random() * 4)], sky = SKIES[skyName];
+  scene.background.set(sky.bg); hillMats[0].color.setHex(sky.h1); hillMats[1].color.setHex(sky.h2); sunM.visible = type !== 'ex'; sunM.position.set(WU / 2 + sky.sx, sky.sy, -9.5); for (const c of clouds) c.visible = type !== 'ex';
+  for (const m of [frontMat, backMat]) m.uniforms.dim.value = sky.dim;
+  setupDecor(type !== 'ex');
+  found = 0; foundN.textContent = 0; document.getElementById('foundT').textContent = type === 'ex' ? '？' : stage.defs.length; applyPowers();
+  talkLock = false; buryWall = null; fleeWall = null; fleeEnd = false; hero.kin = false; hero.knock = 0; autoWalk = 0; autoDig = false; slowTurn = false; zoomRate = 2.2; hero.lookUp = 0; bubble.classList.remove('big');
+  document.body.classList.remove('cine', 'lbox'); document.body.classList.toggle('exStage', type === 'ex');
+  fragWarned = false; readyHinted = false; taughtAdd = false; setMode('dig');
+  ended = false; endT = 0; document.body.classList.remove('ended'); endEl.classList.remove('on'); endBack.classList.remove('show'); document.getElementById('endTitle').classList.remove('show'); document.getElementById('endThanks').classList.remove('show'); goodEnd = false; endEl.classList.remove('good'); document.getElementById('endImg').classList.remove('show'); document.getElementById('endPic').classList.remove('show');
+  buildMesh(F0, backFill, backLine, 0.09);
+  hero.x = WU / 2; hero.y = startY !== null ? startY - 0.35 : heightAt(hero.x) + 1.5; hero.vx = hero.vy = 0;   /* ふつうの日は、地下の小部屋から始まる */
+  if (type === 'ex'){ hero.x = EXL.x0 + 3; hero.y = exYc(hero.x) - 0.2; hero.face = 1; }
+  if (INS) buildMesh(HARD, hardFill, hardLine, 0.1); else { hardFill.n = hardLine.n = 0; hardFill.g.setDrawRange(0, 0); hardLine.g.setDrawRange(0, 0); }
+  populate(); if (type === 'ex') spawnBomb(); else if (stage.defs.length){ placeJunk(); spawnVisitors(); }
+  cam.x = hero.x; cam.y = hero.y + 1; hero.drawY = hero.y; focus.t = 0; zoom = 1; applyCam(); hero.sq = 0;
+  bubble.style.opacity = 0; bubbleT = 0;
+  bgmRestart = true;
+  if (!quiet){
+    if (type === 'normal'){ save.day = (save.day || 0) + 1; persist(); }
+    document.getElementById('doorDay').textContent = type === 'ex' ? T('lastDay') : T('day', save.day); document.getElementById('doorSky').textContent = type === 'ex' ? '' : T(skyName);
+    doorEl.style.transition = 'none'; doorEl.classList.add('on'); void doorEl.offsetWidth; doorEl.style.transition = ''; doorT = 1.7; paused = true; stage.hello = type === 'ex' ? 'sEx' : 'sToday';   /* 操作の説明は「あそびかた」の画面で見せる */
+  }
+  canvas.focus();
+}
+startStage('normal', true); paused = true; applyLang(); setLang(lang); applyAuto(); applyControls();
+
+// ---------- メインループ ----------
+let last = performance.now(), time = 0, shownStock = -1;
+function frame(now){
+  const dt = Math.max(0, Math.min(0.034, (now - last) / 1000)); last = now; time += dt;
+  if (doorT > 0){ doorT -= dt; if (doorT <= 0){ doorEl.classList.remove('on'); paused = false; if (stage.hello) say(T(stage.hello), stage.hello.indexOf('sFirst') === 0 ? 5.5 : 4); } }
+  edit(dt);
+  const changed = dirty;
+  if (!paused){ for (let s = 0; s < 3; s++) physics(dt / 3); updateItems(dt, changed); updateBomb(dt); updateHoles(dt); updateVisitors(dt); }
+  updateBgm(dt); updateFinale(dt);
+  updateEnding(dt); updateNose(dt); updateSparks(dt); updateDecor(dt, changed);
+  { const [lo, hi] = viewRows(2); if (lo < viewLo || hi > viewHi) dirty = true; }   // 作ってある範囲から出そうなら作り直す
+  if (dirty){ [viewLo, viewHi] = viewRows(8); buildMesh(F, frontFill, frontLine, 0.13, viewLo, viewHi); dirty = false; }
+
+  // もぐら
+  const digNow = (ptr.down && ptr.ok && !ended) || autoDig;
+  if (digNow && !autoDig && Math.abs(ptr.wx - hero.x) > 0.3) hero.face = ptr.wx > hero.x ? 1 : -1;
+  hero.flip += (-hero.face - hero.flip) * Math.min(1, dt * (slowTurn ? 2.4 : 16));
+  if (Math.abs(hero.vx) > 0.4 && hero.ground){ const w0 = hero.walk; hero.walk += dt * 13; if (Math.floor(w0 / Math.PI) !== Math.floor(hero.walk / Math.PI) ){ if (Math.abs(hero.x - (hero.sx0 === undefined ? hero.x - 1 : hero.sx0)) > 0.12) sfx('step', 0.3, 0.92 + Math.random() * 0.16); hero.sx0 = hero.x; } }   /* 前の一歩から進めていない時（壁にぶつかっている時）は、足音を鳴らさない */
+  const wasAir = hero.air; hero.air = hero.ground ? 0 : hero.air + dt;
+  if (hero.ground && wasAir > 0.22){ hero.sq = 1; sfx('land', 0.45); for (let i = 0; i < 5; i++) crumb(hero.x + (Math.random() - .5) * 0.9, hero.y - hero.r, 1, 0xd9b48a, (Math.random() < .5 ? -1 : 1) * 0.6, 0.1); }
+  hero.sq = Math.max(0, (hero.sq || 0) - dt * 4.5);
+  if (Math.abs(hero.vx) > 1.5 && hero.ground){ hero.dustT = (hero.dustT || 0) - dt; if (hero.dustT <= 0){ hero.dustT = 0.2; crumb(hero.x - hero.face * 0.7, hero.y - hero.r, 1, 0xd9b48a, -hero.face * 0.35, 0.05); } }
+  const base = hero.y - hero.r; let wantTilt, wantY;
+  if (hero.air < 0.12){
+    const top = base + 0.75, bot = base - 0.75, gl = groundUnder(hero.x - 0.72, top, bot), gc = groundUnder(hero.x, top, bot), gr = groundUnder(hero.x + 0.72, top, bot);
+    wantTilt = Math.max(-0.8, Math.min(0.8, Math.atan2(gr - gl, 1.44)));
+    wantY = Math.max(gc, (gl + gr) / 2) + MOLE_H / 2 + 0.03;
+  } else { wantTilt = Math.max(-0.5, Math.min(0.5, hero.vy * 0.035 * hero.face)); wantY = base + MOLE_H / 2; }
+  if (hero.onMine){ wantTilt = 0; wantY = base + MOLE_H / 2 + 0.03; }   // 地雷の上ではまっすぐ立つ
+  hero.tilt += (wantTilt - hero.tilt) * Math.min(1, dt * 10);
+  hero.drawY += (wantY - hero.drawY) * Math.min(1, dt * 22); if (Math.abs(wantY - hero.drawY) > 1.2) hero.drawY = wantY;
+  const bob = hero.ground ? Math.abs(Math.sin(hero.walk)) * 0.07 : 0, jig = digNow ? paw.push * 0.11 : 0;
+  charG.position.set(hero.x + jig * hero.face, hero.drawY + bob, 0.3);
+  const idle = hero.ground && Math.abs(hero.vx) < 0.3 && !digNow, sqv = Math.sin(hero.sq * Math.PI) * 0.22, up = !hero.ground && hero.vy > 1 ? 0.06 : 0;
+  const sy = 1 - sqv + up + (idle ? Math.sin(time * 2.3) * 0.018 : 0) - (digNow ? paw.push * 0.03 : 0), sx = 1 + sqv * 0.7 - up * 0.6 + (digNow ? paw.push * 0.03 : 0);
+  hero.lookT = (hero.lookT || 0) + ((hero.lookUp || 0) - (hero.lookT || 0)) * Math.min(1, dt * 4); charG.rotation.z = hero.tilt + hero.lookT * hero.face; moleM.scale.set(hero.flip * sx, sy, 1); moleM.position.y = -(1 - sy) * MOLE_H / 2;
+  const armT = digNow ? 0.22 - 1.05 * paw.push : mode === 'add' && paw.pop > 0 ? -0.7 * Math.sin(Math.PI * (1 - paw.pop)) : !hero.ground ? -0.5 : Math.abs(hero.vx) > 0.4 ? Math.sin(hero.walk) * 0.34 : 0;
+  armRot += (armT - armRot) * Math.min(1, dt * 30); armPivot.rotation.z = armRot;
+  blinkT -= dt; lidM.visible = blinkT < 0.13; if (blinkT <= 0) blinkT = 2.5 + Math.random() * 3.5;
+  reachRing.position.set(hero.x, hero.y + 0.3, 0.9); reachRing.scale.setScalar(reach); reachRing.visible = !ended && !paused && !talkLock;
+
+  for (const p of crumbs){ if (p.life <= 0) continue; p.life -= dt; p.vy -= 20 * dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; if (p.life <= 0) p.m.visible = false; }
+  for (const c of clouds){ c.position.x += c.userData.v * dt; if (c.position.x > WU + 24) c.position.x = -24; }
+
+  // カメラ（世界の端は見せない）
+  const k = Math.min(1, dt * 5);
+  if (focus.t > 0) focus.t -= dt;
+  const zt = focus.t > 0 ? focus.z : 1, z0 = zoom; zoom += (zt - zoom) * Math.min(1, dt * zoomRate); if (Math.abs(zoom - z0) > 1e-4) applyCam();
+  const fw = focus.t > 0 ? 0.75 : 0, hw = halfW * zoom, hh = halfH * zoom;
+  /* スマホでは、もぐらがスティックの出る左下（左利きは右下）に入りにくいよう、少し右上（左上）に映す */
+  const bc = document.body.classList, tOff = fw === 0 && bc.contains('touch'), ox = tOff ? (bc.contains('lefty') ? 1 : -1) * hw * 0.14 : 0, oy = tOff ? -hh * 0.12 : 0;
+  const tx = hero.x + ox + (focus.x - hero.x) * fw, ty = hero.y + 1.2 + oy + (focus.y - hero.y - 1.2) * fw;
+  cam.x += (Math.max(Math.min(hw, WU / 2), Math.min(Math.max(WU - hw, WU / 2), tx)) - cam.x) * k;
+  camFloor = Math.max(floorY - 0.25 - uiUnits(), camFloor - dt * 2.2);
+  if (rockFade > 0){ rockFade -= dt; const o = Math.max(0, rockFade / 1.3); rockMid.m.material.opacity = rockMid.l.material.opacity = o; if (rockFade <= 0) rockMid.g.visible = false; }
+  cam.y += (Math.max(camFloor + hh, ty) - cam.y) * k; if (cam.y < camFloor + hh) cam.y = camFloor + hh;
+  if (INS && cam.y < hh + 0.3) cam.y = hh + 0.3;   // とくべつなひは世界の底より下を映さない
+  if (shakeT > 0){ shakeT -= dt; } const sh = shakeT > 0 ? shakeA * Math.min(1, shakeT * 3) : 0;
+  camera.position.x = cam.x + (Math.random() - .5) * 2 * sh; camera.position.y = cam.y + (Math.random() - .5) * 2 * sh;
+  placeBubble(dt);
+
+  if (emptyT > 0) emptyT -= dt;
+  if (toastT > 0){ toastT -= dt; if (toastT <= 0) toastEl.style.opacity = 0; }
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
