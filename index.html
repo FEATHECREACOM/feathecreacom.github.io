@@ -451,6 +451,7 @@ header{
 .hero-cube a{position:absolute;inset:0;backface-visibility:hidden;}
 .hero-cube.turning .front{transform:translateZ(50cqw)}
 .hero-cube.turning .side{transform:rotateY(var(--side-angle,90deg)) translateZ(50cqw)}
+.hero-cube img.mogura-cover{height:100%;object-fit:contain;background:#fff6e5;image-rendering:auto}
 .hero-cube img.sea-cover{height:100%;object-fit:contain;background:#091a29}
 .hero-art a{display:block;background:#120d0c}
 .hero-art a[hidden]{display:none}
@@ -569,6 +570,10 @@ if (new URLSearchParams(location.search).get('lang') === 'en') {
                 alt="紫の炎がともる石畳の広場に立つ主人公" data-en-alt="The player stands in a stone plaza lit by a purple flame">
               <span class="hero-art-title" lang="ja" data-en="Naraku Explorer">奈落エクスプローラー</span>
               <span class="hero-art-label" data-en="Play the demo →">体験版を遊ぶ →</span>
+            </a>
+            <a href="yasashii-mogura/" hidden aria-label="やさしいもぐらを遊ぶ">
+              <img class="mogura-cover" src="images/mogura-ja.webp" width="798" height="632" alt="">
+              <span class="hero-art-label" data-en="Play →">遊ぶ →</span>
             </a>
           </div>
         </div>

@@ -452,6 +452,7 @@ header{
 .hero-cube a{position:absolute;inset:0;backface-visibility:hidden;}
 .hero-cube.turning .front{transform:translateZ(50cqw)}
 .hero-cube.turning .side{transform:rotateY(var(--side-angle,90deg)) translateZ(50cqw)}
+.hero-cube img.mogura-cover{height:100%;object-fit:contain;background:#fff6e5;image-rendering:auto}
 .hero-cube img.sea-cover{height:100%;object-fit:contain;background:#091a29}
 .hero-art a{display:block;background:#120d0c}
 .hero-art a[hidden]{display:none}
@@ -559,6 +560,10 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-off
 <span class="hero-art-title" data-en="Naraku Explorer" lang="en">Naraku Explorer</span>
 <span class="hero-art-label" data-en="Play the demo →">Play the demo →</span>
 </a>
+            <a href="yasashii-mogura/" hidden aria-label="Play The Kind Mole">
+              <img class="mogura-cover" src="images/mogura-en.webp" width="792" height="632" alt="">
+              <span class="hero-art-label" data-en="Play →">Play →</span>
+            </a>
 </div>
 </div>
 </figure>
