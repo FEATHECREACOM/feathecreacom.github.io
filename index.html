@@ -383,6 +383,10 @@ html[lang="en"] .brand-jp{display:none}
 .game-preview:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
 .item .play-note{font-size:13px;color:var(--ink-soft);margin-top:14px}
 .product-summary{font-weight:500}
+img[src="images/icon-yasashii-mogura.webp"]{object-fit:contain}
+@media (max-width:360px){
+  #yasashii-mogura .product-summary{margin-inline:-16px;letter-spacing:0}
+}
 .item .price-note{font-size:13px;color:var(--ink-soft);margin-top:12px}
 .product-details{margin-top:22px;font-size:14px}
 .product-details summary{cursor:pointer;color:var(--deep);padding:10px 0;min-height:44px}
@@ -585,7 +589,7 @@ if (new URLSearchParams(location.search).get('lang') === 'en') {
       <a href="#goninkaigi"><img src="images/icon-goninkaigi.png" alt="" width="56" height="56"><span class="preview-copy"><span class="preview-name" data-en="Five Minds, One Topic">5人のなんでも会議</span><span class="preview-type" data-en="App">アプリ</span><span class="preview-release" data-en="Available now">リリース中</span></span></a>
       <a href="#deepsea"><img src="images/icon-deepsea.png" alt="" width="56" height="56"><span class="preview-copy"><span class="preview-name" data-en="DEEP SEA SURVEY">深海探査</span><span class="preview-type" data-en="Browser game">ブラウザゲーム</span><span class="preview-release" data-en="Available now">リリース中</span></span></a>
       <a href="#naraku-explorer"><img src="images/icon-nameless-depths.png?v=sword-shield" alt="" width="56" height="56"><span class="preview-copy"><span class="preview-name" lang="ja" data-en="Naraku Explorer">奈落エクスプローラー</span><span class="preview-type" data-en="Browser game">ブラウザゲーム</span><span class="preview-release" data-en="Demo available">体験版リリース</span></span></a>
-      <a href="yasashii-mogura/"><img src="yasashii-mogura/i/mole_body.png" alt="" width="56" height="56"><span class="preview-copy"><span class="preview-name" data-en="The Kind Mole">やさしいもぐら</span><span class="preview-type" data-en="Browser game">ブラウザゲーム</span><span class="preview-release" data-en="Available now">リリース中</span></span></a>
+      <a href="yasashii-mogura/"><img src="images/icon-yasashii-mogura.webp" alt="" width="56" height="56"><span class="preview-copy"><span class="preview-name" data-en="The Kind Mole">やさしいもぐら</span><span class="preview-type" data-en="Browser game">ブラウザゲーム</span><span class="preview-release" data-en="Available now">リリース中</span></span></a>
     </nav>
 
   </div>
@@ -768,7 +772,7 @@ if (new URLSearchParams(location.search).get('lang') === 'en') {
     <article class="item i5 rv" id="yasashii-mogura" aria-labelledby="mogura-title">
       <div class="tag"><span data-en="Browser game">ブラウザゲーム</span><span class="chip c-live" data-en="Available now">リリース中</span></div>
       <div>
-        <h3 id="mogura-title"><img class="app-icon" src="yasashii-mogura/i/mole_body.png" alt="" width="40" height="40"><span data-en="The Kind Mole">やさしいもぐら</span></h3>
+        <h3 id="mogura-title"><img class="app-icon" src="images/icon-yasashii-mogura.webp" alt="" width="40" height="40"><span data-en="The Kind Mole">やさしいもぐら</span></h3>
         <p class="product-summary"><span data-en="Dig through the soil with Mole.">もぐらを操作して土の中を掘り進めよう。</span><br><span data-en="What treasures lie below?">色んなお宝が眠っているかも？</span></p>
         <div class="store-links"><a href="yasashii-mogura/" data-en="Play in your browser →">ブラウザで遊ぶ →</a></div>
       </div>
