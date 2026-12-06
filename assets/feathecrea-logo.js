@@ -1,6 +1,6 @@
 /* feathecrea 起動ロゴ演出（共通ファイル）
  * 使い方：各ゲームの <body> の先頭で読みこむだけ。
- *   <script src="../assets/feathecrea-logo.js?v=1"></script>
+ *   <script src="../assets/feathecrea-logo.js?v=2"></script>
  * - ドットの羽が落ちて「feathecrea」の文字に組み直り、淡い金色の光が一度なでる。
  * - 無音。タップ／クリック／キー入力で飛ばせる。終わると自分で消える。
  * - アドレスの末尾に ?nologo をつけると流れない（開発中の確認用）。
@@ -42,9 +42,7 @@ root.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483
 var cv=document.createElement('canvas');
 cv.style.cssText='display:block;image-rendering:crisp-edges;image-rendering:pixelated';
 root.appendChild(cv);
-(document.body||document.documentElement).appendChild(root);
-var ctx=cv.getContext('2d');
-if(!ctx){finish();return;}
+var ctx,timeout;
 
 var W,H,img,R,G,B,S,L,cx,cy;
 var parts=[],sparks=[],dust=[];
@@ -132,6 +130,10 @@ function featherPose(t){
 }
 
 function frame(now){
+  try{drawFrame(now);}catch(e){finish();}
+}
+
+function drawFrame(now){
   if(ended)return;
   // 読みこみで画面が固まっても演出が飛ばないよう、1コマで進む時間に上限をつける
   if(last)acc+=Math.min((now-last)/1000,0.05);
@@ -208,25 +210,34 @@ function onKey(ev){
   if(ev.type==='keydown'&&!ev.metaKey&&!ev.ctrlKey&&!ev.altKey)skip();
 }
 var OPT={capture:true,passive:false},k;
-for(k=0;k<PTR.length;k++)window.addEventListener(PTR[k],onPtr,OPT);
-for(k=0;k<KEY.length;k++)window.addEventListener(KEY[k],onKey,OPT);
-window.addEventListener('resize',resize);
+function onResize(){
+  try{resize();}catch(e){finish();}
+}
 
 function finish(){
   if(ended)return;
   ended=true;
+  clearTimeout(timeout);
   if(raf)cancelAnimationFrame(raf);
+  cv.removeEventListener('contextlost',finish);
   for(var i=0;i<PTR.length;i++)window.removeEventListener(PTR[i],onPtr,OPT);
   for(i=0;i<KEY.length;i++)window.removeEventListener(KEY[i],onKey,OPT);
-  window.removeEventListener('resize',resize);
+  window.removeEventListener('resize',onResize);
   if(root.parentNode)root.parentNode.removeChild(root);
   window.__feathecreaLogoDone=true;
   try{window.dispatchEvent(new Event('feathecrea-logo-done'));}catch(e){}
 }
 
-// 何かの理由で止まっても、ゲームが遊べなくならないようにする保険
-setTimeout(finish,15000);
-
-resize();
-raf=requestAnimationFrame(frame);
+try{
+  ctx=cv.getContext('2d');
+  if(!ctx){finish();return;}
+  (document.body||document.documentElement).appendChild(root);
+  resize();
+  cv.addEventListener('contextlost',finish);
+  for(k=0;k<PTR.length;k++)window.addEventListener(PTR[k],onPtr,OPT);
+  for(k=0;k<KEY.length;k++)window.addEventListener(KEY[k],onKey,OPT);
+  window.addEventListener('resize',onResize);
+  timeout=setTimeout(finish,15000);
+  raf=requestAnimationFrame(frame);
+}catch(e){finish();}
 })();
