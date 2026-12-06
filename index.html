@@ -1,24 +1,25 @@
 <!DOCTYPE html>
+
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="canonical" href="https://feathecrea.com/">
-<link rel="alternate" hreflang="ja" href="https://feathecrea.com/">
-<link rel="alternate" hreflang="en" href="https://feathecrea.com/en.html">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<link href="https://feathecrea.com/" rel="canonical"/>
+<link href="https://feathecrea.com/" hreflang="ja" rel="alternate"/>
+<link href="https://feathecrea.com/en.html" hreflang="en" rel="alternate"/>
 <title>feathecrea — イメージを、形にしていく。</title>
-<meta property="og:site_name" content="feathecrea">
-<meta property="og:title" content="feathecrea — イメージを、形にしていく。">
-<meta property="og:description" content="ゲームとアプリを企画から絵・音・実装まで一貫して手がける制作スタジオ。Games and apps by feathecrea.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://feathecrea.com/">
-<meta property="og:image" content="https://feathecrea.com/images/feathecrea-og-pixel.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="feathecrea — Bringing ideas to life. The Wickkeeper lights a cave painting in Gloamwell.">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://feathecrea.com/images/feathecrea-og-pixel.jpg">
-<meta name="description" content="feathecrea（フェザクリエ）は、ゲームとアプリを企画から絵・音・実装まで一貫して手がける制作スタジオです。">
+<meta content="feathecrea" property="og:site_name"/>
+<meta content="feathecrea — イメージを、形にしていく。" property="og:title"/>
+<meta content="ゲームとアプリを企画から絵・音・実装まで一貫して手がける制作スタジオ。Games and apps by feathecrea." property="og:description"/>
+<meta content="website" property="og:type"/>
+<meta content="https://feathecrea.com/" property="og:url"/>
+<meta content="https://feathecrea.com/images/feathecrea-og-pixel.jpg" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="feathecrea — Bringing ideas to life. The Wickkeeper lights a cave painting in Gloamwell." property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="https://feathecrea.com/images/feathecrea-og-pixel.jpg" name="twitter:image"/>
+<meta content="feathecrea（フェザクリエ）は、ゲームとアプリを企画から絵・音・実装まで一貫して手がける制作スタジオです。" name="description"/>
 <style>
 @font-face{
   font-family:"DotGothic16";
@@ -508,131 +509,194 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-off
   .work-preview{grid-template-columns:1fr}
   .work-preview a{flex-direction:row;align-items:center;font-size:15px}
 }
+
+.library{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:38px 0 12px}
+.library section{border-top:3px solid var(--amber);padding-top:12px;min-width:0}
+.library section+section{border-color:var(--moss)}
+.library h2,.collection-title{font-size:clamp(18px,2.4vw,24px);margin:0 0 12px}
+.library .work-preview{display:grid;grid-template-columns:1fr;margin:0;gap:6px}
+.library .work-preview a{display:flex;flex-direction:row;align-items:center;padding:10px 12px;gap:12px}
+.library .preview-copy{display:block;min-width:0}
+.library .preview-release{display:block;font-size:12px}
+.library .preview-name{font-size:15px}
+.collection-title{margin-top:38px;color:var(--amber)}
+@media(max-width:680px){.library{grid-template-columns:1fr;gap:22px}}
 </style>
-<script src="assets/site-language.js?v=20261130"></script>
-<script>
-if (new URLSearchParams(location.search).get('lang') === 'en') {
-  const target = new URL('en.html', location.href);
-  target.search = location.search;
-  target.searchParams.delete('lang');
-  target.hash = location.hash;
-  location.replace(target.href);
-}
-</script>
+<style>
+.lang-switch{display:grid;grid-template-columns:repeat(6,auto);gap:4px;background:transparent;border:none;overflow:visible}
+.lang-switch button{border:1px solid var(--rule);padding:7px 10px;color:var(--ink);background:var(--paper-2)}
+.lang-switch button[aria-pressed=true]{border-color:var(--amber);background:var(--amber);color:#21170f}
+html:not([lang=ja]) .brand-jp,html:not([lang=ja]) .sec-head .en{display:none}
+.hero-cube img.sea-cover,.hero-cube img.mogura-cover{object-fit:cover}
+.game-preview{position:relative;container-type:inline-size}
+.hero-art-title{max-width:92%;font-size:clamp(19px,6.6cqw,42px);white-space:normal;text-wrap:balance}
+.library .preview-name,.library .preview-release,header nav a{white-space:normal}
+header nav{flex-wrap:wrap}
+@media(max-width:680px){.lang-switch{grid-template-columns:repeat(3,1fr)}.brandblock,.lang-switch{width:100%}.hero-grid>*{min-width:0}}
+</style><style>.release-date{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:10px;color:var(--ink-soft);font-size:13px;line-height:1.6}.release-date time{display:inline-block}</style>
+<noscript><style>.rv{opacity:1;transform:none}.lang-switch{display:none}</style></noscript>
 </head>
 <body>
-
 <header>
-  <div class="wrap brandbar">
-    <div class="brandblock">
-      <div>
-        <span class="brand">feathecrea</span><span class="brand-jp">フェザクリエ</span>
-      </div>
-      <div class="lang-switch" role="group" aria-label="Language / 言語">
-        <button type="button" data-set-lang="ja">日本語</button>
-        <button type="button" data-set-lang="en">English</button>
-      </div><noscript><style>.lang-switch,.lang{display:none}.rv{opacity:1;transform:none}</style><a href="./?lang=ja" lang="ja">日本語</a> / <a href="en.html" lang="en">English</a></noscript>
-    </div>
-    <div class="topright">
-    <nav>
-      <a href="#works" data-en="Works">つくったもの</a>
-      <a href="#about" data-en="About">この事業について</a>
-      <a href="#contact" data-en="Contact">連絡先</a>
-      <a href="legal/tokushoho.html" data-en="Legal notice (JP)">特定商取引法表記</a>
-    </nav>
-    </div>
-  </div>
+<div class="wrap brandbar">
+<div class="brandblock">
+<div>
+<span class="brand">feathecrea</span><span class="brand-jp">フェザクリエ</span>
+</div>
+<div aria-label="Language / 言語" class="lang-switch" role="group"><button data-set-lang="en" lang="en" type="button">English</button><button data-set-lang="ja" lang="ja" type="button">日本語</button><button data-set-lang="zh" lang="zh-Hans" type="button">简体中文</button><button data-set-lang="ko" lang="ko" type="button">한국어</button><button data-set-lang="es" lang="es" type="button">Español</button><button data-set-lang="pt" lang="pt" type="button">Português</button></div>
+<noscript><a href="/?lang=ja">日本語</a> / <a href="/en.html">English</a></noscript>
+</div>
+<div class="topright">
+<nav>
+<a data-en="Works" href="#works">つくったもの</a>
+<a data-en="About" href="#about">この事業について</a>
+<a data-en="Contact" href="#contact">連絡先</a>
+<a data-en="Legal notice (JP)" href="https://feathecrea.com/legal/tokushoho.html">特定商取引法表記</a>
+</nav>
+</div>
+</div>
 </header>
-
 <section class="hero">
-  <div class="wrap">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <h1 data-en="Bringing ideas&lt;br&gt;&lt;span class=&quot;q&quot;&gt;to life.&lt;/span&gt;">イメージを、<br><span class="q">形にしていく。</span></h1>
-        <p class="hero-intro">
-          <span data-en="A studio making games and apps.">ゲームとアプリの制作スタジオです。</span>
-          <span data-en="Planning and coding are in-house.">企画から実装まで手がけます。</span>
-          <span data-en="Art and sound are made in-house.">絵や音も制作しています。</span>
-        </p>
-        <a class="hero-cta" href="#works" data-en="Explore the games &amp; apps ↓">ゲームとアプリを見る ↓</a>
-      </div>
-      <figure class="hero-art">
-        <div class="hero-window">
-          <div class="hero-cube">
-            <a href="games/gloamwell/" aria-label="洞窟探索を遊ぶ" data-en-aria-label="Play Gloamwell">
-              <img src="games/gloamwell/preview.jpg" width="700" height="490" fetchpriority="high"
-                alt="ランタンで壁画を照らす灯守" data-en-alt="The Wickkeeper lights a cave painting with a lantern">
-              <span class="hero-art-title" data-en="Gloamwell">洞窟探索</span>
-              <span class="hero-art-label" data-en="Play →">遊ぶ →</span>
-            </a>
-            <a href="games/deepsea/" hidden aria-label="深海探査を遊ぶ" data-en-aria-label="Play Deep Sea Survey">
-              <img class="sea-cover" src="games/deepsea/ogp.png" width="1200" height="630" alt="">
-              <span class="hero-art-label" data-en="Deep Sea Survey →">深海探査 →</span>
-            </a>
-            <a href="naraku-explorer/" hidden aria-label="Naraku Explorerの体験版を遊ぶ" data-en-aria-label="Play the Naraku Explorer demo">
-              <img src="images/nameless-depths-home.webp" width="700" height="490"
-                alt="紫の炎がともる石畳の広場に立つ主人公" data-en-alt="The player stands in a stone plaza lit by a purple flame">
-              <span class="hero-art-title" lang="ja" data-en="Naraku Explorer">奈落エクスプローラー</span>
-              <span class="hero-art-label" data-en="Play the demo →">体験版を遊ぶ →</span>
-            </a>
-            <a href="yasashii-mogura/" hidden aria-label="やさしいもぐらを遊ぶ">
-              <img class="mogura-cover" src="images/mogura-ja.webp" width="798" height="632" alt="">
-              <span class="hero-art-label" data-en="Play →">遊ぶ →</span>
-            </a>
-          </div>
-        </div>
-      </figure>
-    </div>
-    <nav class="work-preview" aria-label="配信・公開中の作品" data-en-aria-label="Available games and apps">
-      <a href="#meldchain"><img src="images/icon-meldchain.png" alt="" width="56" height="56"><span class="preview-copy"><span class="preview-name">MELD CHAIN</span><span class="preview-type" data-en="App">アプリ</span><span class="preview-release" data-en="Available now">リリース中</span></span></a>
-      <a href="#pulsewrecker"><img src="images/icon-pulsewrecker.png" alt="" width="56" height="56"><span class="preview-copy"><span class="preview-name">PULSE WRECKER</span><span class="preview-type" data-en="App">アプリ</span><span class="preview-release" data-en="Available now">リリース中</span></span></a>
-      <a href="#goninkaigi"><img src="images/icon-goninkaigi.png" alt="" width="56" height="56"><span class="preview-copy"><span class="preview-name" data-en="Five Minds, One Topic">5人のなんでも会議</span><span class="preview-type" data-en="App">アプリ</span><span class="preview-release" data-en="Available now">リリース中</span></span></a>
-      <a href="#deepsea"><img src="images/icon-deepsea.png" alt="" width="56" height="56"><span class="preview-copy"><span class="preview-name" data-en="DEEP SEA SURVEY">深海探査</span><span class="preview-type" data-en="Browser game">ブラウザゲーム</span><span class="preview-release" data-en="Available now">リリース中</span></span></a>
-      <a href="#naraku-explorer"><img src="images/icon-nameless-depths.png?v=sword-shield" alt="" width="56" height="56"><span class="preview-copy"><span class="preview-name" lang="ja" data-en="Naraku Explorer">奈落エクスプローラー</span><span class="preview-type" data-en="Browser game">ブラウザゲーム</span><span class="preview-release" data-en="Demo available">体験版リリース</span></span></a>
-      <a href="yasashii-mogura/"><img src="images/icon-yasashii-mogura.webp" alt="" width="56" height="56"><span class="preview-copy"><span class="preview-name" data-en="The Kind Mole">やさしいもぐら</span><span class="preview-type" data-en="Browser game">ブラウザゲーム</span><span class="preview-release" data-en="Available now">リリース中</span></span></a>
-    </nav>
-
-  </div>
+<div class="wrap">
+<div class="hero-grid">
+<div class="hero-copy">
+<h1 data-en='Bringing ideas&lt;br&gt;&lt;span class="q"&gt;to life.&lt;/span&gt;'>イメージを、<br/><span class="q">形にしていく。</span></h1>
+<p class="hero-intro">
+<span data-en="A studio making games and apps.">ゲームとアプリの制作スタジオです。</span>
+<span data-en="Planning and coding are in-house.">企画から実装まで手がけます。</span>
+<span data-en="Art and sound are made in-house.">絵や音も制作しています。</span>
+</p>
+<a class="hero-cta" data-en="Explore the games &amp; apps ↓" href="#works">ゲームとアプリを見る ↓</a>
+</div>
+<figure class="hero-art">
+<div class="hero-window">
+<div class="hero-cube">
+<a aria-label="洞窟探索を遊ぶ" data-en-aria-label="Play Gloamwell" href="https://feathecrea.com/games/gloamwell/">
+<img alt="ランタンで壁画を照らす灯守" data-en-alt="The Wickkeeper lights a cave painting with a lantern" fetchpriority="high" height="490" src="games/gloamwell/preview.jpg" width="700"/>
+<span class="hero-art-title" data-en="Gloamwell">洞窟探索</span>
+<span class="hero-art-label" data-en="Play →">遊ぶ →</span>
+</a>
+<a aria-label="深海探査を遊ぶ" data-en-aria-label="Play Deep Sea Survey" hidden="" href="https://feathecrea.com/games/deepsea/">
+<img alt="" class="sea-cover" height="630" src="images/home-games/deepsea.png" width="1200"/>
+<span class="hero-art-title" data-en="DEEP SEA SURVEY">深海探査</span><span class="hero-art-label" data-en="Play →">遊ぶ →</span>
+</a>
+<a aria-label="Naraku Explorerの体験版を遊ぶ" data-en-aria-label="Play the Naraku Explorer demo" hidden="" href="https://feathecrea.com/naraku-explorer/">
+<img alt="紫の炎がともる石畳の広場に立つ主人公" data-en-alt="The player stands in a stone plaza lit by a purple flame" height="490" src="images/home-games/plaza.png" width="700"/>
+<span class="hero-art-title" data-en="Naraku Explorer">奈落エクスプローラー</span>
+<span class="hero-art-label" data-en="Play the demo →">体験版を遊ぶ →</span>
+</a>
+<a aria-label="やさしいもぐらを遊ぶ" data-en-aria-label="Play The Kind Mole" hidden="" href="https://feathecrea.com/yasashii-mogura/">
+<img alt="" class="mogura-cover" height="632" src="images/home-games/mole.png" width="798"/>
+<span class="hero-art-title" data-en="The Kind Mole">やさしいもぐら</span><span class="hero-art-label" data-en="Play →">遊ぶ →</span>
+</a>
+</div>
+</div>
+</figure>
+</div>
+<div class="library"><section><h2 data-en="Free browser games">無料ブラウザゲーム</h2><nav aria-label="無料ブラウザゲーム" class="work-preview" data-en-aria-label="Free browser games"><a href="https://feathecrea.com/yasashii-mogura/?lang=ja"><img alt="" height="44" src="images/home-games/mole-icon.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name" data-en="The Kind Mole">やさしいもぐら</span><span class="preview-release" data-en="Play →">遊ぶ →</span></span></a><a href="https://feathecrea.com/games/deepsea/?lang=ja"><img alt="" height="44" src="images/icon-deepsea.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name" data-en="DEEP SEA SURVEY">深海探査</span><span class="preview-release" data-en="Play →">遊ぶ →</span></span></a><a href="https://feathecrea.com/naraku-explorer/?lang=ja"><img alt="" height="44" src="images/icon-nameless-depths.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name" data-en="Naraku Explorer">奈落エクスプローラー</span><span class="preview-release" data-en="Play the demo →">体験版を遊ぶ →</span></span></a><a href="https://feathecrea.com/games/gloamwell/?lang=ja"><img alt="" height="44" src="games/gloamwell/preview.jpg" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name" data-en="Gloamwell">洞窟探索</span><span class="preview-release" data-en="Play →">遊ぶ →</span></span></a></nav></section><section><h2 data-en="Mobile apps">配信中のアプリ</h2><nav aria-label="配信中のアプリ" class="work-preview" data-en-aria-label="Mobile apps"><a href="#meldchain"><img alt="" height="44" src="images/icon-meldchain.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name">MELD CHAIN</span><span class="preview-release" data-en="View stores →">ストアを見る →</span></span></a><a href="#pulsewrecker"><img alt="" height="44" src="images/icon-pulsewrecker.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name">PULSE WRECKER</span><span class="preview-release" data-en="View stores →">ストアを見る →</span></span></a><a href="#goninkaigi"><img alt="" height="44" src="images/icon-goninkaigi.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name" data-en="Five Minds, One Topic">5人のなんでも会議</span><span class="preview-release" data-en="View stores →">ストアを見る →</span></span></a></nav></section></div>
+</div>
 </section>
-
 <section class="sec" id="works">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 data-en="Works">つくったもの</h2>
-      <span class="en" data-en="つくったもの">Works</span>
-    </div>
-    <p class="sec-note" data-en="
+<div class="wrap">
+<div class="sec-head">
+<h2 data-en="Works">つくったもの</h2>
+<span class="en" data-en="つくったもの">Works</span>
+</div>
+<p class="sec-note" data-en="
       Everything is made in-house, from planning and coding to preparing the data.
     ">
       企画から実装、データの整備まで、一貫して手がけています。
     </p>
-
-    <div class="item i1 rv" id="meldchain">
-      <div class="tag">
-        <span data-en="Puzzle / RPG">パズル / RPG</span>
-        <span class="chip c-live" data-en="Out now">配信中</span>
-      </div>
-      <div>
-        <h3><img class="app-icon" src="images/icon-meldchain.png" alt="">MELD CHAIN</h3>
-        <div class="sub" data-en="Out now on iOS / Android — Japanese / English">iOS / Android 配信中 — 日本語・English</div>
-        <p class="product-summary" data-en="Trace panels, form melds and release them together in a panel-chain RPG.">なぞって面子を組み、まとめて放つパネルチェインRPG。</p>
-        <div class="shots">
-          <img src="images/meldchain-1.jpg" data-en-alt="Board with panels chained diagonally into melds" alt="パネルを斜めにつないで面子を組む盤面" loading="lazy">
-          <img src="images/meldchain-2.jpg" data-en-alt="A Time Mage skill cut-in" alt="時魔士のスキル演出" loading="lazy">
-          <img src="images/meldchain-3.jpg" data-en-alt="Defeating an enemy with 146,272 damage" alt="146,272ダメージで敵を撃破する場面" loading="lazy">
-          <img src="images/meldchain-4.jpg" data-en-alt="A dragon boss appears" alt="ドラゴンのボスが登場する場面" loading="lazy">
-        </div>
-        <p class="price-note" data-en="First 10 dungeons free. Full version: one-time purchase, no extra charges or ads.">最初の10ダンジョンは無料。完全版は買い切り・追加課金なし・広告なし。</p>
-
-        <div class="store-links" data-en-aria-label="Download MELD CHAIN" aria-label="MELD CHAINをダウンロード">
-          <a href="https://apps.apple.com/jp/app/meld-chain/id6812532210" data-en="Download on the App Store">App Storeでダウンロード</a>
-          <a href="https://play.google.com/store/apps/details?id=com.feathecrea.meldchain" data-en="Get it on Google Play">Google Playでダウンロード</a>
-        </div>
-        <p><a class="link" href="meldchain/" data-en="Watch the trailer →">トレーラー動画を見る →</a>　<a class="link" href="support/meldchain.html" data-en="Support &amp; contact →">サポート・お問い合わせ →</a></p>
-
-        <details class="product-details">
-          <summary data-en="More about this app">詳しい紹介を見る</summary>
-        <p data-en="
+<h3 class="collection-title" data-en="Free browser games">無料ブラウザゲーム</h3>
+<div class="item i5 rv" id="deepsea">
+<div class="tag">
+<span data-en="Browser game / Deep-sea exploration">ブラウザゲーム ／ 深海探索</span>
+<span class="chip c-live" data-en="Out now">公開中</span>
+</div>
+<div>
+<h3><img alt="" class="app-icon" height="40" src="images/icon-deepsea.png" width="40"/><span data-en="DEEP SEA SURVEY">深海探査</span></h3>
+<div class="sub" data-en="Play on mobile or PC — Japanese / English">スマホ・PC対応 ／ 日本語・English</div>
+<a aria-label="深海探査をブラウザで遊ぶ" class="game-preview" data-en-aria-label="Play DEEP SEA SURVEY in your browser" href="https://feathecrea.com/games/deepsea/">
+<img alt="深海探査 — 海底へ降りていく無人探査機" data-en-alt="DEEP SEA SURVEY — an unmanned probe descending into the deep sea" height="630" loading="lazy" src="images/home-games/deepsea.png" width="1200"/>
+<span class="hero-art-title" data-en="DEEP SEA SURVEY">深海探査</span></a>
+<p class="product-summary" data-en="Pilot an unmanned probe down a shaft in the seabed.&lt;br&gt;A short deep-sea exploration game.">無人探査機で、海底の縦穴を降りていく。<br/>短い深海探査ゲーム。</p>
+<p class="play-note" data-en="Caution: may be distressing if you fear the sea or deep water.">※海・深海が苦手な人は注意してください。</p>
+<div aria-label="深海探査を遊ぶ" class="store-links" data-en-aria-label="Play DEEP SEA SURVEY">
+<a data-en="Play in your browser →" href="https://feathecrea.com/games/deepsea/">ブラウザで遊ぶ →</a>
+</div>
+<small class="release-date"><time datetime="2026-11-20" data-en="Released November 20, 2026">2026年11月20日 公開</time></small>
+</div>
+</div>
+<span aria-hidden="true" id="nameless-depths"></span>
+<article aria-labelledby="nameless-title" class="item i5 rv" id="naraku-explorer">
+<div class="tag">
+<span data-en="Browser game">ブラウザゲーム</span>
+<span class="chip c-live" data-en="Demo available">体験版公開中</span>
+</div>
+<div>
+<h3 data-en="Naraku Explorer" id="nameless-title">奈落エクスプローラー</h3>
+<a aria-label="Naraku Explorer の体験版を遊ぶ" class="game-preview" data-en-aria-label="Play the Naraku Explorer demo" href="https://feathecrea.com/naraku-explorer/">
+<img alt="紫の炎がともる石畳の広場に立つ主人公" data-en-alt="The player stands in a stone plaza lit by a purple flame" height="1492" loading="lazy" src="images/home-games/plaza.png" width="1418"/>
+<span class="hero-art-title" data-en="Naraku Explorer">奈落エクスプローラー</span></a>
+<p class="product-summary">
+<span class="demo-summary-wide" data-en="Fight enemies and descend deeper into the dungeon in this action RPG.">敵を倒し、ダンジョンの深い階層を目指すアクションRPG。</span>
+<span class="demo-summary-short" data-en="A dungeon action RPG.&lt;br&gt;Fight enemies.&lt;br&gt;Descend deeper.">ダンジョンのアクションRPG。<br/>敵を倒して深い階層を目指そう。</span>
+</p>
+<div class="store-links">
+<a data-en="Play the demo →" href="https://feathecrea.com/naraku-explorer/">体験版を遊ぶ →</a>
+</div>
+<small class="release-date"><time datetime="2026-11-22" data-en="Demo released November 22, 2026">2026年11月22日 体験版公開</time></small>
+<p><a class="link" data-en="View the playtest on CAMP →" href="https://game-creators.camp/recruits/X5Folfjq7FofvNL3RpZf">テストプレイ募集を見る →</a></p>
+</div>
+</article>
+<article aria-labelledby="mogura-title" class="item i5 rv" id="yasashii-mogura">
+<div class="tag"><span data-en="Browser game">ブラウザゲーム</span><span class="chip c-live" data-en="Available now">公開中</span></div>
+<div>
+<h3 id="mogura-title"><img alt="" class="app-icon" height="40" src="images/home-games/mole-icon.png" width="40"/><span data-en="The Kind Mole">やさしいもぐら</span></h3>
+<img src="images/home-games/mole-gameplay.png" width="784" height="714" loading="lazy" style="display:block;width:100%;max-width:440px;height:auto;margin-top:16px" alt="もぐらが地中にトンネルを掘って進むプレイ画面" data-en-alt="Mole digging a tunnel underground">
+<p class="product-summary"><span data-en="Dig through the soil with Mole.">もぐらを操作して土の中を掘り進めよう。</span><br/><span data-en="What treasures lie below?">色んなお宝が眠っているかも？</span></p>
+<div class="store-links"><a data-en="Play in your browser →" href="https://feathecrea.com/yasashii-mogura/">ブラウザで遊ぶ →</a></div>
+<small class="release-date"><time datetime="2026-12-05" data-en="Released December 5, 2026">2026年12月5日 公開</time></small>
+</div>
+</article>
+<article aria-labelledby="gloamwell-title" class="cave-card" id="gloamwell">
+<img alt="灯守がランタンで道中の壁画を照らす場面" data-en-alt="The Wickkeeper lights a cave painting with a lantern" height="490" loading="lazy" src="games/gloamwell/preview.jpg" width="700"/>
+<div>
+<h3 data-en="Gloamwell" id="gloamwell-title">洞窟探索</h3>
+<p data-en="Explore by lantern light and discover cave paintings inspired by four of my projects.">小さなランタンを手に、4つの作品を描いた洞窟壁画をめぐる。</p>
+<div class="store-links">
+<a data-en="About Gloamwell" href="https://feathecrea.com/games/gloamwell/about.html">作品紹介</a>
+<a data-en="Enter the cave" href="https://feathecrea.com/games/gloamwell/">洞窟に入る</a>
+</div>
+<small class="release-date"><time datetime="2026-11-20" data-en="Released November 20, 2026">2026年11月20日 公開</time></small>
+</div>
+</article>
+<h3 class="collection-title" data-en="Mobile apps">配信中のアプリ</h3>
+<div class="item i1 rv" id="meldchain">
+<div class="tag">
+<span data-en="Puzzle / RPG">パズル / RPG</span>
+<span class="chip c-live" data-en="Out now">配信中</span>
+</div>
+<div>
+<h3><img alt="" class="app-icon" src="images/icon-meldchain.png"/>MELD CHAIN</h3>
+<div class="sub" data-en="Out now on iOS / Android — Japanese / English">iOS / Android 配信中 — 日本語・English</div>
+<p class="product-summary" data-en="Trace panels, form melds and release them together in a panel-chain RPG.">なぞって面子を組み、まとめて放つパネルチェインRPG。</p>
+<div class="shots">
+<img alt="パネルを斜めにつないで面子を組む盤面" data-en-alt="Board with panels chained diagonally into melds" loading="lazy" src="images/meldchain-1.jpg"/>
+<img alt="時魔士のスキル演出" data-en-alt="A Time Mage skill cut-in" loading="lazy" src="images/meldchain-2.jpg"/>
+<img alt="146,272ダメージで敵を撃破する場面" data-en-alt="Defeating an enemy with 146,272 damage" loading="lazy" src="images/meldchain-3.jpg"/>
+<img alt="ドラゴンのボスが登場する場面" data-en-alt="A dragon boss appears" loading="lazy" src="images/meldchain-4.jpg"/>
+</div>
+<p class="price-note" data-en="First 10 dungeons free. Full version: one-time purchase, no extra charges or ads.">最初の10ダンジョンは無料。完全版は買い切り・追加課金なし・広告なし。</p>
+<div aria-label="MELD CHAINをダウンロード" class="store-links" data-en-aria-label="Download MELD CHAIN">
+<a data-en="Download on the App Store" href="https://apps.apple.com/jp/app/meld-chain/id6812532210">App Storeでダウンロード</a>
+<a data-en="Get it on Google Play" href="https://play.google.com/store/apps/details?id=com.feathecrea.meldchain">Google Playでダウンロード</a>
+</div>
+<small class="release-date"><time datetime="2026-11-13" data-en="Released November 13, 2026">2026年11月13日 公開</time></small>
+<p><a class="link" data-en="Watch the trailer →" href="https://feathecrea.com/meldchain/">トレーラー動画を見る →</a>　<a class="link" data-en="Support &amp; contact →" href="https://feathecrea.com/support/meldchain.html">サポート・お問い合わせ →</a></p>
+<details class="product-details">
+<summary data-en="More about this app">詳しい紹介を見る</summary>
+<p data-en="
           A panel-chain RPG where you trace panels vertically, horizontally and diagonally to form melds, then release them all at once to defeat enemies.
           The longer you chain one kind—or the more kinds you combine—the stronger the hit, and stacking skills from a variety of jobs leads to massive damage.
           The first 10 dungeons are free to play. The full version is a one-time purchase (no extra charges, no ads) with more than 50 dungeons to take on.
@@ -641,37 +705,35 @@ if (new URLSearchParams(location.search).get('lang') === 'en') {
           同じ種類を長くつなぐほど、種類を多くそろえるほど威力が増し、様々な職業のスキルを重ねて大ダメージを狙います。
           最初の10ダンジョンは無料で遊べます。完全版は買い切り（追加課金・広告なし）で、50以上のダンジョンに挑戦できます。
         </p>
-        <div class="meta"><span>Flutter</span><span data-en="JP / EN">日英対応</span></div>
-        </details>
-      </div>
-    </div>
-
-    <div class="item i4 rv" id="pulsewrecker">
-      <div class="tag">
-        <span data-en="Action / TPS">アクション / TPS</span>
-        <span class="chip c-live" data-en="Out now">配信中</span>
-      </div>
-      <div>
-        <h3><img class="app-icon" src="images/icon-pulsewrecker.png" alt="">PULSE WRECKER</h3>
-        <div class="sub" data-en="Out now on iOS / Android — Japanese / English">iOS / Android 配信中 — 日本語・English</div>
-        <p class="product-summary" data-en="Take on giant robots with a single gun: break parts, dodge attacks and target the core.">銃一本で巨大ロボに挑む、部位破壊と回避のTPSアクション。</p>
-        <div class="shots">
-          <img src="images/pulsewrecker-1.jpg" data-en-alt="PULSE WRECKER boss battle" alt="PULSE WRECKER のボス戦画面" loading="lazy">
-          <img src="images/pulsewrecker-2.jpg" data-en-alt="Fighting a flying wyvern boss" alt="空を飛ぶボス・ワイバーンとの戦闘画面" loading="lazy">
-          <img src="images/pulsewrecker-3.jpg" data-en-alt="PULSE WRECKER home screen" alt="PULSE WRECKER のホーム画面" loading="lazy">
-          <img src="images/pulsewrecker-4.jpg" data-en-alt="Story dialogue screen" alt="ストーリーの会話画面" loading="lazy">
-        </div>
-        <p class="price-note" data-en="First half of the story free. Full version: one-time purchase, no extra charges or ads.">ストーリーの前半は無料。完全版は買い切り・追加課金なし・広告なし。</p>
-
-        <div class="store-links" data-en-aria-label="Download PULSE WRECKER" aria-label="PULSE WRECKERをダウンロード">
-          <a href="https://apps.apple.com/jp/app/pulse-wrecker/id6832169696" data-en="Download on the App Store">App Storeでダウンロード</a>
-          <a href="https://play.google.com/store/apps/details?id=com.pulsearena.knight" data-en="Get it on Google Play">Google Playでダウンロード</a>
-        </div>
-        <p><a class="link" href="pulsewrecker/" data-en="Watch the trailer →">トレーラー動画を見る →</a>　<a class="link" href="pulsewrecker/support.html" data-en="Support &amp; contact →">サポート・お問い合わせ →</a></p>
-
-        <details class="product-details">
-          <summary data-en="More about this app">詳しい紹介を見る</summary>
-        <p data-en="
+<div class="meta"><span>Flutter</span><span data-en="JP / EN">日英対応</span></div>
+</details>
+</div>
+</div>
+<div class="item i4 rv" id="pulsewrecker">
+<div class="tag">
+<span data-en="Action / TPS">アクション / TPS</span>
+<span class="chip c-live" data-en="Out now">配信中</span>
+</div>
+<div>
+<h3><img alt="" class="app-icon" src="images/icon-pulsewrecker.png"/>PULSE WRECKER</h3>
+<div class="sub" data-en="Out now on iOS / Android — Japanese / English">iOS / Android 配信中 — 日本語・English</div>
+<p class="product-summary" data-en="Take on giant robots with a single gun: break parts, dodge attacks and target the core.">銃一本で巨大ロボに挑む、部位破壊と回避のTPSアクション。</p>
+<div class="shots">
+<img alt="PULSE WRECKER のボス戦画面" data-en-alt="PULSE WRECKER boss battle" loading="lazy" src="images/pulsewrecker-1.jpg"/>
+<img alt="空を飛ぶボス・ワイバーンとの戦闘画面" data-en-alt="Fighting a flying wyvern boss" loading="lazy" src="images/pulsewrecker-2.jpg"/>
+<img alt="PULSE WRECKER のホーム画面" data-en-alt="PULSE WRECKER home screen" loading="lazy" src="images/pulsewrecker-3.jpg"/>
+<img alt="ストーリーの会話画面" data-en-alt="Story dialogue screen" loading="lazy" src="images/pulsewrecker-4.jpg"/>
+</div>
+<p class="price-note" data-en="First half of the story free. Full version: one-time purchase, no extra charges or ads.">ストーリーの前半は無料。完全版は買い切り・追加課金なし・広告なし。</p>
+<div aria-label="PULSE WRECKERをダウンロード" class="store-links" data-en-aria-label="Download PULSE WRECKER">
+<a data-en="Download on the App Store" href="https://apps.apple.com/jp/app/pulse-wrecker/id6832169696">App Storeでダウンロード</a>
+<a data-en="Get it on Google Play" href="https://play.google.com/store/apps/details?id=com.pulsearena.knight">Google Playでダウンロード</a>
+</div>
+<small class="release-date"><time datetime="2026-11-10" data-en="Released November 10, 2026">2026年11月10日 公開</time></small>
+<p><a class="link" data-en="Watch the trailer →" href="https://feathecrea.com/pulsewrecker/">トレーラー動画を見る →</a>　<a class="link" data-en="Support &amp; contact →" href="https://feathecrea.com/pulsewrecker/support.html">サポート・お問い合わせ →</a></p>
+<details class="product-details">
+<summary data-en="More about this app">詳しい紹介を見る</summary>
+<p data-en="
           A third-person action shooter where you take on towering giant robots with a single gun.
           Dodge enemy attacks with jumps and dashes, destroy specific parts, and shoot the core, their weak point.
           The first half of the story is free to play. The full version is a one-time purchase (no extra charges, no ads) with more than 20 bosses to take on.
@@ -680,36 +742,34 @@ if (new URLSearchParams(location.search).get('lang') === 'en') {
           ジャンプとダッシュで敵の攻撃をかわし、特定の部位を破壊し、弱点のコアを狙い撃ちます。
           ストーリーの前半は無料で遊べます。完全版は買い切り（追加課金・広告なし）で、20体以上のボスに挑戦できます。
         </p>
-        <div class="meta"><span>Three.js</span><span>Capacitor</span><span data-en="JP / EN">日英対応</span></div>
-        </details>
-      </div>
-    </div>
-
-    <div class="item i2 rv" id="goninkaigi">
-      <div class="tag">
-        <span data-en="Reading / Debate">読み物 / 議論</span>
-        <span class="chip c-live" data-en="Out now">配信中</span>
-      </div>
-      <div>
-        <h3><img class="app-icon" src="images/icon-goninkaigi.png" alt=""><span data-en="Five Minds, One Topic">5人のなんでも会議</span></h3>
-        <div class="sub" data-en="iOS / Android — Japanese / English">iOS / Android — 日本語・English</div>
-        <p class="product-summary" data-en="Give 5 AI characters a topic and discover new viewpoints as they debate.">お題を入れると、5人のAIキャラクターが議論。新しい視点に出会える会議アプリ。</p>
-        <div class="shots">
-          <img src="images/goninkaigi-1.jpg" data-en-alt="Five Minds, One Topic key visual" alt="5人のなんでも会議 のキービジュアル" loading="lazy">
-          <img src="images/goninkaigi-2.jpg" data-en-alt="Entering a meeting topic" alt="会議テーマの入力画面" loading="lazy">
-          <img src="images/goninkaigi-3.jpg" data-en-alt="Five characters debating" alt="5人が議論する画面" loading="lazy">
-          <img src="images/goninkaigi-4.jpg" data-en-alt="Final round of the debate" alt="議論の最終ラウンド画面" loading="lazy">
-        </div>
-
-        <div class="store-links" data-en-aria-label="Download Five Minds, One Topic" aria-label="5人のなんでも会議をダウンロード">
-          <a href="https://apps.apple.com/jp/app/id6790642356" data-en="Download on the App Store">App Storeでダウンロード</a>
-          <a href="https://play.google.com/store/apps/details?id=com.feathecrea.goninkaigi&amp;hl=ja" data-en="Get it on Google Play">Google Playで入手</a>
-        </div>
-        <p><a class="link" href="goninkaigi/support.html" data-en="Support &amp; contact →">サポート・お問い合わせ →</a></p>
-
-        <details class="product-details">
-          <summary data-en="More about this app">詳しい紹介を見る</summary>
-        <p data-en="
+<div class="meta"><span>Three.js</span><span>Capacitor</span><span data-en="JP / EN">日英対応</span></div>
+</details>
+</div>
+</div>
+<div class="item i2 rv" id="goninkaigi">
+<div class="tag">
+<span data-en="Reading / Debate">読み物 / 議論</span>
+<span class="chip c-live" data-en="Out now">配信中</span>
+</div>
+<div>
+<h3><img alt="" class="app-icon" src="images/icon-goninkaigi.png"/><span data-en="Five Minds, One Topic">5人のなんでも会議</span></h3>
+<div class="sub" data-en="iOS / Android — Japanese / English">iOS / Android — 日本語・English</div>
+<p class="product-summary" data-en="Give 5 AI characters a topic and discover new viewpoints as they debate.">お題を入れると、5人のAIキャラクターが議論。新しい視点に出会える会議アプリ。</p>
+<div class="shots">
+<img alt="5人のなんでも会議 のキービジュアル" data-en-alt="Five Minds, One Topic key visual" loading="lazy" src="images/goninkaigi-1.jpg"/>
+<img alt="会議テーマの入力画面" data-en-alt="Entering a meeting topic" loading="lazy" src="images/goninkaigi-2.jpg"/>
+<img alt="5人が議論する画面" data-en-alt="Five characters debating" loading="lazy" src="images/goninkaigi-3.jpg"/>
+<img alt="議論の最終ラウンド画面" data-en-alt="Final round of the debate" loading="lazy" src="images/goninkaigi-4.jpg"/>
+</div>
+<div aria-label="5人のなんでも会議をダウンロード" class="store-links" data-en-aria-label="Download Five Minds, One Topic">
+<a data-en="Download on the App Store" href="https://apps.apple.com/jp/app/id6790642356">App Storeでダウンロード</a>
+<a data-en="Get it on Google Play" href="https://play.google.com/store/apps/details?id=com.feathecrea.goninkaigi&amp;hl=ja">Google Playで入手</a>
+</div>
+<small class="release-date"><time datetime="2026-11-04" data-en="Released November 4, 2026">2026年11月4日 公開</time></small>
+<p><a class="link" data-en="Support &amp; contact →" href="https://feathecrea.com/goninkaigi/support.html">サポート・お問い合わせ →</a></p>
+<details class="product-details">
+<summary data-en="More about this app">詳しい紹介を見る</summary>
+<p data-en="
           “Can money buy happiness?” “Renting or buying—which really pays off?”
           Give it a topic, and five characters—a moderator, a seasoned voice, an expert, a blunt critic and an everyday person—debate it like a real meeting.
           A majority vote decides the conclusion, and you can read the minority opinions too, so you meet viewpoints you didn’t have.
@@ -721,83 +781,31 @@ if (new URLSearchParams(location.search).get('lang') === 'en') {
           自分にはなかった視点に出会えます。会議の結果はテキストや画像でシェアでき、
           低確率で現れる隠しキャラクターもいます。
         </p>
-        <div class="meta"><span>Flutter</span><span data-en="Backend">バックエンド</span><span data-en="JP / EN">日英対応</span></div>
-        </details>
-      </div>
-    </div>
-
-    <div class="item i5 rv" id="deepsea">
-      <div class="tag">
-        <span data-en="Browser game / Deep-sea exploration">ブラウザゲーム ／ 深海探索</span>
-        <span class="chip c-live" data-en="Out now">公開中</span>
-      </div>
-      <div>
-        <h3><img class="app-icon" src="images/icon-deepsea.png" alt="" width="40" height="40"><span data-en="DEEP SEA SURVEY">深海探査</span></h3>
-        <div class="sub" data-en="Play on mobile or PC — Japanese / English">スマホ・PC対応 ／ 日本語・English</div>
-        <a class="game-preview" href="games/deepsea/" aria-label="深海探査をブラウザで遊ぶ" data-en-aria-label="Play DEEP SEA SURVEY in your browser">
-          <img src="games/deepsea/ogp.png" width="1200" height="630" alt="深海探査 — 海底へ降りていく無人探査機" data-en-alt="DEEP SEA SURVEY — an unmanned probe descending into the deep sea" loading="lazy">
-        </a>
-        <p class="product-summary" data-en="Pilot an unmanned probe down a shaft in the seabed.&lt;br&gt;A short deep-sea exploration game.">無人探査機で、海底の縦穴を降りていく。<br>短い深海探査ゲーム。</p>
-        <p class="play-note" data-en="Caution: may be distressing if you fear the sea or deep water.">※海・深海が苦手な人は注意してください。</p>
-        <div class="store-links" aria-label="深海探査を遊ぶ" data-en-aria-label="Play DEEP SEA SURVEY">
-          <a href="games/deepsea/" data-en="Play in your browser →">ブラウザで遊ぶ →</a>
-        </div>
-      </div>
-    </div>
-
-    <span id="nameless-depths" aria-hidden="true"></span>
-    <article class="item i5 rv" id="naraku-explorer" aria-labelledby="nameless-title">
-      <div class="tag">
-        <span data-en="Browser game">ブラウザゲーム</span>
-        <span class="chip c-live" data-en="Demo available">体験版公開中</span>
-      </div>
-      <div>
-        <h3 id="nameless-title" lang="ja" data-en="Naraku Explorer">奈落エクスプローラー</h3>
-        <a class="game-preview" href="naraku-explorer/" aria-label="Naraku Explorer の体験版を遊ぶ" data-en-aria-label="Play the Naraku Explorer demo">
-          <img src="images/nameless-depths-home.webp" width="1418" height="1492" loading="lazy"
-            alt="紫の炎がともる石畳の広場に立つ主人公"
-            data-en-alt="The player stands in a stone plaza lit by a purple flame">
-        </a>
-        <p class="product-summary">
-          <span class="demo-summary-wide" data-en="Fight enemies and descend deeper into the dungeon in this action RPG.">敵を倒し、ダンジョンの深い階層を目指すアクションRPG。</span>
-          <span class="demo-summary-short" data-en="A dungeon action RPG.&lt;br&gt;Fight enemies.&lt;br&gt;Descend deeper.">ダンジョンのアクションRPG。<br>敵を倒して深い階層を目指そう。</span>
-        </p>
-        <div class="store-links">
-          <a href="naraku-explorer/" data-en="Play the demo →">体験版を遊ぶ →</a>
-        </div>
-        <p><a class="link" href="https://game-creators.camp/recruits/X5Folfjq7FofvNL3RpZf" data-en="View the playtest on CAMP →">テストプレイ募集を見る →</a></p>
-      </div>
-    </article>
-
-    <article class="item i5 rv" id="yasashii-mogura" aria-labelledby="mogura-title">
-      <div class="tag"><span data-en="Browser game">ブラウザゲーム</span><span class="chip c-live" data-en="Available now">リリース中</span></div>
-      <div>
-        <h3 id="mogura-title"><img class="app-icon" src="images/icon-yasashii-mogura.webp" alt="" width="40" height="40"><span data-en="The Kind Mole">やさしいもぐら</span></h3>
-        <p class="product-summary"><span data-en="Dig through the soil with Mole.">もぐらを操作して土の中を掘り進めよう。</span><br><span data-en="What treasures lie below?">色んなお宝が眠っているかも？</span></p>
-        <div class="store-links"><a href="yasashii-mogura/" data-en="Play in your browser →">ブラウザで遊ぶ →</a></div>
-      </div>
-    </article>
-
-    <div class="item i3 rv" id="photorelay">
-      <div class="tag">
-        <span data-en="Photos / Storage">写真 / 容量</span>
-        <span class="chip c-soon" data-en="Coming soon">公開準備中</span>
-      </div>
-      <div>
-        <h3><img class="app-icon" src="images/icon-photorelay.png" alt="">PhotoRelay</h3>
-        <div class="sub" data-en="iOS — Japanese / English">iOS — 日本語・English</div>
-        <p class="product-summary" data-en="Compress photos and save them where you choose. Similar-photo detection stays on your device.">写真を圧縮して、選んだ保存先へ。似た写真の判定は端末内で完結。</p>
-        <div class="shots">
-          <img src="images/photorelay-1.jpg" data-en-alt="PhotoRelay key visual" alt="PhotoRelay のキービジュアル" loading="lazy">
-          <img src="images/photorelay-2.jpg" data-en-alt="PhotoRelay export settings" alt="PhotoRelay の書き出し設定画面" loading="lazy">
-          <img src="images/photorelay-3.jpg" data-en-alt="Photo list (thumbnails blurred)" alt="写真の一覧画面（サムネイルはぼかし処理をしています）" loading="lazy" data-nozoom>
-          <img src="images/photorelay-4.jpg" data-en-alt="Compression settings" alt="圧縮設定の画面" loading="lazy">
-        </div>
-
-
-        <details class="product-details">
-          <summary data-en="More about this app">詳しい紹介を見る</summary>
-        <p data-en="
+<div class="meta"><span>Flutter</span><span data-en="Backend">バックエンド</span><span data-en="JP / EN">日英対応</span></div>
+</details>
+</div>
+</div>
+<div class="soon-head">
+<h3 data-en="Coming soon">近日公開</h3>
+<span class="en" data-en="近日公開">Coming soon</span>
+</div><div class="item i3 rv" id="photorelay">
+<div class="tag">
+<span data-en="Photos / Storage">写真 / 容量</span>
+<span class="chip c-soon" data-en="Coming soon">公開準備中</span>
+</div>
+<div>
+<h3><img alt="" class="app-icon" src="images/icon-photorelay.png"/>PhotoRelay</h3>
+<div class="sub" data-en="iOS — Japanese / English">iOS — 日本語・English</div>
+<p class="product-summary" data-en="Compress photos and save them where you choose. Similar-photo detection stays on your device.">写真を圧縮して、選んだ保存先へ。似た写真の判定は端末内で完結。</p>
+<div class="shots">
+<img alt="PhotoRelay のキービジュアル" data-en-alt="PhotoRelay key visual" loading="lazy" src="images/photorelay-1.jpg"/>
+<img alt="PhotoRelay の書き出し設定画面" data-en-alt="PhotoRelay export settings" loading="lazy" src="images/photorelay-2.jpg"/>
+<img alt="写真の一覧画面（サムネイルはぼかし処理をしています）" data-en-alt="Photo list (thumbnails blurred)" data-nozoom="" loading="lazy" src="images/photorelay-3.jpg"/>
+<img alt="圧縮設定の画面" data-en-alt="Compression settings" loading="lazy" src="images/photorelay-4.jpg"/>
+</div>
+<details class="product-details">
+<summary data-en="More about this app">詳しい紹介を見る</summary>
+<p data-en="
           Thousands of photos piling up on your phone? Filter them by date, compress them, and move them to the storage you choose.
           Similar-photo detection runs entirely on the device without sending photos to an analysis server.
           It shows how many gigabytes you’ve freed in total—for people who want space back without losing their photos.
@@ -806,86 +814,56 @@ if (new URLSearchParams(location.search).get('lang') === 'en') {
           似た写真の判定は端末内で完結し、解析のために写真を外部サーバーへ送信することはありません。
           「累計何ギガ空いたか」を数字で表示します。容量は空けたいけれど、写真は失いたくない人のために。
         </p>
-        <div class="meta"><span>Swift / SwiftUI</span><span>Vision</span><span data-en="On-device">端末内処理</span></div>
-        </details>
-      </div>
-    </div>
-
-
-    <article class="cave-card" id="gloamwell" aria-labelledby="gloamwell-title">
-      <img src="games/gloamwell/preview.jpg" width="700" height="490" loading="lazy"
-        alt="灯守がランタンで道中の壁画を照らす場面"
-        data-en-alt="The Wickkeeper lights a cave painting with a lantern">
-      <div>
-        <h3 id="gloamwell-title" data-en="Gloamwell">洞窟探索</h3>
-        <p data-en="Explore by lantern light and discover cave paintings inspired by four of my projects.">小さなランタンを手に、4つの作品を描いた洞窟壁画をめぐる。</p>
-        <div class="store-links">
-          <a href="games/gloamwell/about.html" data-en="About Gloamwell">作品紹介</a>
-          <a href="games/gloamwell/" data-en="Enter the cave">洞窟に入る</a>
-        </div>
-      </div>
-    </article>
-
-    <div class="soon-head">
-      <h3 data-en="Coming soon">近日公開</h3>
-      <span class="en" data-en="近日公開">Coming soon</span>
-    </div>
-    <div class="teasers">
-      <figure class="teaser rv">
-        <video src="images/pawnbreak-teaser.mp4" poster="images/pawnbreak-teaser.jpg" autoplay muted loop playsinline preload="metadata" data-en-aria-label="PAWN BREAK gameplay" aria-label="PAWN BREAK のプレイ映像"></video>
-        <figcaption>PAWN BREAK</figcaption>
-      </figure>
-    </div>
-  </div>
+<div class="meta"><span>Swift / SwiftUI</span><span>Vision</span><span data-en="On-device">端末内処理</span></div>
+</details>
+</div>
+</div>
+<div class="teasers">
+<figure class="teaser rv">
+<video aria-label="PAWN BREAK のプレイ映像" autoplay="" data-en-aria-label="PAWN BREAK gameplay" loop="" muted="" playsinline="" poster="images/pawnbreak-teaser.jpg" preload="metadata" src="images/pawnbreak-teaser.mp4"></video>
+<figcaption>PAWN BREAK</figcaption>
+</figure>
+</div>
+</div>
 </section>
-
-
 <section class="sec about" id="about">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 data-en="About">この事業について</h2>
-      <span class="en" data-en="この事業について">About</span>
-    </div>
-    <p data-en="
+<div class="wrap">
+<div class="sec-head">
+<h2 data-en="About">この事業について</h2>
+<span class="en" data-en="この事業について">About</span>
+</div>
+<p data-en="
       feathecrea is a studio that plans, develops and publishes smartphone apps and web services.
       Everything—from planning and coding to data preparation and store operations—is handled in-house.
     ">
       feathecrea（フェザクリエ）は、スマートフォン向けアプリケーションおよびWebサービスの
       企画・開発・配信を行う制作スタジオです。企画から実装、データ整備、ストア運用までを一貫して手がけています。
     </p>
-
-    <dl class="info" id="contact">
-      <dt data-en="Business name">屋号</dt>
-      <dd data-en="feathecrea">feathecrea（フェザクリエ）</dd>
-
-      <dt data-en="Business">事業内容</dt>
-      <dd data-en="Development, distribution, sales and operation of smartphone apps&lt;br&gt;Website development and operation">スマートフォン向けアプリケーションの開発・配信・販売および運用<br>Webサイトの構築・運営</dd>
-
-      <dt data-en="Address">所在地</dt>
-      <dd data-en="Hamamatsucho Dia Building 2F, 2-2-15 Hamamatsucho,&lt;br&gt;Minato-ku, Tokyo 105-0013, Japan">〒105-0013<br>東京都港区浜松町2丁目2番15号 浜松町ダイヤビル2F</dd>
-
-      <dt data-en="Founded">開業</dt>
-      <dd data-en="July 2026">2026年7月</dd>
-
-      <dt data-en="Contact">連絡先</dt>
-      <dd><a href="mailto:contact@feathecrea.com">contact@feathecrea.com</a></dd>
-    </dl>
-  </div>
-</section>
-
-<div class="lb" id="lb" role="dialog" aria-modal="true" data-en-aria-label="Enlarged view" aria-label="拡大表示">
-  <button class="lb-close" type="button" data-en-aria-label="Close" aria-label="閉じる">&times;</button>
-  <img src="" alt="">
+<dl class="info" id="contact">
+<dt data-en="Business name">屋号</dt>
+<dd data-en="feathecrea">feathecrea（フェザクリエ）</dd>
+<dt data-en="Business">事業内容</dt>
+<dd data-en="Development, distribution, sales and operation of smartphone apps&lt;br&gt;Website development and operation">スマートフォン向けアプリケーションの開発・配信・販売および運用<br/>Webサイトの構築・運営</dd>
+<dt data-en="Address">所在地</dt>
+<dd data-en="Hamamatsucho Dia Building 2F, 2-2-15 Hamamatsucho,&lt;br&gt;Minato-ku, Tokyo 105-0013, Japan">〒105-0013<br/>東京都港区浜松町2丁目2番15号 浜松町ダイヤビル2F</dd>
+<dt data-en="Founded">開業</dt>
+<dd data-en="July 2026">2026年7月</dd>
+<dt data-en="Contact">連絡先</dt>
+<dd><a href="mailto:contact@feathecrea.com">contact@feathecrea.com</a></dd>
+</dl>
 </div>
-
+</section>
+<div aria-label="拡大表示" aria-modal="true" class="lb" data-en-aria-label="Enlarged view" id="lb" role="dialog">
+<button aria-label="閉じる" class="lb-close" data-en-aria-label="Close" type="button">×</button>
+<img alt="" src=""/>
+</div>
 <footer>
-  <div class="wrap foot-in">
-    <span>© 2026 feathecrea</span>
-    <span data-en="For inquiries, please email the address above.">お問い合わせは上記メールアドレスまで</span>
-    <span><a href="legal/tokushoho.html" data-en="Legal notice (Japanese)">特定商取引法に基づく表記</a></span>
-  </div>
+<div class="wrap foot-in">
+<span>© 2026 feathecrea</span>
+<span data-en="For inquiries, please email the address above.">お問い合わせは上記メールアドレスまで</span>
+<span><a data-en="Legal notice (Japanese)" href="https://feathecrea.com/legal/tokushoho.html">特定商取引法に基づく表記</a></span>
+</div>
 </footer>
-
 <script>
 (function(){
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1028,45 +1006,7 @@ if (new URLSearchParams(location.search).get('lang') === 'en') {
   });
 })();
 </script>
-<script>
-/* language switch: ?lang= → saved choice → browser language */
-(function(){
-  var T={ja:document.title,en:'feathecrea — Bringing ideas to life.'};
-  var md=document.querySelector('meta[name="description"]');
-  var D={ja:md?md.content:'',en:'feathecrea is a game and app studio that handles everything in-house, from planning to art, sound and code.'};
-  function pick(){ return FeathecreaLanguage.get(); }
-  function apply(lang){
-    document.documentElement.lang=lang;
-    FeathecreaLanguage.save(lang);
-    document.querySelectorAll('[data-en]').forEach(function(el){
-      if(!el.hasAttribute('data-ja'))el.setAttribute('data-ja',el.innerHTML);
-      el.innerHTML=lang==='en'?el.getAttribute('data-en'):el.getAttribute('data-ja');
-    });
-    ['alt','aria-label'].forEach(function(a){
-      document.querySelectorAll('[data-en-'+a+']').forEach(function(el){
-        if(!el.hasAttribute('data-ja-'+a))el.setAttribute('data-ja-'+a,el.getAttribute(a)||'');
-        el.setAttribute(a,el.getAttribute(lang==='en'?'data-en-'+a:'data-ja-'+a));
-      });
-    });
-    document.title=T[lang]; if(md)md.content=D[lang];
-    document.querySelectorAll('[data-set-lang]').forEach(function(b){
-      b.setAttribute('aria-pressed',b.getAttribute('data-set-lang')===lang?'true':'false');
-    });
-  }
-  document.querySelectorAll('[data-set-lang]').forEach(function(b){
-    b.addEventListener('click',function(){
-      var lang=b.getAttribute('data-set-lang');
-      if (lang === 'en') {
-        FeathecreaLanguage.save('en');
-        location.assign('en.html' + location.hash);
-        return;
-      }
-      apply(lang);
-    });
-  });
-  apply(pick());
-})();
-</script>
-
+<script src="assets/home-translations.js"></script>
+<script src="assets/home-language.js"></script>
 </body>
 </html>
