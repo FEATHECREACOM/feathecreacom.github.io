@@ -12,17 +12,23 @@
     });
     return database;
   }
-  async function update(edit) {
+  async function update(edit, needId = false) {
     const db = await openDatabase();
     return new Promise((resolve, reject) => {
       const tx = db.transaction('stats', 'readwrite');
       const store = tx.objectStore('stats');
+      const idRequest = needId ? store.get('installationId') : null;
       const req = store.get('browser');
       let record;
       req.onsuccess = () => {
         const previous = req.result;
         if (previous) delete previous.nickname;
-        record = edit(previous);
+        let id = previous?.id || idRequest?.result;
+        if (needId && !id) {
+          id = crypto.randomUUID();
+          store.put(id, 'installationId');
+        }
+        record = edit(previous, id);
         if (record) store.put(record, 'browser');
       };
       tx.oncomplete = () => resolve(record);
@@ -61,7 +67,7 @@
       timer = setTimeout(retry, 60000);
     }
   }
-  function newRecord() { return {id:crypto.randomUUID(), named:false, revision:1, sent:0}; }
+  function newRecord(id) { return {id, named:false, revision:1, sent:0}; }
   function retry() {
     update(record => record).then(record => {
       if (!exclusionPanel) return sync(record);
@@ -70,8 +76,8 @@
     }).catch(showStorageError);
   }
   function record({ named = false, boss, stage, milestone } = {}) {
-    update(previous => {
-      const current = previous || newRecord();
+    update((previous, id) => {
+      const current = previous || newRecord(id);
       if (current.excluded) return current;
       if (named && !current.named) {
         current.named = true;
@@ -86,7 +92,7 @@
         current.milestoneRevision = current.milestones.length;
       }
       return current;
-    }).then(sync).catch(() => {});
+    }, true).then(sync).catch(() => {});
   }
   function showExclusionStatus(record) {
     const status = exclusionPanel.querySelector('[role="status"]');
@@ -112,7 +118,7 @@
     button.addEventListener('click', async () => {
       button.disabled = true;
       try {
-        const record = await update(previous => ({ ...(previous || newRecord()), excluded:true }));
+        const record = await update((previous, id) => ({ ...(previous || newRecord(id)), excluded:true }), true);
         await sync(record);
         await refreshExclusionPanel();
       } catch {
@@ -120,8 +126,22 @@
       }
     });
   }
+  const fromMugen = new URLSearchParams(location.search).get('utm_source') === 'mugen' ||
+    /^https:\/\/freegame-mugen\.jp(?:\/|$)/.test(document.referrer);
+  function trackMugen(stage) {
+    if (!fromMugen || exclusionPanel) return;
+    let visitor;
+    update((previous, id) => {
+      if (!previous?.excluded) visitor = id;
+      return null;
+    }, true).then(() => {
+      if (visitor) return fetch(endpoint, {method:'POST', credentials:'omit', referrerPolicy:'no-referrer',
+        keepalive:true, headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:visitor, mugen:stage})});
+    }).catch(() => {});
+  }
+  trackMugen('visit');
   window.playtestStats = {
-    start:() => record(),
+    start:() => { record(); trackMugen('start'); },
     nameSet:() => record({ named:true }),
     bossStarted:boss => record({ boss, stage:1 }),
     bossDefeated:boss => record({ boss, stage:2 }),
