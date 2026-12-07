@@ -11,7 +11,7 @@
     return;
   }
   const tag = url.searchParams.get('utm_source');
-  const source = ['bluesky', 'threads'].includes(tag) ? tag : 'other';
+  const source = ['bluesky', 'threads', 'webgamejp'].includes(tag) ? tag : 'other';
   function count(event) {
     try {
       if (localStorage.getItem(exclusionKey) === '1') return;
