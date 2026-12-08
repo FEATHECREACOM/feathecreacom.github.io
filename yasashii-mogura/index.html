@@ -43,6 +43,7 @@
   .bslot.newglow{animation:newglow 1.2s ease-in-out infinite}
   @keyframes newglow{0%,100%{box-shadow:0 0 0 0 rgba(255,200,80,0)}50%{box-shadow:0 0 0 6px rgba(255,200,80,.75)}}
   #noseArr{position:fixed;left:0;top:0;width:14px;height:14px;opacity:0;pointer-events:none;z-index:4;transition:opacity .3s;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff)}#noseArr svg{display:block;width:100%;height:100%}
+  #firstRing{position:fixed;left:0;top:0;border-radius:50%;border:3px solid #fff8ec;box-shadow:0 0 0 2px rgba(62,24,12,.35),0 0 14px rgba(255,248,236,.8);opacity:0;pointer-events:none;z-index:4;transition:opacity .4s}#firstRing::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:3px solid #fff8ec;animation:frp 1.3s ease-out infinite}@keyframes frp{from{transform:scale(1);opacity:.9}to{transform:scale(1.6);opacity:0}}
   #nose{position:fixed;left:0;top:0;font-size:20px;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;opacity:0;pointer-events:none;z-index:4;transition:opacity .3s}
   .sheet{position:fixed;inset:0;background:rgba(62,24,12,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:14px}
   .sheet.on{display:flex}
@@ -179,7 +180,6 @@
 </style>
 </head>
 <body>
-<script src="../assets/feathecrea-logo.js?v=2"></script>
 <canvas id="c" tabindex="0"></canvas>
 <div id="paper"></div>
 <div id="hud" class="card"><span data-t="found">みつけた</span> <b id="foundN">0</b>/<span id="foundT">10</span> <span id="gear"></span></div>
@@ -191,6 +191,7 @@
 <div id="bubble"></div>
 <div id="tick" data-t="tick">チッ</div>
 <div id="lbT" class="lb"></div><div id="lbB" class="lb"></div>
+<div id="firstRing"></div>
 <div id="nose">？</div>
 <div id="ban">🚫</div>
 <div id="noseArr"><svg viewBox="0 0 20 20"><path d="M5 3.5 L16.5 10 L5 16.5 Q7.5 10 5 3.5Z" fill="#3e180c" stroke="#3e180c" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
@@ -831,7 +832,10 @@ canvas.addEventListener('pointerdown', e => {
   if (e.pointerType !== 'mouse') e.preventDefault();
   if (e.pointerType === 'touch') document.body.classList.add('touch');
   grabFocus(); dropHint(); initAudio();
-  ptr.sx = e.clientX; ptr.sy = e.clientY; ptr.down = true; ptr.has = true; ptr.id = e.pointerId; toWorld();
+  ptr.sx = e.clientX; ptr.sy = e.clientY; ptr.down = true; ptr.has = true; ptr.id = e.pointerId; ptr.nose = null;
+  /* 「？」の目印を押したときは、その向きにある、もぐらのとなりの土を掘る */
+  if (noseScr && Math.hypot(e.clientX - noseScr[0], e.clientY - noseScr[1]) < 30){ const fs = firstSoil(); if (fs){ const [qx, qy] = toScreen(fs.x, fs.y); ptr.sx = qx; ptr.sy = qy; ptr.nose = [e.clientX, e.clientY]; } }
+  toWorld();
   ptr.lx = ptr.wx; ptr.ly = ptr.wy;
   if (save.auto) autoPick();
   if (mode === 'add' && !(save.auto && autoNone)){ paw.pop = 1; if (sample0(ptr.wx, ptr.wy) > 0.5 && sample(ptr.wx, ptr.wy) < 0.6 && inReach(ptr.wx, ptr.wy)) sfx('put', 0.5); }
@@ -839,7 +843,7 @@ canvas.addEventListener('pointerdown', e => {
   if (tapItem()){ ptr.down = false; return; }
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
 });
-canvas.addEventListener('pointermove', e => { if (ptr.down && e.pointerId !== ptr.id) return; ptr.sx = e.clientX; ptr.sy = e.clientY; if (e.pointerType === 'mouse') ptr.has = true; });
+canvas.addEventListener('pointermove', e => { if (ptr.down && e.pointerId !== ptr.id) return; if (ptr.down && ptr.nose && Math.hypot(e.clientX - ptr.nose[0], e.clientY - ptr.nose[1]) < 14) return; ptr.nose = null; ptr.sx = e.clientX; ptr.sy = e.clientY; if (e.pointerType === 'mouse') ptr.has = true; });
 const pup = e => { if (e.pointerId !== ptr.id) return; ptr.down = false; if (e.pointerType !== 'mouse') ptr.has = false; };
 canvas.addEventListener('pointerup', pup); canvas.addEventListener('pointercancel', pup);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -1374,7 +1378,22 @@ function tapItem(){
   return false;
 }
 // もぐらの鼻：近くに埋まっている物があると「？」が出る
-const noseEl = document.getElementById('nose'), noseArr = document.getElementById('noseArr'); let noseT = 0, noseTarget = null, noseAng = null;
+const noseEl = document.getElementById('nose'), noseArr = document.getElementById('noseArr'); let noseT = 0, noseTarget = null, noseAng = null, noseScr = null;
+/* もぐらのとなりで、「？」の向きにある最初の土（掘れる所） */
+function firstSoil(){
+  let dx = 0, dy = -1; if (noseTarget){ const d = Math.hypot(noseTarget.x - hero.x, noseTarget.y - hero.y) || 1; dx = (noseTarget.x - hero.x) / d; dy = (noseTarget.y - hero.y) / d; }
+  for (let t = hero.r + 0.1; t < 3.6; t += 0.08){ const x = hero.x + dx * t, y = hero.y + dy * t; if (sample(x, y) >= 0.5){ if (noDigAt(x, y)) return null; return {x: x + dx * 0.3, y: y + dy * 0.3}; } }
+  return null;
+}
+/* はじめての人だけ：まだ一度も掘っていない間、掘れる所にやわらかい輪を出す（宝物の場所は教えない） */
+const firstRing = document.getElementById('firstRing');
+function updateFirstRing(){
+  const show = !save.dugOnce && stage && stage.type !== 'ex' && !paused && !ended && !talkLock && document.getElementById('title').classList.contains('on') === false;
+  const fs = show ? firstSoil() : null;
+  if (!fs){ firstRing.style.opacity = 0; return; }
+  const [sx, sy] = toScreen(fs.x, fs.y), px = Math.max(36, BR / (halfW * zoom) * window.innerWidth);
+  firstRing.style.opacity = 1; firstRing.style.width = firstRing.style.height = Math.round(px) + 'px'; firstRing.style.transform = 'translate(' + Math.round(sx) + 'px,' + Math.round(sy) + 'px) translate(-50%,-50%)';
+}
 function updateNose(dt){
   noseT -= dt;
   if (noseT <= 0){
@@ -1386,13 +1405,14 @@ function updateNose(dt){
       if (d < best){ best = d; noseTarget = {x: tx, y: ty, d}; }
     }
   }
-  if (!noseTarget || ended || paused){ noseEl.style.opacity = 0; noseArr.style.opacity = 0; noseAng = null; return; }
+  updateFirstRing();
+  if (!noseTarget || ended || paused){ noseEl.style.opacity = 0; noseArr.style.opacity = 0; noseAng = null; noseScr = null; return; }
   const dx = noseTarget.x - hero.x, dy = noseTarget.y - hero.y, d = Math.hypot(dx, dy) || 1, near = clamp01(1 - (noseTarget.d - 2.5) / 7.5);
   const [sx, sy] = toScreen(hero.x + dx / d * 1.95, hero.y + 0.25 + dy / d * 1.35);
   const wob = Math.sin(time * (4 + near * 8)) * (2 + near * 3);
   noseEl.textContent = noseTarget.d < 3 ? '！' : '？';
   noseEl.style.fontSize = Math.round(15 + near * 17) + 'px'; noseEl.style.opacity = 0.45 + near * 0.55;
-  noseEl.style.transform = 'translate(' + Math.round(sx) + 'px,' + Math.round(sy + wob) + 'px) translate(-50%,-50%)';
+  noseEl.style.transform = 'translate(' + Math.round(sx) + 'px,' + Math.round(sy + wob) + 'px) translate(-50%,-50%)'; noseScr = [sx, sy + wob];
   // 宝のある方向を指す矢印（「？」のまわりを回る）
   const [hx, hy] = toScreen(hero.x, hero.y), [qx, qy] = toScreen(noseTarget.x, noseTarget.y);
   const want = Math.atan2(qy - (sy + wob), qx - sx);
@@ -1840,6 +1860,7 @@ function edit(dt){
   if (add) res = r; else { got += r; crumble(ptr.wx, ptr.wy); }
   ptr.lx = ptr.wx; ptr.ly = ptr.wy;
   if (!add){
+    if (got > 0.02 && !save.dugOnce){ save.dugOnce = true; persist(); }   /* 一度掘ったら、最初の輪はもう出さない */
     const before = paw.ph; paw.ph += dt / 0.25; paw.got += got;
     if (before < 0.3 && paw.ph >= 0.3 && paw.got > 0.004){       // 爪が土に当たる瞬間
       const li = layerOf(Math.max(0, Math.min(NX - 1, Math.round(ptr.wx / CS))), Math.round(ptr.wy / CS)); sfx('dig', 0.9, LPITCH[li] * (0.96 + Math.random() * 0.08));
@@ -1996,6 +2017,5 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 </script>
-<script src="counts.js?v=3"></script>
 </body>
 </html>
