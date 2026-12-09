@@ -89,7 +89,7 @@ const homeTranslations = {
   "We share our work with the world.": [
     "我们把作品带给全世界。",
     "우리가 만든 작품을 세계에 전합니다.",
-    "Compartimos nuestras obras con el mundo.",
+    "Mostramos al mundo lo que creamos.",
     "Levamos nossas criações ao mundo."
   ],
   "Explore the games & apps ↓": [
