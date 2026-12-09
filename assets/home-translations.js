@@ -86,6 +86,12 @@ const homeTranslations = {
     "También creamos el arte y el sonido.",
     "Também criamos a arte e o som."
   ],
+  "We share our work with the world.": [
+    "我们把作品带给全世界。",
+    "우리가 만든 작품을 세계에 전합니다.",
+    "Compartimos nuestras obras con el mundo.",
+    "Levamos nossas criações ao mundo."
+  ],
   "Explore the games & apps ↓": [
     "查看游戏和应用 ↓",
     "게임과 앱 보기 ↓",
