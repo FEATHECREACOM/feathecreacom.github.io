@@ -328,17 +328,6 @@ footer{padding:44px 0 60px;font-size:12px;color:var(--ink-soft);letter-spacing:.
   nav{gap:16px;font-size:12px}
 }
 
-/* ---------- Gloamwell ---------- */
-.cave-card{display:grid;grid-template-columns:minmax(0, 240px) minmax(0, 1fr);gap:24px;align-items:center;margin-top:40px;padding:20px;border:1px solid var(--rule);border-radius:8px}
-.cave-card img{display:block;width:100%;height:auto;border-radius:6px}
-.cave-card h3{margin:0 0 8px}
-.cave-card p{margin:0 0 14px}
-.cave-card .store-links{margin:0}
-@media(max-width:700px){
-  .cave-card{grid-template-columns:1fr;gap:16px;padding:12px}
-  .cave-card img{max-width:360px}
-}
-
 /* ---------- coming soon ---------- */
 .soon-head{display:flex;align-items:baseline;gap:14px;margin-top:56px}
 .soon-head h3{font-family:inherit;font-size:18px;font-weight:700;letter-spacing:.14em}
@@ -486,7 +475,7 @@ header{
   font-size:14px;
 }
 .hero-art a:hover .hero-art-label{color:var(--amber)}
-.lang-switch,.work-preview a,.work-preview img,.preview-type,.app-icon,.cave-card,.cave-card img,.teaser video,.store-links a{border-radius:0}
+.lang-switch,.work-preview a,.work-preview img,.preview-type,.app-icon,.teaser video,.store-links a{border-radius:0}
 .work-preview{max-width:none;margin-top:32px}
 .work-preview a{border-bottom:3px solid var(--rule)}
 .work-preview a:hover,.work-preview a:focus-visible{border-bottom-color:var(--amber)}
@@ -496,7 +485,6 @@ header{
 .i2 .tag::before{color:var(--amber)}
 .i3 .tag::before{color:var(--moss)}
 .i4 .tag::before{color:var(--plum)}
-.cave-card{background:var(--paper-2)}
 a:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
 @media(max-width:700px){
   header{padding:16px 0}
@@ -571,12 +559,7 @@ header nav{flex-wrap:wrap}
 <figure class="hero-art">
 <div class="hero-window">
 <div class="hero-cube">
-<a aria-label="Play Gloamwell" data-en-aria-label="Play Gloamwell" data-ja-aria-label="洞窟探索を遊ぶ" href="/games/gloamwell/?lang=en">
-<img alt="The Wickkeeper lights a cave painting with a lantern" data-en-alt="The Wickkeeper lights a cave painting with a lantern" data-ja-alt="ランタンで壁画を照らす灯守" fetchpriority="high" height="490" src="games/gloamwell/preview.jpg" width="700"/>
-<span class="hero-art-title" data-en="Gloamwell" data-ja="洞窟探索">Gloamwell</span>
-<span class="hero-art-label" data-en="Play →" data-ja="遊ぶ →">Play →</span>
-</a>
-<a aria-label="Play Deep Sea Survey" data-en-aria-label="Play Deep Sea Survey" data-ja-aria-label="深海探査を遊ぶ" hidden="" href="/games/deepsea/?lang=en">
+<a aria-label="Play Deep Sea Survey" data-en-aria-label="Play Deep Sea Survey" data-ja-aria-label="深海探査を遊ぶ" href="/games/deepsea/?lang=en">
 <img alt="" class="sea-cover" height="630" src="images/home-games/deepsea.png" width="1200"/>
 <span class="hero-art-title" data-en="DEEP SEA SURVEY" data-ja="深海探査">DEEP SEA SURVEY</span><span class="hero-art-label" data-en="Play →" data-ja="遊ぶ →">Play →</span>
 </a>
@@ -593,7 +576,7 @@ header nav{flex-wrap:wrap}
 </div>
 </figure>
 </div>
-<div class="library"><section><h2 data-en="Free browser games" data-ja="無料ブラウザゲーム">Free browser games</h2><nav aria-label="Free browser games" class="work-preview" data-en-aria-label="Free browser games" data-ja-aria-label="無料ブラウザゲーム"><a href="/yasashii-mogura/?lang=en"><img alt="" height="44" src="images/home-games/mole-icon.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name" data-en="The Kind Mole" data-ja="やさしいもぐら">The Kind Mole</span><span class="preview-release" data-en="Play →" data-ja="遊ぶ →">Play →</span></span></a><a href="/games/deepsea/?lang=en"><img alt="" height="44" src="images/icon-deepsea.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name" data-en="DEEP SEA SURVEY" data-ja="深海探査">DEEP SEA SURVEY</span><span class="preview-release" data-en="Play →" data-ja="遊ぶ →">Play →</span></span></a><a href="/naraku-explorer/?lang=en"><img alt="" height="44" src="images/icon-nameless-depths.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name" data-en="Naraku Explorer" data-ja="奈落エクスプローラー">Naraku Explorer</span><span class="preview-release" data-en="Play the demo →" data-ja="体験版を遊ぶ →">Play the demo →</span></span></a><a href="/games/gloamwell/?lang=en"><img alt="" height="44" src="games/gloamwell/preview.jpg" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name" data-en="Gloamwell" data-ja="洞窟探索">Gloamwell</span><span class="preview-release" data-en="Play →" data-ja="遊ぶ →">Play →</span></span></a></nav></section><section><h2 data-en="Mobile apps" data-ja="配信中のアプリ">Mobile apps</h2><nav aria-label="Mobile apps" class="work-preview" data-en-aria-label="Mobile apps" data-ja-aria-label="配信中のアプリ"><a href="#meldchain"><img alt="" height="44" src="images/icon-meldchain.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name">MELD CHAIN</span><span class="preview-release" data-en="View stores →" data-ja="ストアを見る →">View stores →</span></span></a><a href="#pulsewrecker"><img alt="" height="44" src="images/icon-pulsewrecker.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name">PULSE WRECKER</span><span class="preview-release" data-en="View stores →" data-ja="ストアを見る →">View stores →</span></span></a><a href="#goninkaigi"><img alt="" height="44" src="images/icon-goninkaigi.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name" data-en="Five Minds, One Topic" data-ja="5人のなんでも会議">Five Minds, One Topic</span><span class="preview-release" data-en="View stores →" data-ja="ストアを見る →">View stores →</span></span></a></nav></section></div>
+<div class="library"><section><h2 data-en="Free browser games" data-ja="無料ブラウザゲーム">Free browser games</h2><nav aria-label="Free browser games" class="work-preview" data-en-aria-label="Free browser games" data-ja-aria-label="無料ブラウザゲーム"><a href="/yasashii-mogura/?lang=en"><img alt="" height="44" src="images/home-games/mole-icon.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name" data-en="The Kind Mole" data-ja="やさしいもぐら">The Kind Mole</span><span class="preview-release" data-en="Play →" data-ja="遊ぶ →">Play →</span></span></a><a href="/games/deepsea/?lang=en"><img alt="" height="44" src="images/icon-deepsea.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name" data-en="DEEP SEA SURVEY" data-ja="深海探査">DEEP SEA SURVEY</span><span class="preview-release" data-en="Play →" data-ja="遊ぶ →">Play →</span></span></a><a href="/naraku-explorer/?lang=en"><img alt="" height="44" src="images/icon-nameless-depths.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name" data-en="Naraku Explorer" data-ja="奈落エクスプローラー">Naraku Explorer</span><span class="preview-release" data-en="Play the demo →" data-ja="体験版を遊ぶ →">Play the demo →</span></span></a></nav></section><section><h2 data-en="Mobile apps" data-ja="配信中のアプリ">Mobile apps</h2><nav aria-label="Mobile apps" class="work-preview" data-en-aria-label="Mobile apps" data-ja-aria-label="配信中のアプリ"><a href="#meldchain"><img alt="" height="44" src="images/icon-meldchain.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name">MELD CHAIN</span><span class="preview-release" data-en="View stores →" data-ja="ストアを見る →">View stores →</span></span></a><a href="#pulsewrecker"><img alt="" height="44" src="images/icon-pulsewrecker.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name">PULSE WRECKER</span><span class="preview-release" data-en="View stores →" data-ja="ストアを見る →">View stores →</span></span></a><a href="#goninkaigi"><img alt="" height="44" src="images/icon-goninkaigi.png" style="object-fit:contain" width="44"/><span class="preview-copy"><span class="preview-name" data-en="Five Minds, One Topic" data-ja="5人のなんでも会議">Five Minds, One Topic</span><span class="preview-release" data-en="View stores →" data-ja="ストアを見る →">View stores →</span></span></a></nav></section></div>
 </div>
 </section>
 <section class="sec" id="works">
@@ -661,18 +644,6 @@ header nav{flex-wrap:wrap}
 <p class="product-summary"><span data-en="Dig through the soil with Mole." data-ja="もぐらを操作して土の中を掘り進めよう。">Dig through the soil with Mole.</span><br/><span data-en="What treasures lie below?" data-ja="色んなお宝が眠っているかも？">What treasures lie below?</span></p>
 <div class="store-links"><a data-en="Play in your browser →" data-ja="ブラウザで遊ぶ →" href="/yasashii-mogura/?lang=en">Play in your browser →</a></div>
 <small class="release-date"><time data-en="Released December 5, 2026" data-ja="2026年12月5日 公開" datetime="2026-12-05">Released December 5, 2026</time></small>
-</div>
-</article>
-<article aria-labelledby="gloamwell-title" class="cave-card" id="gloamwell">
-<img alt="The Wickkeeper lights a cave painting with a lantern" data-en-alt="The Wickkeeper lights a cave painting with a lantern" data-ja-alt="灯守がランタンで道中の壁画を照らす場面" height="490" loading="lazy" src="games/gloamwell/preview.jpg" width="700"/>
-<div>
-<h3 data-en="Gloamwell" data-ja="洞窟探索" id="gloamwell-title">Gloamwell</h3>
-<p data-en="Explore by lantern light and discover cave paintings inspired by four of my projects." data-ja="小さなランタンを手に、4つの作品を描いた洞窟壁画をめぐる。">Explore by lantern light and discover cave paintings inspired by four of my projects.</p>
-<div class="store-links">
-<a data-en="About Gloamwell" data-ja="作品紹介" href="/games/gloamwell/en.html">About Gloamwell</a>
-<a data-en="Enter the cave" data-ja="洞窟に入る" href="/games/gloamwell/?lang=en">Enter the cave</a>
-</div>
-<small class="release-date"><time data-en="Released November 20, 2026" data-ja="2026年11月20日 公開" datetime="2026-11-20">Released November 20, 2026</time></small>
 </div>
 </article>
 <h3 class="collection-title" data-en="Mobile apps" data-ja="配信中のアプリ">Mobile apps</h3>
