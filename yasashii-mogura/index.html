@@ -176,12 +176,59 @@
   #endImg{display:none;width:min(300px,64vw,52vh);height:auto;opacity:0;transition:opacity 2.4s;margin-bottom:-6px}#end.good #endImg{display:block}
   #end.good{background:#fff8ec;transition:opacity 2.8s ease-in-out}
   #end .show{opacity:1}
+  #runHud{position:fixed;left:12px;top:10px;padding:6px 14px;z-index:6;pointer-events:none;display:none;line-height:1.3;transition:opacity 1s}
+  body.runStage #runHud{display:block} body.runStage #hud, body.runStage #bookBtn{display:none}
+  #runTime{font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:.02em}#runHud .s{display:block;font-size:12px;font-weight:500;opacity:.8}
+  body.cine #runHud{opacity:0}
+  #runCount{position:fixed;left:50%;top:36%;font-size:84px;color:#5a3a2a;text-shadow:0 0 6px #fff,0 0 6px #fff,0 0 12px #fff;opacity:0;pointer-events:none;z-index:9;white-space:nowrap;transform:translate(-50%,-50%)}
+  #runCount.pop{animation:rcount 1s ease-out forwards}
+  @keyframes rcount{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%,72%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+  .tb .run{background:#d4ebef}.tbr{display:flex;gap:10px}.tb .tbr button{width:95px}
+  @media (max-height:700px){.tart{transform:scale(.78);margin:-22px auto -20px}#title h1{margin:2px 0 8px}.tl{margin-bottom:10px}}
+  @media (max-height:500px){.tart{transform:scale(.5);margin:-56px auto -50px}#title h1{font-size:26px;margin:0 0 6px}#title h1.long{font-size:22px}.tl{gap:5px;margin-bottom:8px}.tl button{min-height:28px;padding:3px 2px;font-size:12px}.tb{gap:6px}.tb button{padding:6px 0;font-size:15px}.tb .big{padding:7px 0;font-size:16px}.tfoot{margin-top:6px}}
+  #rsList{display:flex;flex-direction:column;gap:10px;margin:12px 0 4px}
+  .rsc{font:inherit;color:var(--ink);cursor:pointer;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:17px;background:#fff;text-align:left}
+  .rsc span{font-size:13px;font-weight:500;opacity:.85;white-space:nowrap}
+  #rrTime{font-size:56px;text-align:center;margin:2px 0 0;font-variant-numeric:tabular-nums;line-height:1.2}
+  #rrMedal{text-align:center;font-size:20px;margin:2px 0}
+  #rrNew{text-align:center;color:#e2574c;font-size:17px;margin:2px 0}
+  #runRes .note{margin:3px 0}
+  #runRank .panel,#runPost .panel{max-width:440px}
+  #rankTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 8px}
+  #rankTabs button{font:inherit;font-size:14px;color:var(--ink);padding:8px 2px;cursor:pointer;background:#fff;white-space:nowrap}
+  #rankTabs button[aria-pressed="true"]{background:#ffe39a}
+  #rankList,#rankMe{list-style:none;margin:0;padding:0;text-align:left}
+  #rankList{min-height:0;max-height:44dvh;overflow:auto;border:2px solid var(--ink);border-radius:12px;background:#fff}
+  #rankList li,#rankMe li{display:grid;grid-template-columns:3.2em 1fr auto;align-items:center;gap:6px;padding:0 12px;height:36px;font-size:15px}
+  #rankList li:nth-child(even){background:#fbf3e2}
+  #rankList li.ghost span,#rankList li.ghost time{opacity:.25}
+  #rankList li.mine,#rankMe li{background:#ffe9a8 !important;font-weight:700}
+  #rankList .rk,#rankMe .rk{text-align:center;font-weight:700;white-space:nowrap}
+  #rankList .nm,#rankMe .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #rankList time,#rankMe time{font-variant-numeric:tabular-nums;font-weight:700}
+  #rankMe{margin-top:8px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}#rankMe[hidden]{display:none}
+  #rankMe .rk{text-align:left}#rankMe li{grid-template-columns:auto 1fr auto}
+  #rankStatus{min-height:1.4em;margin:8px 0 0}
+  #rankRetry[hidden]{display:none}
+  #postTime{font-size:46px;text-align:center;font-variant-numeric:tabular-nums;line-height:1.15;margin:4px 0}
+  .postName{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 6px;flex-wrap:wrap}
+  #postNameText{font-size:22px}
+  #postDice{font:inherit;font-size:20px;line-height:1;padding:6px 10px;cursor:pointer;background:#fff;color:var(--ink)}
+  #rankPick{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  #rankPick select{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:5px 8px}
+  #postStatus{min-height:1.4em}
+  #postGo{font:inherit;font-size:19px;padding:12px 40px;background:#ffe39a;color:var(--ink);cursor:pointer}#postGo:disabled{opacity:.5}
+  #rrPost{background:#ffe39a}#rrPost:disabled{background:#eee;opacity:.8}
+  #rrPost.shine{animation:bump .7s 3}
+  .rsc .top{display:block;font-size:11px;opacity:.75;margin-top:2px}
   #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:40;background:#fff8ea}
 </style>
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
 <div id="paper"></div>
+<div id="runHud" class="card"><span class="s" data-t="runTimeL">タイム</span><b id="runTime">0:00.00</b><span class="s" id="runBest"></span></div>
+<div id="runCount"></div>
 <div id="hud" class="card"><span data-t="found">みつけた</span> <b id="foundN">0</b>/<span id="foundT">10</span> <span id="gear"></span></div>
 <button id="bookBtn" class="card tbtn" data-t="book">ずかん</button>
 <button id="setBtn" class="card tbtn" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3e180c" stroke-width="2" stroke-linejoin="round"><path d="M18.88 9.87 L21.46 10.38 L21.46 13.62 L18.88 14.13 L18.37 15.36 L19.84 17.54 L17.54 19.84 L15.36 18.37 L14.13 18.88 L13.62 21.46 L10.38 21.46 L9.87 18.88 L8.64 18.37 L6.46 19.84 L4.16 17.54 L5.63 15.36 L5.12 14.13 L2.54 13.62 L2.54 10.38 L5.12 9.87 L5.63 8.64 L4.16 6.46 L6.46 4.16 L8.64 5.63 L9.87 5.12 L10.38 2.54 L13.62 2.54 L14.13 5.12 L15.36 5.63 L17.54 4.16 L19.84 6.46 L18.37 8.64Z" fill="#f3e3c3"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -229,13 +276,41 @@
   <div class="tart"><img class="t1" src="i/tree.png" alt=""><img class="t2" src="i/flowers.png" alt=""><div class="tm"><img src="i/mole_body.png" alt=""><img class="ta" src="i/mole_arm.png" alt=""></div><img class="t3" src="i/butterfly.png" alt=""><div class="tg"></div></div>
   <h1 data-t="title">やさしいもぐら</h1>
   <div class="tl" id="tLang" aria-label="Language"></div>
-  <div class="tb"><button id="tStart" class="card big" data-t="start">はじめる</button><button id="tEx" class="card big" style="display:none">？？？</button><button id="tBook" class="card" data-t="book">ずかん</button><button id="tSet" class="card" data-t="settings">せってい</button></div>
+  <div class="tb"><button id="tStart" class="card big" data-t="start">はじめる</button><button id="tRun" class="card big run" data-t="runMode">せわしいもぐら</button><button id="tEx" class="card big" style="display:none">？？？</button><div class="tbr"><button id="tBook" class="card" data-t="book">ずかん</button><button id="tSet" class="card" data-t="settings">せってい</button></div></div>
   <div class="tfoot">© 2026 feathecrea</div>
+</div></div>
+<div id="runSel" class="sheet"><div class="panel card small">
+  <h2 data-t="runMode">せわしいもぐら</h2><div class="note" data-t="runPick">コースをえらんでね</div><div id="rsList"></div>
+  <div class="btns"><button id="rsRank" class="card" data-t="rank">ランキング</button><button id="rsBack" class="card" data-t="back">もどる</button></div>
+</div></div>
+<div id="runRes" class="sheet"><div class="panel card small">
+  <h2 id="rrCourse"></h2><div id="rrTime"></div><div id="rrNew" data-t="newBest">ベスト更新！</div><div id="rrMedal"></div><div id="rrBest" class="note"></div>
+  <div class="btns"><button id="rrPost" class="card big" data-t="rankPost">ランキングにのせる</button></div>
+  <div class="btns"><button id="rrRetry" class="card big" data-t="retry">もういちど</button><button id="rrCourses" class="card" data-t="courses">コースをえらぶ</button><button id="rrRank" class="card" data-t="rank">ランキング</button></div>
+  <div class="btns"><button id="rrShare" class="card" data-t="share">シェア</button><button id="rrX" class="card">X</button><button id="rrBsky" class="card">Bluesky</button><button id="rrSave" class="card" data-t="saveImg">画像を保存</button></div>
+</div></div>
+<div id="runRank" class="sheet"><div class="panel card small" role="dialog" aria-labelledby="rankTitle">
+  <h2 id="rankTitle" data-t="rank">ランキング</h2>
+  <div id="rankTabs"></div>
+  <ol id="rankList"></ol>
+  <ul id="rankMe" hidden></ul>
+  <p id="rankStatus" class="note" role="status"></p>
+  <div class="btns"><button id="rankRetry" class="card" data-t="rankRetry" hidden>もういちど</button><button id="rankBack" class="card" data-t="back">もどる</button></div>
+</div></div>
+<div id="runPost" class="sheet"><div class="panel card small" role="dialog" aria-labelledby="postTitle">
+  <h2 id="postTitle" data-t="rankPostQ">この記録をランキングにのせる？</h2>
+  <div id="postCourse" class="note"></div><div id="postTime"></div>
+  <div class="postName"><span class="note" data-t="rankName">なまえ</span><b id="postNameText"></b><button id="postDice" class="card" type="button" aria-label="おまかせ">🎲</button></div>
+  <div id="rankPick"><select id="rankAdj"></select><select id="rankAnimal"></select></div>
+  <p id="postStatus" class="note" role="status"></p>
+  <div class="btns"><button id="postGo" class="card big" data-t="rankGo">のせる！</button></div>
+  <div class="btns"><button id="postCancel" class="card" data-t="rankCancel">やめる</button></div>
 </div></div>
 <div id="door"><div id="doorDay"></div><div id="doorSky"></div></div>
 <div id="flip"></div>
 <div id="err">3Dライブラリを読み込めませんでした。通信状況を確認して、もう一度開いてみてください。</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="busy-mole-ranking.js"></script>
 <script>
 (() => {
 'use strict';
@@ -284,9 +359,10 @@ const heightAt = x => hBase + (3 * Math.sin(x * 0.18 + hA) + 1.5 * Math.sin(x * 
 const hardCol = new Float32Array(NX), depthCol = new Float32Array(NX);
 const layerOf = (i, j) => { const d = depthCol[i] - j * CS; return d < 7 ? 0 : d < 14 ? 1 : d < 22 ? 2 : d < 33 ? 3 : 4; };
 const LSPEED = [1, 0.92, 0.84, 0.78, 0.72], LPITCH = [1, 0.9, 0.8, 0.7, 0.62];
-const layerSpeed = (i, j) => LSPEED[layerOf(i, j)];
+const layerSpeed = (i, j) => stage && stage.type === 'run' ? 1 : LSPEED[layerOf(i, j)];
 const hardAt = x => { let i = Math.round(x / CS); if (i < 0) i = 0; if (i > NX - 1) i = NX - 1; return hardCol[i]; };
 function generate(){
+  if (stage && stage.type === 'run'){ runInfo = generateRun(stage.c); return; }
   hA = Math.random() * 6.28; hB = Math.random() * 6.28; hP = Math.random() * 6.28; caves = []; hK = stage && stage.type === 'ex' ? 0.18 : 1; hBase = stage && stage.type === 'ex' ? 160 : 50;
   for (let i = 0; i < NX; i++){ const x = i * CS; hardCol[i] = -1; depthCol[i] = heightAt(x) + 0.45 * Math.sin(x * 0.5) + 0.22 * Math.sin(x * 1.37 + 1.7); }
   holes = []; crustFree = false; startY = stage && stage.type === 'ex' ? null : heightAt(WU / 2) - 2.7;
@@ -335,7 +411,7 @@ const renderer = new THREE.WebGLRenderer({canvas, antialias: true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0xdff0ee);
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100); camera.position.z = 20;
-let halfW = 6, halfH = 6, zoom = 1; const focus = {x: 0, y: 0, t: 0, z: 1.3};
+let halfW = 6, halfH = 6, zoom = 1; const baseZoom = () => stage && stage.type === 'run' ? RUN.zoom : 1; const focus = {x: 0, y: 0, t: 0, z: 1.3};
 function applyCam(){ camera.left = -halfW * zoom; camera.right = halfW * zoom; camera.top = halfH * zoom; camera.bottom = -halfH * zoom; camera.updateProjectionMatrix(); }
 function resize(){
   const w = window.innerWidth, h = window.innerHeight, asp = w / h;
@@ -647,7 +723,7 @@ function physics(dt){
   }
   if (fleeWall !== null && hero.x > fleeWall){ hero.x = fleeWall; if (hero.vx > 0) hero.vx = 0; }
   if (buryWall !== null && hero.x < buryWall){ hero.x = buryWall; if (hero.vx < 0) hero.vx = 0; }   // 埋めるルートに入ったら、左には戻れない
-  if (INS && !exOpen){ const lim = EXL.mineX - EXL.colW - hero.r; if (hero.x > lim){ hero.x = lim; if (hero.vx > 0) hero.vx = 0; } }   // 発見演出が終わるまで、体は赤い線を越えない
+  if (INS && stage.type === 'ex' && !exOpen){ const lim = EXL.mineX - EXL.colW - hero.r; if (hero.x > lim){ hero.x = lim; if (hero.vx > 0) hero.vx = 0; } }   // 発見演出が終わるまで、体は赤い線を越えない
   for (let a = 0; a < ents.length; a++) for (let b = a + 1; b < ents.length; b++){
     const A = ents[a], B = ents[b], dx = B.x - A.x, dy = B.y - A.y, rs = A.r + B.r, d2 = dx * dx + dy * dy;
     if (d2 >= rs * rs || d2 < 1e-8) continue;
@@ -736,7 +812,7 @@ function crumb(x, y, n, hex, dx, dy){
 }
 
 // ---------- 音（試聴で選んだ音だけ入れる） ----------
-const SND = {deer: 's/hd_deer.mp3', boom: 's/hd_bomb_boom.mp3', tick: 's/hd_bomb_tick.mp3', dig: 's/hd_dig.mp3', get: 's/hd_get.mp3', big: 's/hd_big.mp3', break: 's/hd_break.mp3', put: 's/hd_put.mp3', step: 's/hd_step.mp3', land: 's/hd_land.mp3', ui: 's/hd_ui.mp3', page: 's/hd_page.mp3', jump: 's/hd_jump.mp3', bgm: 's/hd_bgm.mp3', rumble: 's/hd_rumble.mp3', thud: 's/hd_thud.mp3', click: 's/hd_click.mp3', boomFar: 's/hd_boom_far.mp3'};
+const SND = {deer: 's/hd_deer.mp3', boom: 's/hd_bomb_boom.mp3', tick: 's/hd_bomb_tick.mp3', dig: 's/hd_dig.mp3', get: 's/hd_get.mp3', big: 's/hd_big.mp3', break: 's/hd_break.mp3', put: 's/hd_put.mp3', step: 's/hd_step.mp3', land: 's/hd_land.mp3', ui: 's/hd_ui.mp3', page: 's/hd_page.mp3', jump: 's/hd_jump.mp3', bgm: 's/hd_bgm.mp3', rumble: 's/hd_rumble.mp3', thud: 's/hd_thud.mp3', click: 's/hd_click.mp3', boomFar: 's/hd_boom_far.mp3', goal: 's/hd_goal.mp3', medal: 's/hd_medal.mp3', count: 's/hd_count.mp3', bgmRun: 's/hd_bgm_run.mp3'};
 let actx = null; const sbuf = {};
 function initAudio(){
   if (actx){ if (actx.state === 'suspended') actx.resume(); return; }
@@ -752,28 +828,29 @@ function sfx(name, vol, rate, lp){
   g.connect(actx.destination); s.start();
 }
 // ---------- 音楽（ステージ中だけ。深く潜るほどこもる） ----------
-const BGM_LOOP = [7.175, 36.310];   // ループ点ラボで決めた区間。頭の7秒は前奏として1回だけ流れる
+const BGM_LOOP = [7.175, 36.310], BGM_RUN_LOOP = [5.95, 33.7761];   // せわしいもぐら用：頭の約6秒は前奏、そこから16小節をくり返す（つなぎ目は曲の中で重ねてある）   // ループ点ラボで決めた区間。頭の7秒は前奏として1回だけ流れる
 let bgmSrc = null, bgmG = null, bgmF = null, bgmWait = 0, bgmRestart = true, bgmOn = false;
 function bgmStart(){
-  if (!actx || !sbuf.bgm) return;
+  if (!actx || !(stage.type === 'run' ? sbuf.bgmRun : sbuf.bgm)) return;
   if (!bgmG){ bgmG = actx.createGain(); bgmG.gain.value = 0; bgmF = actx.createBiquadFilter(); bgmF.type = 'lowpass'; bgmF.frequency.value = 16000; bgmF.Q.value = 0.5; bgmF.connect(bgmG); bgmG.connect(actx.destination); }
   if (bgmSrc){ try { bgmSrc.stop(); } catch (e) {} }
-  bgmSrc = actx.createBufferSource(); bgmSrc.buffer = sbuf.bgm; bgmSrc.loop = true; bgmSrc.loopStart = BGM_LOOP[0]; bgmSrc.loopEnd = BGM_LOOP[1];
+  const run = stage.type === 'run', lp = run ? BGM_RUN_LOOP : BGM_LOOP;
+  bgmSrc = actx.createBufferSource(); bgmSrc.buffer = run ? sbuf.bgmRun : sbuf.bgm; bgmSrc.loop = true; bgmSrc.loopStart = lp[0]; bgmSrc.loopEnd = lp[1];
   bgmSrc.connect(bgmF); bgmSrc.start(0, 0); bgmRestart = false;
 }
 function updateBgm(dt){
-  if (!actx || !sbuf.bgm) return;
-  const exQuiet = stage.type === 'ex' && bomb && bomb.state !== 'buried';
-  const want = !paused && doorT <= 0 && !ended && !exQuiet && !titleEl.classList.contains('on');
-  if (want && !bgmOn){ bgmWait = 1.0; }
+  if (!actx || !(stage.type === 'run' ? sbuf.bgmRun : sbuf.bgm)) return;
+  const exQuiet = (stage.type === 'ex' && bomb && bomb.state !== 'buried') || (stage.run && stage.run.state === 'goal');   // せわしいもぐら：ゴールしたら曲を止める
+  const want = !paused && doorT <= 0 && !ended && !exQuiet && !titleEl.classList.contains('on') && (!stage.run || stage.run.state === 'go');   // せわしいもぐら：「スタート！」から流す
+  if (want && !bgmOn){ bgmWait = stage.run ? 0 : 1.0; }
   bgmOn = want;
   if (bgmWait > 0) bgmWait -= dt;
-  const d = clamp01((heightAt(hero.x) - hero.y - 1) / 28);
+  const d = stage.type === 'run' ? 0 : clamp01((heightAt(hero.x) - hero.y - 1) / 28);
   let target = 0;
   if (want && bgmWait <= 0){ if (bgmRestart || !bgmSrc) bgmStart(); target = 0.5 * (save.mv / 100) * (1 - 0.35 * d); }
   if (!bgmG) return;
   const now = actx.currentTime;
-  bgmG.gain.setTargetAtTime(target, now, target > bgmG.gain.value ? 0.6 : exQuiet ? 0.7 : 0.25);
+  bgmG.gain.setTargetAtTime(target, now, target > bgmG.gain.value ? (stage.run ? 0.08 : 0.6) : exQuiet ? 0.7 : 0.25);
   bgmF.frequency.setTargetAtTime(16000 * Math.pow(0.05, d), now, 0.3);
 }
 document.addEventListener('visibilitychange', () => { if (!actx) return; if (document.hidden) actx.suspend(); else actx.resume(); });
@@ -1105,12 +1182,23 @@ Object.assign(TR.ko, {resetAsk: "정말 초기화할까요?\n도감 기록과 �
 Object.assign(TR.es, {resetAsk: "¿Seguro que quieres reiniciar?\nSe borrarán todos los registros del libro y los amigos.", cancel: "Cancelar", resetDo: "Reiniciar", guide: "Cómo jugar", view: "Ver", gMove: "Toca abajo a la izquierda e inclina a los lados para caminar.", gMoveR: "Toca abajo a la derecha e inclina a los lados para caminar.", gJump: "Desliza el joystick hacia arriba para saltar.", gDigA: "Mantén pulsada la tierra para cavar y un hueco para taparlo.", gDigM: "Cambia entre Cavar y Tapar con el botón de abajo y pulsa donde quieras.", gHint: "Hay un tesoro hacia donde apunta la flecha «?».", gMoveK: "A / D para caminar", gJumpK: "Espacio para saltar", gDigKA: "Haz clic en la tierra para cavar o en un hueco para taparlo.", gDigKM: "Cambia con el botón de abajo y haz clic para cavar o tapar.", sWormFix: 'Perdona.\nTe arreglo la casa.', nWorm: 'Lombriz', sDeepHand: 'Me empiezan a doler las patitas…', sDeerCome: '¡Ay, alguien viene…!', sPhew: 'Uf… menos mal.', sDeeper2: 'Pero aún es peligroso.\n¡Enterrémosla más hondo!', sVisit: '¡Ay, eres tú, el de la otra vez…!', nakama: 'Amigos', nLady: 'Mariquita', nPill: 'Cochinilla', nHole: 'Agujeros tapados', sBugOk: 'Ya estás a salvo.', resBugs: n => 'Bichos ayudados hoy: ' + n, bookBugs: n => 'Bichos ayudados en total: ' + n, sHole: 'Ay, hay un agujero.\nAlguien podría caerse…', sHoleOk: 'Listo. Así está bien.', resHoles: n => 'Agujeros tapados hoy: ' + n, bookHoles: n => 'Agujeros tapados en total: ' + n, thanks: '¡Gracias por jugar!'});
 Object.assign(TR.pt, {resetAsk: "Quer mesmo reiniciar?\nTodos os registros do livro e dos amigos serão apagados.", cancel: "Cancelar", resetDo: "Reiniciar", guide: "Como jogar", view: "Ver", gMove: "Toque no canto inferior esquerdo e incline para os lados para andar.", gMoveR: "Toque no canto inferior direito e incline para os lados para andar.", gJump: "Puxe o joystick para cima para pular.", gDigA: "Segure na terra para cavar e num buraco para tapar.", gDigM: "Troque entre Cavar e Tapar no botão abaixo e toque onde quiser.", gHint: "Há um tesouro para onde aponta a seta «?».", gMoveK: "A / D para andar", gJumpK: "Espaço para pular", gDigKA: "Clique na terra para cavar ou num buraco para tapar.", gDigKM: "Troque no botão abaixo e clique para cavar ou tapar.", sWormFix: 'Desculpa.\nVou arrumar a sua casa.', nWorm: 'Minhoca', sDeepHand: 'Minhas patinhas estão começando a doer…', sDeerCome: 'Ai, alguém está vindo…!', sPhew: 'Ufa… que alívio.', sDeeper2: 'Mas ainda é perigoso.\nVamos enterrar mais fundo!', sVisit: 'Ah, é você, daquela vez…!', nakama: 'Amigos', nLady: 'Joaninha', nPill: 'Tatuzinho', nHole: 'Buracos tapados', sBugOk: 'Agora você está a salvo.', resBugs: n => 'Bichinhos ajudados hoje: ' + n, bookBugs: n => 'Bichinhos ajudados no total: ' + n, sHole: 'Ih, tem um buraco.\nAlguém pode cair…', sHoleOk: 'Pronto. Assim está bom.', resHoles: n => 'Buracos tapados hoje: ' + n, bookHoles: n => 'Buracos tapados no total: ' + n, thanks: 'Obrigado por jogar!'});
 let lang = 'ja';
+/* せわしいもぐら */
+Object.assign(STR, {runMode: ['せわしいもぐら', 'Busy Mole'], runPick: ['コースをえらんでね', 'Choose a course'], c1: ['コース1　みじかい', 'Course 1: Short'], c2: ['コース2　ふつう', 'Course 2: Medium'], c3: ['コース3　ながい', 'Course 3: Long'],
+  best: [t => 'ベスト ' + t, t => 'Best ' + t], noRec: ['きろくなし', 'No record'], retry: ['もういちど', 'Try again'], courses: ['コースをえらぶ', 'Courses'], share: ['シェア', 'Share'], saveImg: ['画像を保存', 'Save image'],
+  newBest: ['ベスト更新！', 'New best!'], go: ['スタート！', 'GO!'], goal: ['ゴール！', 'GOAL!'], mGold: ['きんメダル', 'Gold medal'], mSilver: ['ぎんメダル', 'Silver medal'], mBronze: ['どうメダル', 'Bronze medal'], mNone: ['メダルまで、あと少し', 'Almost a medal'],
+  runTimeL: ['タイム', 'Time'],
+  shareTxt: [(c, t) => 'せわしいもぐら ' + c + ' を ' + t + ' でゴール！', (c, t) => 'Busy Mole — ' + c + ' cleared in ' + t + '!']});
+Object.assign(TR.zh, {runMode: '忙碌的鼹鼠', runPick: '选择路线', c1: '路线1　短', c2: '路线2　中', c3: '路线3　长', best: t => '最佳 ' + t, noRec: '暂无记录', retry: '再来一次', courses: '选择路线', share: '分享', saveImg: '保存图片', newBest: '刷新最佳！', go: '开始！', goal: '到达终点！', mGold: '金牌', mSilver: '银牌', mBronze: '铜牌', mNone: '差一点就能拿到奖牌', runTimeL: '用时', shareTxt: (c, t) => '忙碌的鼹鼠 ' + c + ' 用时 ' + t + ' 到达终点！'});
+Object.assign(TR.ko, {runMode: '바쁜 두더지', runPick: '코스를 고르세요', c1: '코스 1　짧음', c2: '코스 2　보통', c3: '코스 3　김', best: t => '베스트 ' + t, noRec: '기록 없음', retry: '다시 하기', courses: '코스 선택', share: '공유', saveImg: '이미지 저장', newBest: '최고 기록 갱신!', go: '출발!', goal: '골인!', mGold: '금메달', mSilver: '은메달', mBronze: '동메달', mNone: '메달까지 조금만 더', runTimeL: '시간', shareTxt: (c, t) => '바쁜 두더지 ' + c + ' 을(를) ' + t + ' 에 골인!'});
+Object.assign(TR.es, {runMode: 'El topo apurado', runPick: 'Elige una ruta', c1: 'Ruta 1: corta', c2: 'Ruta 2: media', c3: 'Ruta 3: larga', best: t => 'Mejor ' + t, noRec: 'Sin récord', retry: 'Otra vez', courses: 'Rutas', share: 'Compartir', saveImg: 'Guardar imagen', newBest: '¡Nuevo récord!', go: '¡YA!', goal: '¡META!', mGold: 'Medalla de oro', mSilver: 'Medalla de plata', mBronze: 'Medalla de bronce', mNone: 'Casi una medalla', runTimeL: 'Tiempo', shareTxt: (c, t) => '¡El topo apurado: ' + c + ' en ' + t + '!'});
+Object.assign(TR.pt, {runMode: 'A toupeira apressada', runPick: 'Escolha um percurso', c1: 'Percurso 1: curto', c2: 'Percurso 2: médio', c3: 'Percurso 3: longo', best: t => 'Melhor ' + t, noRec: 'Sem recorde', retry: 'De novo', courses: 'Percursos', share: 'Compartilhar', saveImg: 'Salvar imagem', newBest: 'Novo recorde!', go: 'JÁ!', goal: 'CHEGOU!', mGold: 'Medalha de ouro', mSilver: 'Medalha de prata', mBronze: 'Medalha de bronze', mNone: 'Quase uma medalha', runTimeL: 'Tempo', shareTxt: (c, t) => 'A toupeira apressada: ' + c + ' em ' + t + '!'});
 function T(k, a, b){ let v = lang === 'ja' ? STR[k][0] : lang === 'en' ? STR[k][1] : TR[lang][k]; if (v === undefined) v = STR[k][1]; return typeof v === 'function' ? v(a, b) : v; }
 const itr = d => lang === 'ja' ? [d.name, d.line] : (lang === 'en' ? EN[d.id] : ITR[lang][d.id]) || EN[d.id] || [d.name, d.line];
 const nm = d => itr(d)[0], ln = d => itr(d)[1];
 function applyLang(){ document.documentElement.lang = LANGS.find(l => l[0] === lang)[2]; document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.dataset.t); }); document.title = T('title'); updateNewBadge();
   const long = T('title').length > 8; document.querySelector('#title h1').classList.toggle('long', long); document.getElementById('endTitle').classList.toggle('long', long);
-  const hb = document.getElementById('home').offsetWidth, bb = document.getElementById('bookBtn').offsetWidth; if (hb){ document.getElementById('bookBtn').style.right = (12 + hb + 8) + 'px'; document.getElementById('setBtn').style.right = (12 + hb + 8 + bb + 8) + 'px'; } }
+  placeTop(); }
+function placeTop(){ const hb = document.getElementById('home').offsetWidth, bb = document.body.classList.contains('runStage') ? -8 : document.getElementById('bookBtn').offsetWidth; if (hb){ document.getElementById('bookBtn').style.right = (12 + hb + 8) + 'px'; document.getElementById('setBtn').style.right = (12 + hb + 8 + bb + 8) + 'px'; } }
 
 const CATS = [['cFragile', ['pot', 'teacup', 'bottle', 'egg', 'crystal', 'vase', 'lamp', 'hourglass', 'musicbox', 'snowglobe']], ['cShiny', ['coin', 'emerald', 'ruby', 'crown', 'ring', 'necklace', 'key', 'spoon', 'medal', 'acorn']],
   ['cOld', ['bell', 'boot', 'ocarina', 'compass', 'telescope', 'sword', 'shield', 'map', 'shovel', 'rod']], ['cNature', ['shell', 'leaf', 'trilobite', 'stone', 'amber', 'bigacorn', 'bone', 'sharktooth', 'meteor', 'root']],
@@ -1293,11 +1381,12 @@ function fixWormHome(it){
 }
 function updateBug(it, dt){
   if (it.state === 'buried'){
+    if (stage.type === 'run') it.g.rotation.z = Math.sin(time * 7 + it.x) * 0.09;   // せわしいもぐら：もぞもぞ動いて気づかせる
     if (it.exp >= 0.8){   /* まわりの土をほぼ掘り出したら、助けた */
       it.state = 'free'; it.t = 0; it.p0.visible = false; it.p1.visible = true; it.g.position.z = 0.6;
       it.dir = Math.sign(it.x - hero.x) || 1; it.g.scale.x = it.dir > 0 ? -1 : 1;   // 絵は左向きなので、右へ行くときは反転
       spark(it.x, it.y, 9, 0.8); sfx('get', 0.6); say(T('sBugOk'), 3);
-      stage.bugs = (stage.bugs || 0) + 1; save.bugs = (save.bugs || 0) + 1; if (it.lady) save.bugsL = (save.bugsL || 0) + 1; else save.bugsP = (save.bugsP || 0) + 1; persist();
+      stage.bugs = (stage.bugs || 0) + 1; if (stage.type !== 'run'){ save.bugs = (save.bugs || 0) + 1; if (it.lady) save.bugsL = (save.bugsL || 0) + 1; else save.bugsP = (save.bugsP || 0) + 1; persist(); } else runHudUpd();   /* せわしいもぐらで助けた虫は、そのコースの記録にだけ入る */
     }
     return;
   }
@@ -1388,7 +1477,7 @@ function firstSoil(){
 /* はじめての人だけ：まだ一度も掘っていない間、掘れる所にやわらかい輪を出す（宝物の場所は教えない） */
 const firstRing = document.getElementById('firstRing');
 function updateFirstRing(){
-  const show = !save.dugOnce && stage && stage.type !== 'ex' && !paused && !ended && !talkLock && document.getElementById('title').classList.contains('on') === false;
+  const show = !save.dugOnce && stage && stage.type === 'normal' && !paused && !ended && !talkLock && document.getElementById('title').classList.contains('on') === false;
   const fs = show ? firstSoil() : null;
   if (!fs){ firstRing.style.opacity = 0; return; }
   const [sx, sy] = toScreen(fs.x, fs.y), px = Math.max(36, BR / (halfW * zoom) * window.innerWidth);
@@ -1765,7 +1854,7 @@ function pageTurn(cb){ sfx('page', 0.6); flipEl.classList.remove('go'); void fli
 function updateNewBadge(){ const b = document.getElementById('tBook'); let n = b.querySelector('.newb'); if (save.newBomb && has('bomb')){ if (!n){ n = el('span', 'newb', 'NEW'); b.style.position = 'relative'; b.appendChild(n); } } else if (n) n.remove(); }
 /* 一度でも「とくべつなひ」が出たら、ずかんをリセットしても遊べるまま */
 function exAvail(){ if (count50() >= TOTAL && !save.exOpened){ save.exOpened = true; persist(); } return count50() >= TOTAL || !!save.exOpened; }
-function showTitle(){ updateNewBadge(); document.body.classList.remove('cine', 'lbox'); paused = true; resEl.classList.remove('on'); bookEl.classList.remove('on'); endEl.classList.remove('on'); document.body.classList.remove('ended'); document.getElementById('tEx').style.display = exAvail() ? '' : 'none'; titleEl.classList.add('on'); }
+function showTitle(){ updateNewBadge(); runSelEl.classList.remove('on'); runResEl.classList.remove('on'); document.getElementById('runRank').classList.remove('on'); document.getElementById('runPost').classList.remove('on'); document.body.classList.remove('cine', 'lbox'); paused = true; resEl.classList.remove('on'); bookEl.classList.remove('on'); endEl.classList.remove('on'); document.body.classList.remove('ended'); document.getElementById('tEx').style.display = exAvail() ? '' : 'none'; titleEl.classList.add('on'); }
 function goStage(type){ pageTurn(() => { titleEl.classList.remove('on'); startStage(type); }); }
 const click = (id, fn) => document.getElementById(id).addEventListener('click', () => { initAudio(); sfx('ui', 0.45); fn(); });
 /* あそびかた：いちばん最初に1回だけ出す。設定からいつでも見られる */
@@ -1814,7 +1903,7 @@ click('confYes', () => {
   save.found = []; save.ex = false; save.day = 0; save.holes = 0; save.bugs = 0; save.bugsL = 0; save.bugsP = 0; save.worms = 0; save.newBomb = false; persist();
   bookEl.classList.remove('on'); if (titleEl.classList.contains('on')) showTitle(); else goStage('normal');
 });
-click('home', () => { if (!ended && !paused && stage.type === 'normal') showResults(false); else if (stage.type === 'ex' && !ended) pageTurn(showTitle); });
+click('home', () => { if (!ended && !paused && stage.type === 'normal') showResults(false); else if (stage.type === 'ex' && !ended) pageTurn(showTitle); else if (stage.type === 'run') pageTurn(showRunSel); });
 click('resNext', () => goStage('normal')); click('resBook', () => showBook()); click('resEx', () => goStage('ex')); click('resHome', () => pageTurn(showTitle));
 
 // ---------- 掘る・盛るの操作 ----------
@@ -1912,36 +2001,259 @@ function band(top){
 }
 const rockLow = band(0.75), rockMid = band(BASE + 0.75);
 const uiUnits = () => (document.body.classList.contains('touch') ? 182 : 100) / (window.innerHeight / (2 * halfH * zoom));
+// ---------- せわしいもぐら（タイムアタック） ----------
+/* 床の高さ fl の横穴を、左右に折り返しながら下へ。でかい岩壁（下をくぐる）・段の岩（土を盛って越える）・みぞ（土を盛ってわたる）。虫はいない（急いでいてかまっていられないので） */
+const RUN = {fl0: 154, gap: 9.5, h: 2.5, zoom: 1.3};   // zoom：せわしいもぐらのときだけカメラを少し引く
+const RUN_ART = {rock: false, goal: false};   // GPTの絵（i/rock.png・i/goal.png）が届いたら true にする
+const COURSES = [null,
+  {lv: [[['big', 15], ['ditch', 30], ['step', 41]]]},
+  {lv: [[['step', 14], ['ditch', 25], ['big', 37]], [['ditch', 42], ['step', 26], ['big', 14]]]},
+  {lv: [[['big', 13], ['step', 25], ['ditch', 37]], [['step', 43], ['big', 29], ['ditch', 17]], [['ditch', 12], ['big', 22], ['step', 36], ['big', 45]]]},
+];
+const MEDAL = [null, [35, 50, 75], [65, 90, 130], [100, 140, 200]];   // 金・銀・銅（秒）。仮の値（遊んでみて調整）
+const runFl = i => RUN.fl0 - i * RUN.gap;
+let runAir = [], runRock = [], runInfo = null;
+const runG = new THREE.Group(); scene.add(runG);
+function runLayout(c){
+  const L = COURSES[c].lv, air = [], rock = [], bugs = [], n = L.length;
+  for (let i = 0; i < n; i++){
+    const fl = runFl(i), dir = i % 2 ? -1 : 1, last = i === n - 1;
+    air.push([1.2, WU - 1.2, fl, fl + RUN.h]);
+    if (!last){   // 次の段へおりる縦穴（行き止まりの側）
+      const sx0 = dir > 0 ? WU - 4.6 : 1.2, sx1 = dir > 0 ? WU - 1.2 : 4.6;
+      air.push([sx0, sx1, runFl(i + 1), fl + 0.5]);
+      rock.push(dir > 0 ? [-1, sx0, fl - 4.3, fl - 3.5] : [sx1, WU + 1, fl - 4.3, fl - 3.5]);
+    } else rock.push([-1, WU + 1, fl - 4.3, fl - 3.5]);
+    for (const [k, x] of L[i]){
+      if (k === 'big') rock.push([x - 0.9, x + 0.9, fl - 1.5, fl + 5.3]);
+      else if (k === 'step'){ air.push([x - 3.4, x + 3.4, fl, fl + 4.6]); rock.push([x - 1.0, x + 1.0, fl - 3.5, fl + 2.3]); }   // 段の岩は下の岩盤までつながっていて、下はくぐれない
+      else if (k === 'ditch'){ air.push([x - 2.0, x + 2.0, fl - 2.6, fl + 0.5]); rock.push([x - 2.6, x - 2.0, fl - 3.5, fl], [x + 2.0, x + 2.6, fl - 3.5, fl], [x - 2.6, x + 2.6, fl - 3.5, fl - 2.6]); }
+      else if (k === 'bug') bugs.push([x, fl + 0.18]);   // 半分だけ床から出ている
+    }
+  }
+  const lastI = n - 1, gdir = lastI % 2 ? -1 : 1;
+  return {air, rock, bugs, n, goalX: gdir > 0 ? WU - 3.2 : 3.2, goalDir: gdir, goalFl: runFl(lastI)};
+}
+const inRect = (x, y, r, m) => x >= r[0] - m && x <= r[1] + m && y >= r[2] - m && y <= r[3] + m;
+function generateRun(c){
+  const lay = runLayout(c); runAir = lay.air; runRock = lay.rock;
+  hA = 0.7 + c * 1.7; hB = 1.3 + c * 2.3; hP = 0; caves = []; hK = 0.1; hBase = RUN.fl0 + 6; holes = []; crustFree = true; startY = null;
+  for (let i = 0; i < NX; i++){ hardCol[i] = -1; depthCol[i] = heightAt(i * CS); }
+  INS = new Float32Array(NX * NY); HARD.fill(0);
+  const top = RUN.fl0 + 5.4;
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++){
+    const x = i * CS, y = j * CS, k = i + j * NX;
+    let sd = y - heightAt(x);
+    for (const r of runAir){ const d = Math.min(x - r[0], r[1] - x, y - r[2], r[3] - y); if (d > sd) sd = d; }
+    let rk = false; for (const r of runRock) if (inRect(x, y, r, 0.01)){ rk = true; break; }
+    F0[k] = clamp01(0.5 - (y - heightAt(x)) / SOFT);
+    F[k] = rk ? Math.max(F0[k], 1) : clamp01(0.5 - sd / SOFT);
+    let ins = y > top ? -1 : 1; if (ins > 0) for (const r of runRock) if (inRect(x, y, r, 0.05)){ ins = -1; break; }
+    INS[k] = ins;
+  }
+  return lay;
+}
+// 岩の絵（仮）：つなぎ目のない石の模様
+const stoneTex = art(256, 256, g => {
+  g.fillStyle = '#9b938a'; g.fillRect(0, 0, 256, 256);
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const stones = []; for (let k = 0; k < 16; k++) stones.push([rnd() * 256, rnd() * 256, 26 + rnd() * 26, 18 + rnd() * 18, rnd() * 3, ['#a9a197', '#8f877e', '#b3aba1', '#857d75'][k % 4]]);
+  for (const [cx, cy, rx, ry, a, col] of stones) for (let ox = -256; ox <= 256; ox += 256) for (let oy = -256; oy <= 256; oy += 256){
+    g.save(); g.translate(cx + ox, cy + oy); g.rotate(a); g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 6.283); g.fillStyle = col; g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(62,24,12,.55)'; g.stroke();
+    g.beginPath(); g.ellipse(-rx * 0.25, -ry * 0.3, rx * 0.35, ry * 0.18, 0, 0, 6.283); g.fillStyle = 'rgba(255,255,255,.18)'; g.fill(); g.restore();
+  }
+});
+stoneTex.wrapS = stoneTex.wrapT = THREE.RepeatWrapping;
+const stoneMat = new THREE.MeshBasicMaterial({map: stoneTex}), inkM = new THREE.MeshBasicMaterial({color: 0x3e180c});
+if (RUN_ART.rock) new THREE.TextureLoader().load('i/rock.png', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; stoneMat.map = t; stoneMat.needsUpdate = true; });
+const goalTex = RUN_ART.goal ? loadTex('goal') : art(256, 320, g => {
+  g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = INK;
+  g.fillStyle = '#b07a4f'; g.fillRect(40, 30, 22, 282); g.strokeRect(40, 30, 22, 282);
+  g.beginPath(); g.moveTo(62, 38); g.lineTo(226, 70); g.lineTo(62, 146); g.closePath(); g.fillStyle = '#ffe39a'; g.fill(); g.stroke();
+  g.fillStyle = INK; g.font = '700 34px sans-serif'; g.textAlign = 'center'; g.fillText('GOAL', 118, 104);
+  g.beginPath(); g.arc(51, 28, 14, 0, 6.283); g.fillStyle = '#e2574c'; g.fill(); g.stroke();
+});
+function runRockMesh(r){
+  const e = 0.16, x0 = r[0] - e, x1 = r[1] + e, y0 = r[2] - e, y1 = Math.min(r[3] + e, heightAt((r[0] + r[1]) / 2) - 0.25), w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) return;
+  const geo = new THREE.PlaneGeometry(w, h), uv = geo.attributes.uv;
+  for (let k = 0; k < uv.count; k++) uv.setXY(k, (uv.getX(k) * w + x0) / 2.4, (uv.getY(k) * h + y0) / 2.4);
+  const m = new THREE.Mesh(geo, stoneMat); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0.2); runG.add(m);
+  /* ふちの線：ほかの岩と重なっている所は引かない（くっついた岩が1つの形に見えるように） */
+  const t = 0.07, inRock = (px, py) => py > heightAt(px) - 0.3 || runRock.some(q => q !== r && px > q[0] - e && px < q[1] + e && py > q[2] - e && py < q[3] + e);
+  for (const [ax, ay, bx, by, nx, ny] of [[x0, y1, x1, y1, 0, 1], [x0, y0, x1, y0, 0, -1], [x0, y0, x0, y1, -1, 0], [x1, y0, x1, y1, 1, 0]]){
+    const len = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(len / 0.06)); let s0 = -1;
+    for (let k = 0; k <= n; k++){
+      const u = k / n, px = ax + (bx - ax) * u, py = ay + (by - ay) * u, on = k < n && !inRock(px + nx * 0.12, py + ny * 0.12);
+      if (on && s0 < 0) s0 = k; if (!on && s0 >= 0){ const u0 = s0 / n, sx = ax + (bx - ax) * u0, sy = ay + (by - ay) * u0, l = (k - s0) / n * len;
+        const b = new THREE.Mesh(new THREE.PlaneGeometry(nx ? t : l + t, nx ? l + t : t), inkM); b.position.set(nx ? sx : sx + l / 2, nx ? sy + l / 2 : sy, 0.21); runG.add(b); s0 = -1; }
+    }
+  }
+}
+const ghostM = new THREE.Group(); { const p = plane(loadTex('mole_body'), 2.3, MOLE_H, 0, ghostM, 0.02); p.material.opacity = 0.32; p.material.depthWrite = false; ghostM.userData.p = p; } ghostM.position.z = 0.28; ghostM.visible = false; scene.add(ghostM);
+function runSetup(c){
+  while (runG.children.length){ const m = runG.children.pop(); if (m.geometry) m.geometry.dispose(); }
+  const lay = runInfo;
+  for (const r of runRock) runRockMesh(r);
+  const gp = plane(goalTex, 1.5, 1.875, 0, runG, 0.3); gp.position.set(lay.goalX, lay.goalFl + 0.92, 0.25);
+  lay.bugs.forEach(([x, y], n) => {
+    const lady = n % 2 === 0, it = {type: 'bug', def: {id: 'bug', name: ''}, x, y, r: 0.45, pts: ringPts(0.45), exp: 0, state: 'buried', g: new THREE.Group(), dmg: 0, lady, t: 0};
+    it.g.position.set(x, y, IZ); scene.add(it.g); items.push(it);
+    const [a0, a1] = lady ? [[269, 188], [257, 216]] : [[222, 230], [347, 178]], w0 = lady ? 1.05 : 0.9, w1 = lady ? 1.0 : 1.2;
+    it.p0 = plane(loadTex(lady ? 'bug_lady0' : 'bug_pill0'), w0, w0 * a0[1] / a0[0], 0, it.g, 0.05);
+    it.p1 = plane(loadTex(lady ? 'bug_lady1' : 'bug_pill1'), w1, w1 * a1[1] / a1[0], 0, it.g, 0.05); it.p1.visible = false;
+  });
+  stage.run = {c, state: 'wait', t: 0, cT: 0, recT: 0, rec: [], ghost: (runRec(c) || {}).g || null, nb: lay.bugs.length, goT: 0};
+  ghostM.visible = false; stage.bugs = 0;
+  runHudUpd();
+}
+// 記録：save.run[コース] = {t: ベスト秒, g: ゴースト（x,y,向き を0.1秒ごと）}
+const runRec = c => (save.run && save.run[c]) || null;
+const fmtT = t => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); };
+const medalOf = (c, t) => t <= MEDAL[c][0] ? 1 : t <= MEDAL[c][1] ? 2 : t <= MEDAL[c][2] ? 3 : 0;
+const MEDAL_E = ['', '🥇', '🥈', '🥉'];
+const runHud = document.getElementById('runHud'), runCount = document.getElementById('runCount');
+function runHudUpd(){
+  const r = stage.run; if (!r) return;
+  document.getElementById('runTime').textContent = fmtT(r.t);
+  const b = runRec(r.c); document.getElementById('runBest').textContent = b ? T('best', fmtT(b.t)) : T('noRec');
+}
+function runCountShow(txt){ runCount.textContent = txt; runCount.classList.remove('pop'); void runCount.offsetWidth; runCount.classList.add('pop'); }
+function runStartCount(){ const r = stage.run; r.state = 'count'; r.cT = 3; talkLock = true; ptr.down = false; runCountShow('3'); sfx('count', 0.8); }
+function updateRun(dt){
+  const r = stage.run; if (!r || paused) return;
+  if (r.state === 'count'){
+    const before = Math.ceil(r.cT); r.cT -= dt; const now = Math.ceil(r.cT);
+    if (r.cT <= 0){ r.state = 'go'; talkLock = false; runCountShow(T('go')); r.goT = 0.8; sfx('count', 0.85, 1.5); }   // 「スタート！」は同じ音を高く
+    else if (now !== before){ runCountShow(String(now)); sfx('count', 0.8); }
+    return;
+  }
+  if (r.goT > 0){ r.goT -= dt; if (r.goT <= 0) runCount.classList.remove('pop'); }
+  if (r.state === 'go'){
+    r.t += dt; r.recT -= dt;
+    if (r.recT <= 0){ r.recT += 0.1; r.rec.push(Math.round(hero.x * 100), Math.round(hero.y * 100), hero.face); }
+    const lay = runInfo, onLast = hero.y > lay.goalFl - 1 && hero.y < lay.goalFl + 5;
+    if (onLast && (lay.goalDir > 0 ? hero.x >= lay.goalX - 0.2 : hero.x <= lay.goalX + 0.2)) runGoal();
+    runHudUpd();
+  }
+  if (r.state === 'goal'){ r.endT += dt; if (r.endT > 1.9 && !r.shown){ r.shown = true; showRunRes(); } }
+  // ゴースト（ベストのときの自分）
+  if (r.ghost && (r.state === 'go' || r.state === 'goal')){
+    const g = r.ghost, f = r.t / 0.1, i = Math.min(Math.floor(f), g.length / 3 - 1), j = Math.min(i + 1, g.length / 3 - 1), u = Math.min(1, f - i);
+    const x = (g[i * 3] + (g[j * 3] - g[i * 3]) * u) / 100, y = (g[i * 3 + 1] + (g[j * 3 + 1] - g[i * 3 + 1]) * u) / 100;
+    ghostM.visible = true; ghostM.position.set(x, y - hero.r + MOLE_H / 2 + 0.03, 0.28); ghostM.scale.x = -g[i * 3 + 2];
+    const fade = f > g.length / 3 + 8 ? 0 : 0.32; ghostM.userData.p.material.opacity = fade;
+  } else ghostM.visible = false;
+}
+function runGoal(){
+  const r = stage.run; r.state = 'goal'; r.endT = 0; talkLock = true; ptr.down = false; keys.left = keys.right = keys.jump = false; stickReset();
+  r.rec.push(Math.round(hero.x * 100), Math.round(hero.y * 100), hero.face);
+  spark(hero.x, hero.y + 0.6, 14, 1.4); runCountShow(T('goal')); runHudUpd(); sfx('goal', 0.8);
+  const c = r.c, old = runRec(c); r.newBest = !old || r.t < old.t; r.prev = old ? old.t : null;
+  if (r.newBest){ save.run = save.run || {}; save.run[c] = {t: Math.round(r.t * 100) / 100, g: r.rec}; persist(); }
+  r.medal = medalOf(c, r.t);
+}
+const runSelEl = document.getElementById('runSel'), runResEl = document.getElementById('runRes');
+function showRunSel(){
+  showTitle(); const box = document.getElementById('rsList'); box.textContent = '';
+  for (let c = 1; c <= 3; c++){
+    const b = el('button', 'card rsc'), rec = runRec(c);
+    b.appendChild(el('b', '', T('c' + c)));
+    b.appendChild(el('span', '', rec ? (MEDAL_E[medalOf(c, rec.t)] + ' ' + T('best', fmtT(rec.t))).trim() : T('noRec')));
+    const top = el('span', 'top'); top.dataset.c = c; b.lastChild.appendChild(top);   // みんなの1位（あとから届く）
+    b.addEventListener('click', () => { initAudio(); sfx('ui', 0.45); goRun(c); }); box.appendChild(b);
+  }
+  runSelEl.classList.add('on');
+  rank.tops((c, txt) => { const t = box.querySelector('.top[data-c="' + c + '"]'); if (t) t.textContent = txt; });
+}
+let runCourse = 1;
+function goRun(c){ runCourse = c; pageTurn(() => { titleEl.classList.remove('on'); runSelEl.classList.remove('on'); runResEl.classList.remove('on'); startStage('run'); }); }
+function showRunRes(){
+  const r = stage.run, c = r.c; paused = true;
+  document.getElementById('rrCourse').textContent = T('runMode') + '　' + T('c' + c);
+  document.getElementById('rrTime').textContent = fmtT(r.t);
+  document.getElementById('rrMedal').textContent = r.medal ? MEDAL_E[r.medal] + ' ' + T(['', 'mGold', 'mSilver', 'mBronze'][r.medal]) : T('mNone');
+  document.getElementById('rrNew').style.display = r.newBest ? '' : 'none';
+  const best = runRec(c); document.getElementById('rrBest').textContent = best ? T('best', fmtT(best.t)) : '';
+  document.getElementById('rrShare').style.display = navigator.share ? '' : 'none';
+  runPostBtn(); runResEl.classList.add('on');
+  if (r.medal) setTimeout(() => sfx('medal', 0.75), 350);
+}
+// 結果カードの画像（1200×630）
+const cardMole = new Image(); cardMole.src = 'i/mole_body.png';
+function runCard(){
+  const r = stage.run, c = r.c, cv = document.createElement('canvas'); cv.width = 1200; cv.height = 630; const g = cv.getContext('2d');
+  const grd = g.createRadialGradient(600, 200, 40, 600, 315, 760); grd.addColorStop(0, '#fffaf0'); grd.addColorStop(0.6, '#fbf1dc'); grd.addColorStop(1, '#f1e2c4'); g.fillStyle = grd; g.fillRect(0, 0, 1200, 630);
+  g.fillStyle = '#c98f5f'; g.beginPath(); g.moveTo(0, 520); g.quadraticCurveTo(600, 470, 1200, 520); g.lineTo(1200, 630); g.lineTo(0, 630); g.fill(); g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 520); g.quadraticCurveTo(600, 470, 1200, 520); g.stroke();
+  g.lineWidth = 10; g.strokeStyle = INK; g.strokeRect(20, 20, 1160, 590);
+  const F = s => '700 ' + s + 'px "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif';
+  g.fillStyle = '#5a3a2a'; g.textAlign = 'left'; g.font = F(34); g.fillText(T('title'), 70, 95);
+  g.font = F(58); g.fillStyle = INK; g.fillText(T('runMode'), 70, 165);
+  g.font = F(36); g.fillStyle = '#7a5a48'; g.fillText(T('c' + c), 70, 225);
+  g.font = F(130); g.fillStyle = INK; g.fillText(fmtT(r.t), 70, 375);
+  if (r.medal){   // メダル
+    const cx = 1010, cy = 170, col = ['', '#f2c14e', '#c9ccd2', '#d08a55'][r.medal];
+    g.fillStyle = '#e2574c'; g.beginPath(); g.moveTo(cx - 52, cy - 150); g.lineTo(cx - 10, cy - 40); g.lineTo(cx + 10, cy - 40); g.lineTo(cx + 52, cy - 150); g.closePath(); g.fill(); g.lineWidth = 6; g.stroke();
+    g.beginPath(); g.arc(cx, cy, 78, 0, 6.283); g.fillStyle = col; g.fill(); g.lineWidth = 8; g.stroke();
+    g.beginPath(); g.arc(cx, cy, 54, 0, 6.283); g.lineWidth = 4; g.strokeStyle = 'rgba(62,24,12,.45)'; g.stroke(); g.strokeStyle = INK;
+    g.fillStyle = INK; g.font = F(60); g.textAlign = 'center'; g.fillText(String(r.medal), cx, cy + 21); g.textAlign = 'left';
+  }
+  if (cardMole.complete && cardMole.naturalWidth){ const w = 360, h = w * cardMole.naturalHeight / cardMole.naturalWidth; g.save(); g.translate(1000, 515 - h); g.scale(-1, 1); g.drawImage(cardMole, -w / 2, 0, w, h); g.restore(); }
+  g.font = F(24); g.fillStyle = '#fff8ea'; g.textAlign = 'left'; g.fillText('© feathecrea', 70, 590);
+  return cv;
+}
+const runURL = () => location.origin + location.pathname;
+const runTag = () => lang === 'ja' ? '#やさしいもぐら' : '#TheKindMole';
+function runText(){ const r = stage.run; return T('shareTxt', T('c' + r.c), fmtT(r.t)) + (r.medal ? ' ' + MEDAL_E[r.medal] : '') + '\n' + runTag(); }
+function runBlob(cb){ runCard().toBlob(b => cb(b), 'image/png'); }
+click('rrShare', () => runBlob(b => {
+  const file = new File([b], 'busy-mole.png', {type: 'image/png'}), data = {text: runText(), url: runURL()};
+  if (navigator.canShare && navigator.canShare({files: [file]})) data.files = [file];
+  navigator.share(data).catch(() => {});
+}));
+click('rrX', () => window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(runText()) + '&url=' + encodeURIComponent(runURL()), '_blank', 'noopener'));
+click('rrBsky', () => window.open('https://bsky.app/intent/compose?text=' + encodeURIComponent(runText() + '\n' + runURL()), '_blank', 'noopener'));
+click('rrSave', () => runBlob(b => { const a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = 'busy-mole-course' + stage.run.c + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }));
+click('rrRetry', () => goRun(stage.run.c));
+click('rrCourses', () => pageTurn(showRunSel));
+click('rsBack', () => runSelEl.classList.remove('on'));
+const rank = window.createBusyMoleRanking({ T, STR, TR, fmtT, lang: () => lang }); applyLang();   // ランキング（busy-mole-ranking.js）
+document.getElementById('postDice').setAttribute('aria-label', T('rankDice'));
+click('rsRank', () => rank.openView(runSelEl, 1));
+click('rrRank', () => rank.openView(runResEl, stage.run.c));
+click('rrPost', () => { const r = stage.run; if (r.posted) return; rank.openPost(runResEl, r.c, Math.round(r.t * 100), r.rec, n => { r.posted = n; runPostBtn(); }); });
+function runPostBtn(){ const b = document.getElementById('rrPost'), r = stage.run; b.disabled = !!r.posted; b.textContent = r.posted ? T('rankPostedBtn', r.posted) : T('rankPost'); b.classList.toggle('shine', !r.posted && !!r.newBest); }
+click('tRun', () => { if (!save.guided) openGuide(() => showRunSel()); else showRunSel(); });
 let doorT = 0;
 function startStage(type, quiet){
-  stage = {type, defs: type === 'ex' ? [] : pickStage(), status: {}, ending: false, endT: 0};
+  stage = {type, c: runCourse, defs: type === 'normal' ? pickStage() : [], status: {}, ending: false, endT: 0};
   resEl.classList.remove('on'); bookEl.classList.remove('on'); paused = false;
   floorY = BASE + 1; camFloor = floorY - 0.25 - uiUnits(); rockFade = 0; rockMid.g.visible = true; rockMid.m.material.opacity = rockMid.l.material.opacity = 1;
-  if (type === 'ex'){ floorY = 1; camFloor = floorY - 0.25 - uiUnits(); rockMid.g.visible = false; }   // とくべつなひは底の制限なし
+  if (type === 'ex' || type === 'run'){ floorY = 1; camFloor = floorY - 0.25 - uiUnits(); rockMid.g.visible = false; }   // とくべつなひは底の制限なし
   generate(); stock = 0; dirty = true;
   for (const m of [frontMat, backMat]){ m.uniforms.hA.value = hA; m.uniforms.hB.value = hB; m.uniforms.hK.value = hK; m.uniforms.hBase.value = hBase; }
   for (const hm of hillMeshes) hm.position.y = hBase - 50;
-  const skyName = type === 'ex' ? 'ex' : ['morning', 'noon', 'noon', 'evening'][Math.floor(Math.random() * 4)], sky = SKIES[skyName];
+  const skyName = type === 'ex' ? 'ex' : type === 'run' ? 'noon' : ['morning', 'noon', 'noon', 'evening'][Math.floor(Math.random() * 4)], sky = SKIES[skyName];
   scene.background.set(sky.bg); hillMats[0].color.setHex(sky.h1); hillMats[1].color.setHex(sky.h2); sunM.visible = type !== 'ex'; sunM.position.set(WU / 2 + sky.sx, sky.sy, -9.5); for (const c of clouds) c.visible = type !== 'ex';
   for (const m of [frontMat, backMat]) m.uniforms.dim.value = sky.dim;
   setupDecor(type !== 'ex');
-  found = 0; foundN.textContent = 0; document.getElementById('foundT').textContent = type === 'ex' ? '？' : stage.defs.length; applyPowers();
+  found = 0; foundN.textContent = 0; document.getElementById('foundT').textContent = type === 'ex' ? '？' : stage.defs.length; applyPowers(); if (type === 'run'){ BR = 0.8; digRate = 6; pathStr = 0.42; reach = 7; }   /* せわしいもぐらは、ずかんの道具に関係なく同じ力 */
   talkLock = false; buryWall = null; fleeWall = null; fleeEnd = false; hero.kin = false; hero.knock = 0; autoWalk = 0; autoDig = false; slowTurn = false; zoomRate = 2.2; hero.lookUp = 0; bubble.classList.remove('big');
-  document.body.classList.remove('cine', 'lbox'); document.body.classList.toggle('exStage', type === 'ex');
+  document.body.classList.remove('cine', 'lbox'); document.body.classList.toggle('exStage', type === 'ex'); document.body.classList.toggle('runStage', type === 'run'); placeTop(); runCount.classList.remove('pop'); ghostM.visible = false; if (type !== 'run'){ while (runG.children.length) runG.children.pop(); }
   fragWarned = false; readyHinted = false; taughtAdd = false; setMode('dig');
   ended = false; endT = 0; document.body.classList.remove('ended'); endEl.classList.remove('on'); endBack.classList.remove('show'); document.getElementById('endTitle').classList.remove('show'); document.getElementById('endThanks').classList.remove('show'); goodEnd = false; endEl.classList.remove('good'); document.getElementById('endImg').classList.remove('show'); document.getElementById('endPic').classList.remove('show');
   buildMesh(F0, backFill, backLine, 0.09);
   hero.x = WU / 2; hero.y = startY !== null ? startY - 0.35 : heightAt(hero.x) + 1.5; hero.vx = hero.vy = 0;   /* ふつうの日は、地下の小部屋から始まる */
   if (type === 'ex'){ hero.x = EXL.x0 + 3; hero.y = exYc(hero.x) - 0.2; hero.face = 1; }
+  if (type === 'run'){ hero.x = 3; hero.y = runFl(0) + hero.r + 0.05; hero.face = 1; hero.flip = -1; }
   if (INS) buildMesh(HARD, hardFill, hardLine, 0.1); else { hardFill.n = hardLine.n = 0; hardFill.g.setDrawRange(0, 0); hardLine.g.setDrawRange(0, 0); }
-  populate(); if (type === 'ex') spawnBomb(); else if (stage.defs.length){ placeJunk(); spawnVisitors(); }
-  cam.x = hero.x; cam.y = hero.y + 1; hero.drawY = hero.y; focus.t = 0; zoom = 1; applyCam(); hero.sq = 0;
+  populate(); if (type === 'ex') spawnBomb(); else if (type === 'run') runSetup(runCourse); else if (stage.defs.length){ placeJunk(); spawnVisitors(); }
+  cam.x = hero.x; cam.y = hero.y + 1; hero.drawY = hero.y; focus.t = 0; zoom = baseZoom(); applyCam(); hero.sq = 0;
   bubble.style.opacity = 0; bubbleT = 0;
   bgmRestart = true;
   if (!quiet){
     if (type === 'normal'){ save.day = (save.day || 0) + 1; persist(); }
-    document.getElementById('doorDay').textContent = type === 'ex' ? T('lastDay') : T('day', save.day); document.getElementById('doorSky').textContent = type === 'ex' ? '' : T(skyName);
-    doorEl.style.transition = 'none'; doorEl.classList.add('on'); void doorEl.offsetWidth; doorEl.style.transition = ''; doorT = 1.7; paused = true; stage.hello = type === 'ex' ? 'sEx' : 'sToday';   /* 操作の説明は「あそびかた」の画面で見せる */
+    document.getElementById('doorDay').textContent = type === 'ex' ? T('lastDay') : type === 'run' ? T('c' + runCourse) : T('day', save.day); document.getElementById('doorSky').textContent = type === 'ex' ? '' : type === 'run' ? T('runMode') : T(skyName);
+    doorEl.style.transition = 'none'; doorEl.classList.add('on'); void doorEl.offsetWidth; doorEl.style.transition = ''; doorT = 1.7; paused = true; stage.hello = type === 'ex' ? 'sEx' : type === 'run' ? null : 'sToday';   /* 操作の説明は「あそびかた」の画面で見せる */
   }
   canvas.focus();
 }
@@ -1951,11 +2263,11 @@ startStage('normal', true); paused = true; applyLang(); setLang(lang); applyAuto
 let last = performance.now(), time = 0, shownStock = -1;
 function frame(now){
   const dt = Math.max(0, Math.min(0.034, (now - last) / 1000)); last = now; time += dt;
-  if (doorT > 0){ doorT -= dt; if (doorT <= 0){ doorEl.classList.remove('on'); paused = false; if (stage.hello) say(T(stage.hello), stage.hello.indexOf('sFirst') === 0 ? 5.5 : 4); } }
+  if (doorT > 0){ doorT -= dt; if (doorT <= 0){ doorEl.classList.remove('on'); paused = false; if (stage.type === 'run') runStartCount(); if (stage.hello) say(T(stage.hello), stage.hello.indexOf('sFirst') === 0 ? 5.5 : 4); } }
   edit(dt);
   const changed = dirty;
   if (!paused){ for (let s = 0; s < 3; s++) physics(dt / 3); updateItems(dt, changed); updateBomb(dt); updateHoles(dt); updateVisitors(dt); }
-  updateBgm(dt); updateFinale(dt);
+  updateRun(dt); updateBgm(dt); updateFinale(dt);
   updateEnding(dt); updateNose(dt); updateSparks(dt); updateDecor(dt, changed);
   { const [lo, hi] = viewRows(2); if (lo < viewLo || hi > viewHi) dirty = true; }   // 作ってある範囲から出そうなら作り直す
   if (dirty){ [viewLo, viewHi] = viewRows(8); buildMesh(F, frontFill, frontLine, 0.13, viewLo, viewHi); dirty = false; }
@@ -1994,7 +2306,7 @@ function frame(now){
   // カメラ（世界の端は見せない）
   const k = Math.min(1, dt * 5);
   if (focus.t > 0) focus.t -= dt;
-  const zt = focus.t > 0 ? focus.z : 1, z0 = zoom; zoom += (zt - zoom) * Math.min(1, dt * zoomRate); if (Math.abs(zoom - z0) > 1e-4) applyCam();
+  const zt = focus.t > 0 ? focus.z * baseZoom() : baseZoom(), z0 = zoom; zoom += (zt - zoom) * Math.min(1, dt * zoomRate); if (Math.abs(zoom - z0) > 1e-4) applyCam();
   const fw = focus.t > 0 ? 0.75 : 0, hw = halfW * zoom, hh = halfH * zoom;
   /* スマホでは、もぐらがスティックの出る左下（左利きは右下）に入りにくいよう、少し右上（左上）に映す */
   const bc = document.body.classList, tOff = fw === 0 && bc.contains('touch'), ox = tOff ? (bc.contains('lefty') ? 1 : -1) * hw * 0.14 : 0, oy = tOff ? -hh * 0.12 : 0;
