@@ -183,7 +183,7 @@
   #runCount{position:fixed;left:50%;top:36%;font-size:84px;color:#5a3a2a;text-shadow:0 0 6px #fff,0 0 6px #fff,0 0 12px #fff;opacity:0;pointer-events:none;z-index:9;white-space:nowrap;transform:translate(-50%,-50%)}
   #runCount.pop{animation:rcount 1s ease-out forwards}
   @keyframes rcount{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%,72%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
-  .tb .run{background:#d4ebef}.tb .run-subtitle{display:block;font-size:12px;line-height:1.25;margin-top:2px}.tbr{display:flex;gap:10px}.tb .tbr button{width:95px}
+  .tb .run{background:#d4ebef}.tbr{display:flex;gap:10px}.tb .tbr button{width:95px}
   @media (max-height:700px){.tart{transform:scale(.78);margin:-22px auto -20px}#title h1{margin:2px 0 8px}.tl{margin-bottom:10px}}
   @media (max-height:500px){.tart{transform:scale(.5);margin:-56px auto -50px}#title h1{font-size:26px;margin:0 0 6px}#title h1.long{font-size:22px}.tl{gap:5px;margin-bottom:8px}.tl button{min-height:28px;padding:3px 2px;font-size:12px}.tb{gap:6px}.tb button{padding:6px 0;font-size:15px}.tb .big{padding:7px 0;font-size:16px}.tfoot{margin-top:6px}}
   #rsList{display:flex;flex-direction:column;gap:10px;margin:12px 0 4px}
@@ -276,7 +276,7 @@
   <div class="tart"><img class="t1" src="i/tree.png" alt=""><img class="t2" src="i/flowers.png" alt=""><div class="tm"><img src="i/mole_body.png" alt=""><img class="ta" src="i/mole_arm.png" alt=""></div><img class="t3" src="i/butterfly.png" alt=""><div class="tg"></div></div>
   <h1 data-t="title">やさしいもぐら</h1>
   <div class="tl" id="tLang" aria-label="Language"></div>
-  <div class="tb"><button id="tStart" class="card big" data-t="start">はじめる</button><button id="tRun" class="card big run"><span data-t="runMode">せわしいもぐら</span><span class="run-subtitle" data-t="runSubtitle">タイムアタックレース</span></button><button id="tEx" class="card big" style="display:none">？？？</button><div class="tbr"><button id="tBook" class="card" data-t="book">ずかん</button><button id="tSet" class="card" data-t="settings">せってい</button></div></div>
+  <div class="tb"><button id="tStart" class="card big" data-t="start">はじめる</button><button id="tRun" class="card big run" data-t="runMode">せわしいもぐら</button><button id="tEx" class="card big" style="display:none">？？？</button><div class="tbr"><button id="tBook" class="card" data-t="book">ずかん</button><button id="tSet" class="card" data-t="settings">せってい</button></div></div>
   <div class="tfoot">© 2026 feathecrea</div>
 </div></div>
 <div id="runSel" class="sheet"><div class="panel card small">
@@ -1183,15 +1183,15 @@ Object.assign(TR.es, {resetAsk: "¿Seguro que quieres reiniciar?\nSe borrarán t
 Object.assign(TR.pt, {resetAsk: "Quer mesmo reiniciar?\nTodos os registros do livro e dos amigos serão apagados.", cancel: "Cancelar", resetDo: "Reiniciar", guide: "Como jogar", view: "Ver", gMove: "Toque no canto inferior esquerdo e incline para os lados para andar.", gMoveR: "Toque no canto inferior direito e incline para os lados para andar.", gJump: "Puxe o joystick para cima para pular.", gDigA: "Segure na terra para cavar e num buraco para tapar.", gDigM: "Troque entre Cavar e Tapar no botão abaixo e toque onde quiser.", gHint: "Há um tesouro para onde aponta a seta «?».", gMoveK: "A / D para andar", gJumpK: "Espaço para pular", gDigKA: "Clique na terra para cavar ou num buraco para tapar.", gDigKM: "Troque no botão abaixo e clique para cavar ou tapar.", sWormFix: 'Desculpa.\nVou arrumar a sua casa.', nWorm: 'Minhoca', sDeepHand: 'Minhas patinhas estão começando a doer…', sDeerCome: 'Ai, alguém está vindo…!', sPhew: 'Ufa… que alívio.', sDeeper2: 'Mas ainda é perigoso.\nVamos enterrar mais fundo!', sVisit: 'Ah, é você, daquela vez…!', nakama: 'Amigos', nLady: 'Joaninha', nPill: 'Tatuzinho', nHole: 'Buracos tapados', sBugOk: 'Agora você está a salvo.', resBugs: n => 'Bichinhos ajudados hoje: ' + n, bookBugs: n => 'Bichinhos ajudados no total: ' + n, sHole: 'Ih, tem um buraco.\nAlguém pode cair…', sHoleOk: 'Pronto. Assim está bom.', resHoles: n => 'Buracos tapados hoje: ' + n, bookHoles: n => 'Buracos tapados no total: ' + n, thanks: 'Obrigado por jogar!'});
 let lang = 'ja';
 /* せわしいもぐら */
-Object.assign(STR, {runMode: ['せわしいもぐら', 'Busy Mole'], runSubtitle: ['タイムアタックレース', 'Time Trial Race'], runPick: ['コースをえらんでね', 'Choose a course'], c1: ['コース1　みじかい', 'Course 1: Short'], c2: ['コース2　ふつう', 'Course 2: Medium'], c3: ['コース3　ながい', 'Course 3: Long'],
+Object.assign(STR, {runMode: ['せわしいもぐら', 'Busy Mole'], runPick: ['コースをえらんでね', 'Choose a course'], c1: ['コース1　みじかい', 'Course 1: Short'], c2: ['コース2　ふつう', 'Course 2: Medium'], c3: ['コース3　ながい', 'Course 3: Long'],
   best: [t => 'ベスト ' + t, t => 'Best ' + t], noRec: ['きろくなし', 'No record'], retry: ['もういちど', 'Try again'], courses: ['コースをえらぶ', 'Courses'], share: ['シェア', 'Share'], saveImg: ['画像を保存', 'Save image'],
   newBest: ['ベスト更新！', 'New best!'], go: ['スタート！', 'GO!'], goal: ['ゴール！', 'GOAL!'], mGold: ['きんメダル', 'Gold medal'], mSilver: ['ぎんメダル', 'Silver medal'], mBronze: ['どうメダル', 'Bronze medal'], mNone: ['メダルまで、あと少し', 'Almost a medal'],
   runTimeL: ['タイム', 'Time'],
   shareTxt: [(c, t) => 'せわしいもぐら ' + c + ' を ' + t + ' でゴール！', (c, t) => 'Busy Mole — ' + c + ' cleared in ' + t + '!']});
-Object.assign(TR.zh, {runMode: '忙碌的鼹鼠', runSubtitle: '计时竞速', runPick: '选择路线', c1: '路线1　短', c2: '路线2　中', c3: '路线3　长', best: t => '最佳 ' + t, noRec: '暂无记录', retry: '再来一次', courses: '选择路线', share: '分享', saveImg: '保存图片', newBest: '刷新最佳！', go: '开始！', goal: '到达终点！', mGold: '金牌', mSilver: '银牌', mBronze: '铜牌', mNone: '差一点就能拿到奖牌', runTimeL: '用时', shareTxt: (c, t) => '忙碌的鼹鼠 ' + c + ' 用时 ' + t + ' 到达终点！'});
-Object.assign(TR.ko, {runMode: '바쁜 두더지', runSubtitle: '타임어택 레이스', runPick: '코스를 고르세요', c1: '코스 1　짧음', c2: '코스 2　보통', c3: '코스 3　김', best: t => '베스트 ' + t, noRec: '기록 없음', retry: '다시 하기', courses: '코스 선택', share: '공유', saveImg: '이미지 저장', newBest: '최고 기록 갱신!', go: '출발!', goal: '골인!', mGold: '금메달', mSilver: '은메달', mBronze: '동메달', mNone: '메달까지 조금만 더', runTimeL: '시간', shareTxt: (c, t) => '바쁜 두더지 ' + c + ' 을(를) ' + t + ' 에 골인!'});
-Object.assign(TR.es, {runMode: 'El topo apurado', runSubtitle: 'Carrera contrarreloj', runPick: 'Elige una ruta', c1: 'Ruta 1: corta', c2: 'Ruta 2: media', c3: 'Ruta 3: larga', best: t => 'Mejor ' + t, noRec: 'Sin récord', retry: 'Otra vez', courses: 'Rutas', share: 'Compartir', saveImg: 'Guardar imagen', newBest: '¡Nuevo récord!', go: '¡YA!', goal: '¡META!', mGold: 'Medalla de oro', mSilver: 'Medalla de plata', mBronze: 'Medalla de bronce', mNone: 'Casi una medalla', runTimeL: 'Tiempo', shareTxt: (c, t) => '¡El topo apurado: ' + c + ' en ' + t + '!'});
-Object.assign(TR.pt, {runMode: 'A toupeira apressada', runSubtitle: 'Corrida contra o tempo', runPick: 'Escolha um percurso', c1: 'Percurso 1: curto', c2: 'Percurso 2: médio', c3: 'Percurso 3: longo', best: t => 'Melhor ' + t, noRec: 'Sem recorde', retry: 'De novo', courses: 'Percursos', share: 'Compartilhar', saveImg: 'Salvar imagem', newBest: 'Novo recorde!', go: 'JÁ!', goal: 'CHEGOU!', mGold: 'Medalha de ouro', mSilver: 'Medalha de prata', mBronze: 'Medalha de bronze', mNone: 'Quase uma medalha', runTimeL: 'Tempo', shareTxt: (c, t) => 'A toupeira apressada: ' + c + ' em ' + t + '!'});
+Object.assign(TR.zh, {runMode: '忙碌的鼹鼠', runPick: '选择路线', c1: '路线1　短', c2: '路线2　中', c3: '路线3　长', best: t => '最佳 ' + t, noRec: '暂无记录', retry: '再来一次', courses: '选择路线', share: '分享', saveImg: '保存图片', newBest: '刷新最佳！', go: '开始！', goal: '到达终点！', mGold: '金牌', mSilver: '银牌', mBronze: '铜牌', mNone: '差一点就能拿到奖牌', runTimeL: '用时', shareTxt: (c, t) => '忙碌的鼹鼠 ' + c + ' 用时 ' + t + ' 到达终点！'});
+Object.assign(TR.ko, {runMode: '바쁜 두더지', runPick: '코스를 고르세요', c1: '코스 1　짧음', c2: '코스 2　보통', c3: '코스 3　김', best: t => '베스트 ' + t, noRec: '기록 없음', retry: '다시 하기', courses: '코스 선택', share: '공유', saveImg: '이미지 저장', newBest: '최고 기록 갱신!', go: '출발!', goal: '골인!', mGold: '금메달', mSilver: '은메달', mBronze: '동메달', mNone: '메달까지 조금만 더', runTimeL: '시간', shareTxt: (c, t) => '바쁜 두더지 ' + c + ' 을(를) ' + t + ' 에 골인!'});
+Object.assign(TR.es, {runMode: 'El topo apurado', runPick: 'Elige una ruta', c1: 'Ruta 1: corta', c2: 'Ruta 2: media', c3: 'Ruta 3: larga', best: t => 'Mejor ' + t, noRec: 'Sin récord', retry: 'Otra vez', courses: 'Rutas', share: 'Compartir', saveImg: 'Guardar imagen', newBest: '¡Nuevo récord!', go: '¡YA!', goal: '¡META!', mGold: 'Medalla de oro', mSilver: 'Medalla de plata', mBronze: 'Medalla de bronce', mNone: 'Casi una medalla', runTimeL: 'Tiempo', shareTxt: (c, t) => '¡El topo apurado: ' + c + ' en ' + t + '!'});
+Object.assign(TR.pt, {runMode: 'A toupeira apressada', runPick: 'Escolha um percurso', c1: 'Percurso 1: curto', c2: 'Percurso 2: médio', c3: 'Percurso 3: longo', best: t => 'Melhor ' + t, noRec: 'Sem recorde', retry: 'De novo', courses: 'Percursos', share: 'Compartilhar', saveImg: 'Salvar imagem', newBest: 'Novo recorde!', go: 'JÁ!', goal: 'CHEGOU!', mGold: 'Medalha de ouro', mSilver: 'Medalha de prata', mBronze: 'Medalha de bronze', mNone: 'Quase uma medalha', runTimeL: 'Tempo', shareTxt: (c, t) => 'A toupeira apressada: ' + c + ' em ' + t + '!'});
 function T(k, a, b){ let v = lang === 'ja' ? STR[k][0] : lang === 'en' ? STR[k][1] : TR[lang][k]; if (v === undefined) v = STR[k][1]; return typeof v === 'function' ? v(a, b) : v; }
 const itr = d => lang === 'ja' ? [d.name, d.line] : (lang === 'en' ? EN[d.id] : ITR[lang][d.id]) || EN[d.id] || [d.name, d.line];
 const nm = d => itr(d)[0], ln = d => itr(d)[1];
@@ -2129,8 +2129,13 @@ function updateRun(dt){
   }
   if (r.goT > 0){ r.goT -= dt; if (r.goT <= 0) runCount.classList.remove('pop'); }
   if (r.state === 'go'){
+    const lx = r.lx !== undefined ? r.lx : hero.x, ly = r.ly !== undefined ? r.ly : hero.y;
     r.t += dt; r.recT -= dt;
-    if (r.recT <= 0){ r.recT += 0.1; r.rec.push(Math.round(hero.x * 100), Math.round(hero.y * 100), hero.face); }
+    while (r.recT <= 0){   // ちょうど0.1秒ごとの位置を記録する（前の画面と今の画面のあいだを計算でうめる）
+      const u = dt > 0 ? 1 + r.recT / dt : 1;
+      r.rec.push(Math.round((lx + (hero.x - lx) * u) * 100), Math.round((ly + (hero.y - ly) * u) * 100), hero.face); r.recT += 0.1;
+    }
+    r.lx = hero.x; r.ly = hero.y;
     const lay = runInfo, onLast = hero.y > lay.goalFl - 1 && hero.y < lay.goalFl + 5;
     if (onLast && (lay.goalDir > 0 ? hero.x >= lay.goalX - 0.2 : hero.x <= lay.goalX + 0.2)) runGoal();
     runHudUpd();
