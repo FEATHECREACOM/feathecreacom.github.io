@@ -184,7 +184,7 @@
   #runCount{position:fixed;left:50%;top:36%;font-size:84px;color:#5a3a2a;text-shadow:0 0 6px #fff,0 0 6px #fff,0 0 12px #fff;opacity:0;pointer-events:none;z-index:9;white-space:nowrap;transform:translate(-50%,-50%)}
   #runCount.pop{animation:rcount 1s ease-out forwards}
   @keyframes rcount{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%,72%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
-  .tb .run{background:#d4ebef}.tb .run-subtitle{display:block;font-size:12px;line-height:1.25;margin-top:2px}.tbr{display:flex;gap:10px}.tb .tbr button{width:95px}
+  .tb .run{background:#d4ebef}.tbr{display:flex;gap:10px}.tb .tbr button{width:95px}
   @media (max-height:700px){.tart{transform:scale(.78);margin:-22px auto -20px}#title h1{margin:2px 0 8px}.tl{margin-bottom:10px}}
   @media (max-height:500px){.tart{transform:scale(.5);margin:-56px auto -50px}#title h1{font-size:26px;margin:0 0 6px}#title h1.long{font-size:22px}.tl{gap:5px;margin-bottom:8px}.tl button{min-height:28px;padding:3px 2px;font-size:12px}.tb{gap:6px}.tb button{padding:6px 0;font-size:15px}.tb .big{padding:7px 0;font-size:16px}.tfoot{margin-top:6px}}
   #rsList{display:flex;flex-direction:column;gap:10px;margin:12px 0 4px}
@@ -281,7 +281,7 @@
   <div class="tart"><img class="t1" src="i/tree.png" alt=""><img class="t2" src="i/flowers.png" alt=""><div class="tm"><img src="i/mole_body.png" alt=""><img class="ta" src="i/mole_arm.png" alt=""></div><img class="t3" src="i/butterfly.png" alt=""><div class="tg"></div></div>
   <h1 data-t="title">やさしいもぐら</h1>
   <div class="tl" id="tLang" aria-label="Language"></div>
-  <div class="tb"><button id="tStart" class="card big" data-t="start">はじめる</button><button id="tRun" class="card big run"><span data-t="runMode">せわしいもぐら</span><span class="run-subtitle" data-t="runSubtitle">タイムアタックレース</span></button><button id="tEx" class="card big" style="display:none">？？？</button><div class="tbr"><button id="tBook" class="card" data-t="book">ずかん</button><button id="tSet" class="card" data-t="settings">せってい</button></div></div>
+  <div class="tb"><button id="tStart" class="card big" data-t="start">はじめる</button><button id="tRun" class="card big run" data-t="runMode">せわしいもぐら</button><button id="tEx" class="card big" style="display:none">？？？</button><div class="tbr"><button id="tBook" class="card" data-t="book">ずかん</button><button id="tSet" class="card" data-t="settings">せってい</button></div></div>
   <div class="tfoot">© 2026 feathecrea</div>
 </div></div>
 <div id="runSel" class="sheet"><div class="panel card small">
@@ -316,7 +316,7 @@
 <div id="flip"></div>
 <div id="err">3Dライブラリを読み込めませんでした。通信状況を確認して、もう一度開いてみてください。</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="busy-mole-ranking.js?v=2"></script>
+<script src="busy-mole-ranking.js"></script>
 <script>
 (() => {
 'use strict';
@@ -1189,15 +1189,15 @@ Object.assign(TR.es, {resetAsk: "¿Seguro que quieres reiniciar?\nSe borrarán t
 Object.assign(TR.pt, {resetAsk: "Quer mesmo reiniciar?\nTodos os registros do livro e dos amigos serão apagados.", cancel: "Cancelar", resetDo: "Reiniciar", guide: "Como jogar", view: "Ver", gMove: "Toque no canto inferior esquerdo e incline para os lados para andar.", gMoveR: "Toque no canto inferior direito e incline para os lados para andar.", gJump: "Puxe o joystick para cima para pular.", gDigA: "Segure na terra para cavar e num buraco para tapar.", gDigM: "Troque entre Cavar e Tapar no botão abaixo e toque onde quiser.", gHint: "Há um tesouro para onde aponta a seta «?».", gMoveK: "A / D para andar", gJumpK: "Espaço para pular", gDigKA: "Clique na terra para cavar ou num buraco para tapar.", gDigKM: "Troque no botão abaixo e clique para cavar ou tapar.", sWormFix: 'Desculpa.\nVou arrumar a sua casa.', nWorm: 'Minhoca', sDeepHand: 'Minhas patinhas estão começando a doer…', sDeerCome: 'Ai, alguém está vindo…!', sPhew: 'Ufa… que alívio.', sDeeper2: 'Mas ainda é perigoso.\nVamos enterrar mais fundo!', sVisit: 'Ah, é você, daquela vez…!', nakama: 'Amigos', nLady: 'Joaninha', nPill: 'Tatuzinho', nHole: 'Buracos tapados', sBugOk: 'Agora você está a salvo.', resBugs: n => 'Bichinhos ajudados hoje: ' + n, bookBugs: n => 'Bichinhos ajudados no total: ' + n, sHole: 'Ih, tem um buraco.\nAlguém pode cair…', sHoleOk: 'Pronto. Assim está bom.', resHoles: n => 'Buracos tapados hoje: ' + n, bookHoles: n => 'Buracos tapados no total: ' + n, thanks: 'Obrigado por jogar!'});
 let lang = 'ja';
 /* せわしいもぐら */
-Object.assign(STR, {runMode: ['せわしいもぐら', 'Busy Mole'], runSubtitle: ['タイムアタックレース', 'Time Trial Race'], runPick: ['コースをえらんでね', 'Choose a course'], c1: ['コース1　みじかい', 'Course 1: Short'], c2: ['コース2　ふつう', 'Course 2: Medium'], c3: ['コース3　ながい', 'Course 3: Long'],
+Object.assign(STR, {runMode: ['せわしいもぐら', 'Busy Mole'], runPick: ['コースをえらんでね', 'Choose a course'], c1: ['コース1　みじかい', 'Course 1: Short'], c2: ['コース2　ふつう', 'Course 2: Medium'], c3: ['コース3　ながい', 'Course 3: Long'],
   best: [t => 'ベスト ' + t, t => 'Best ' + t], noRec: ['きろくなし', 'No record'], retry: ['もういちど', 'Try again'], courses: ['コースをえらぶ', 'Courses'], share: ['シェア', 'Share'], saveImg: ['画像を保存', 'Save image'],
   newBest: ['ベスト更新！', 'New best!'], go: ['スタート！', 'GO!'], goal: ['ゴール！', 'GOAL!'], mGold: ['きんメダル', 'Gold medal'], mSilver: ['ぎんメダル', 'Silver medal'], mBronze: ['どうメダル', 'Bronze medal'], mNone: ['メダルまで、あと少し', 'Almost a medal'],
   runTimeL: ['タイム', 'Time'],
   shareTxt: [(c, t) => 'せわしいもぐら ' + c + ' を ' + t + ' でゴール！', (c, t) => 'Busy Mole — ' + c + ' cleared in ' + t + '!']});
-Object.assign(TR.zh, {runMode: '忙碌的鼹鼠', runSubtitle: '计时竞速', runPick: '选择路线', c1: '路线1　短', c2: '路线2　中', c3: '路线3　长', best: t => '最佳 ' + t, noRec: '暂无记录', retry: '再来一次', courses: '选择路线', share: '分享', saveImg: '保存图片', newBest: '刷新最佳！', go: '开始！', goal: '到达终点！', mGold: '金牌', mSilver: '银牌', mBronze: '铜牌', mNone: '差一点就能拿到奖牌', runTimeL: '用时', shareTxt: (c, t) => '忙碌的鼹鼠 ' + c + ' 用时 ' + t + ' 到达终点！'});
-Object.assign(TR.ko, {runMode: '바쁜 두더지', runSubtitle: '타임어택 레이스', runPick: '코스를 고르세요', c1: '코스 1　짧음', c2: '코스 2　보통', c3: '코스 3　김', best: t => '베스트 ' + t, noRec: '기록 없음', retry: '다시 하기', courses: '코스 선택', share: '공유', saveImg: '이미지 저장', newBest: '최고 기록 갱신!', go: '출발!', goal: '골인!', mGold: '금메달', mSilver: '은메달', mBronze: '동메달', mNone: '메달까지 조금만 더', runTimeL: '시간', shareTxt: (c, t) => '바쁜 두더지 ' + c + ' 을(를) ' + t + ' 에 골인!'});
-Object.assign(TR.es, {runMode: 'El topo apurado', runSubtitle: 'Carrera contrarreloj', runPick: 'Elige una ruta', c1: 'Ruta 1: corta', c2: 'Ruta 2: media', c3: 'Ruta 3: larga', best: t => 'Mejor ' + t, noRec: 'Sin récord', retry: 'Otra vez', courses: 'Rutas', share: 'Compartir', saveImg: 'Guardar imagen', newBest: '¡Nuevo récord!', go: '¡YA!', goal: '¡META!', mGold: 'Medalla de oro', mSilver: 'Medalla de plata', mBronze: 'Medalla de bronce', mNone: 'Casi una medalla', runTimeL: 'Tiempo', shareTxt: (c, t) => '¡El topo apurado: ' + c + ' en ' + t + '!'});
-Object.assign(TR.pt, {runMode: 'A toupeira apressada', runSubtitle: 'Corrida contra o tempo', runPick: 'Escolha um percurso', c1: 'Percurso 1: curto', c2: 'Percurso 2: médio', c3: 'Percurso 3: longo', best: t => 'Melhor ' + t, noRec: 'Sem recorde', retry: 'De novo', courses: 'Percursos', share: 'Compartilhar', saveImg: 'Salvar imagem', newBest: 'Novo recorde!', go: 'JÁ!', goal: 'CHEGOU!', mGold: 'Medalha de ouro', mSilver: 'Medalha de prata', mBronze: 'Medalha de bronze', mNone: 'Quase uma medalha', runTimeL: 'Tempo', shareTxt: (c, t) => 'A toupeira apressada: ' + c + ' em ' + t + '!'});
+Object.assign(TR.zh, {runMode: '忙碌的鼹鼠', runPick: '选择路线', c1: '路线1　短', c2: '路线2　中', c3: '路线3　长', best: t => '最佳 ' + t, noRec: '暂无记录', retry: '再来一次', courses: '选择路线', share: '分享', saveImg: '保存图片', newBest: '刷新最佳！', go: '开始！', goal: '到达终点！', mGold: '金牌', mSilver: '银牌', mBronze: '铜牌', mNone: '差一点就能拿到奖牌', runTimeL: '用时', shareTxt: (c, t) => '忙碌的鼹鼠 ' + c + ' 用时 ' + t + ' 到达终点！'});
+Object.assign(TR.ko, {runMode: '바쁜 두더지', runPick: '코스를 고르세요', c1: '코스 1　짧음', c2: '코스 2　보통', c3: '코스 3　김', best: t => '베스트 ' + t, noRec: '기록 없음', retry: '다시 하기', courses: '코스 선택', share: '공유', saveImg: '이미지 저장', newBest: '최고 기록 갱신!', go: '출발!', goal: '골인!', mGold: '금메달', mSilver: '은메달', mBronze: '동메달', mNone: '메달까지 조금만 더', runTimeL: '시간', shareTxt: (c, t) => '바쁜 두더지 ' + c + ' 을(를) ' + t + ' 에 골인!'});
+Object.assign(TR.es, {runMode: 'El topo apurado', runPick: 'Elige una ruta', c1: 'Ruta 1: corta', c2: 'Ruta 2: media', c3: 'Ruta 3: larga', best: t => 'Mejor ' + t, noRec: 'Sin récord', retry: 'Otra vez', courses: 'Rutas', share: 'Compartir', saveImg: 'Guardar imagen', newBest: '¡Nuevo récord!', go: '¡YA!', goal: '¡META!', mGold: 'Medalla de oro', mSilver: 'Medalla de plata', mBronze: 'Medalla de bronce', mNone: 'Casi una medalla', runTimeL: 'Tiempo', shareTxt: (c, t) => '¡El topo apurado: ' + c + ' en ' + t + '!'});
+Object.assign(TR.pt, {runMode: 'A toupeira apressada', runPick: 'Escolha um percurso', c1: 'Percurso 1: curto', c2: 'Percurso 2: médio', c3: 'Percurso 3: longo', best: t => 'Melhor ' + t, noRec: 'Sem recorde', retry: 'De novo', courses: 'Percursos', share: 'Compartilhar', saveImg: 'Salvar imagem', newBest: 'Novo recorde!', go: 'JÁ!', goal: 'CHEGOU!', mGold: 'Medalha de ouro', mSilver: 'Medalha de prata', mBronze: 'Medalha de bronze', mNone: 'Quase uma medalha', runTimeL: 'Tempo', shareTxt: (c, t) => 'A toupeira apressada: ' + c + ' em ' + t + '!'});
 Object.assign(STR, {retryRun: ['↺ やりなおす', '↺ Restart'], ghostL: ['ゴースト', 'Ghost'], gm_none: ['なし', 'None'], gm_me: ['じぶん', 'Mine'], gm_top: ['1位', 'Top'], gm_both: ['りょうほう', 'Both'],
   toTop: [d => '1位まで あと ' + d + '秒', d => d + 's behind the top time'], beatTop: [d => '1位より ' + d + '秒 はやい！', d => d + 's faster than the top time!'], youTop: ['あなたが1位！', "You're #1!"], tieTop: ['1位と同じタイム！', 'Tied with the top time!']});
 Object.assign(TR.zh, {retryRun: '↺ 重来', ghostL: '幽灵', gm_none: '无', gm_me: '自己', gm_top: '第1名', gm_both: '两者', toTop: d => '距离第1名还差 ' + d + ' 秒', beatTop: d => '比第1名快 ' + d + ' 秒！', youTop: '你是第1名！', tieTop: '与第1名同时！'});
@@ -1219,7 +1219,7 @@ const texCache = {};
 const itemTex = id => texCache[id] || (texCache[id] = new THREE.TextureLoader().load('i/' + id + '.png'));
 const imgSrc = id => 'i/' + id + '.png';
 const SAVE_KEY = 'yasashii-mogura-save-1';
-let save = {found: [], ex: false, day: 0, mv: 60, sv: 80, lang: '', auto: true, hand: 'L', cs: 1, flick: false, stickFix: false};
+let save = {found: [], ex: false, day: 0, mv: 60, sv: 80, lang: '', auto: false,   /* ほる・もるは、はじめは手動で切りかえ */ hand: 'L', cs: 1, flick: false, stickFix: false};
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && Array.isArray(s.found)) save = Object.assign(save, s); } catch (e) {}
 lang = LANGS.some(l => l[0] === save.lang) ? save.lang : '';
 if (!lang) { const nl = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']); for (const n of nl) { const c = String(n).toLowerCase().slice(0, 2); if (LANGS.some(l => l[0] === c)) { lang = c; break; } } if (!lang) lang = 'en'; }
@@ -2118,7 +2118,7 @@ const GHOST_MODES = ['none', 'me', 'top', 'both'];
 const ghostMode = () => GHOST_MODES.includes(save.ghostMode) ? save.ghostMode : 'both';
 const runTop = {};   // コースごとの1位（{name, time, mine, ghost}）。コースを選んだときに取りにいく
 function fetchTop(c){ return rank.topGhost(c).then(d => { runTop[c] = d; if (stage.run && stage.run.c === c && !stage.run.top) stage.run.top = useTop(d); return d; }); }
-const useTop = d => d && d.ghost && !d.mine && (ghostMode() === 'top' || ghostMode() === 'both') ? d : null;   // 自分が1位なら、じぶんのゴーストと同じなので出さない
+const useTop = d => d && d.ghost && (ghostMode() === 'top' || ghostMode() === 'both') ? d : null;   // 自分が1位でも、1位のゴーストは金色で出す
 function drawGhost(m, g, t, op){
   const f = t / 0.1, n = g.length / 3, i = Math.min(Math.floor(f), n - 1), j = Math.min(i + 1, n - 1), u = Math.min(1, f - i);
   const x = (g[i * 3] + (g[j * 3] - g[i * 3]) * u) / 100, y = (g[i * 3 + 1] + (g[j * 3 + 1] - g[i * 3 + 1]) * u) / 100;
@@ -2180,7 +2180,7 @@ function updateRun(dt){
   if (r.state === 'goal'){ r.endT += dt; if (r.endT > 1.9 && !r.shown){ r.shown = true; showRunRes(); } }
   // ゴースト（ベストのときの自分・1位の人）
   const run = r.state === 'go' || r.state === 'goal';
-  if (r.ghost && run) drawGhost(ghostM, r.ghost, r.t, 0.32); else ghostM.visible = false;
+  if (r.ghost && run && !(r.top && r.top.mine)) drawGhost(ghostM, r.ghost, r.t, 0.32); else ghostM.visible = false;   // 1位が自分なら、同じ走りが2体重ならないように金色だけ
   if (r.top && run){
     const [x, y, gone] = drawGhost(topM, r.top.ghost, r.t, 0.42);
     if (!r.topNamed){ setTopLabel(r.top.name); r.topNamed = true; }
@@ -2233,9 +2233,9 @@ function showRunRes(){
   document.getElementById('rrShare').style.display = navigator.share ? '' : 'none';
   const tp = runTop[c], tEl = document.getElementById('rrTop');   // 1位まで あと ○秒
   if (!tp) tEl.textContent = '';
-  else if (tp.mine) tEl.textContent = T('youTop');
+  else if (tp.mine && r.t > tp.time - 0.005) tEl.textContent = T('youTop');
   else { const d = r.t - tp.time; tEl.textContent = Math.abs(d) < 0.005 ? T('tieTop') : d > 0 ? T('toTop', d.toFixed(2)) : T('beatTop', (-d).toFixed(2)); }
-  tEl.classList.toggle('win', !!tp && (tp.mine || r.t < tp.time));
+  tEl.classList.toggle('win', !!tp && (tp.mine || r.t < tp.time - 0.005));
   runPostBtn(); runResEl.classList.add('on');
   if (r.medal) setTimeout(() => sfx('medal', 0.75), 350);
 }
