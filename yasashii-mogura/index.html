@@ -28,6 +28,7 @@
   .tbtn{position:fixed;top:10px;height:40px;padding:0 14px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;z-index:8;transition:opacity 1s}
   #home{right:12px}
   #bookBtn{right:92px}
+  #retryBtn{display:none}body.runStage #retryBtn{display:block}
   #setBtn{right:180px;width:44px;padding:0;display:flex;align-items:center;justify-content:center}
   body.auto #modes{display:none}
   body.ended .tbtn, body.ended #hud, body.ended #modes, body.ended .pad{opacity:0;pointer-events:none}
@@ -190,6 +191,9 @@
   .rsc{font:inherit;color:var(--ink);cursor:pointer;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:17px;background:#fff;text-align:left}
   .rsc span{font-size:13px;font-weight:500;opacity:.85;white-space:nowrap}
   #rrTime{font-size:56px;text-align:center;margin:2px 0 0;font-variant-numeric:tabular-nums;line-height:1.2}
+  .rsg{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 2px;flex-wrap:wrap}.rsg .note{margin:0}
+  #rsGhost{display:grid;grid-template-columns:repeat(4,auto);gap:5px}#rsGhost button{font:inherit;font-size:13px;color:var(--ink);padding:6px 10px;cursor:pointer;background:#fff;white-space:nowrap}#rsGhost button[aria-pressed="true"]{background:#ffe39a}
+  #rrTop{text-align:center;font-size:16px;margin:2px 0;color:#7a5a48;font-weight:700}#rrTop.win{color:#c0392b}
   #rrMedal{text-align:center;font-size:20px;margin:2px 0}
   #rrNew{text-align:center;color:#e2574c;font-size:17px;margin:2px 0}
   #runRes .note{margin:3px 0}
@@ -231,6 +235,7 @@
 <div id="runCount"></div>
 <div id="hud" class="card"><span data-t="found">みつけた</span> <b id="foundN">0</b>/<span id="foundT">10</span> <span id="gear"></span></div>
 <button id="bookBtn" class="card tbtn" data-t="book">ずかん</button>
+<button id="retryBtn" class="card tbtn" data-t="retryRun">↺ やりなおす</button>
 <button id="setBtn" class="card tbtn" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3e180c" stroke-width="2" stroke-linejoin="round"><path d="M18.88 9.87 L21.46 10.38 L21.46 13.62 L18.88 14.13 L18.37 15.36 L19.84 17.54 L17.54 19.84 L15.36 18.37 L14.13 18.88 L13.62 21.46 L10.38 21.46 L9.87 18.88 L8.64 18.37 L6.46 19.84 L4.16 17.54 L5.63 15.36 L5.12 14.13 L2.54 13.62 L2.54 10.38 L5.12 9.87 L5.63 8.64 L4.16 6.46 L6.46 4.16 L8.64 5.63 L9.87 5.12 L10.38 2.54 L13.62 2.54 L14.13 5.12 L15.36 5.63 L17.54 4.16 L19.84 6.46 L18.37 8.64Z" fill="#f3e3c3"/><circle cx="12" cy="12" r="3"/></svg></button>
 <button id="home" class="card tbtn" data-t="home">かえる</button>
 <div id="hint"><span data-t="hint">A・D で移動／スペースでジャンプ／E で「ほる」「もる」を切り替え</span></div>
@@ -281,10 +286,11 @@
 </div></div>
 <div id="runSel" class="sheet"><div class="panel card small">
   <h2 data-t="runMode">せわしいもぐら</h2><div class="note" data-t="runPick">コースをえらんでね</div><div id="rsList"></div>
+  <div class="rsg"><span class="note" data-t="ghostL">ゴースト</span><div id="rsGhost"></div></div>
   <div class="btns"><button id="rsRank" class="card" data-t="rank">ランキング</button><button id="rsBack" class="card" data-t="back">もどる</button></div>
 </div></div>
 <div id="runRes" class="sheet"><div class="panel card small">
-  <h2 id="rrCourse"></h2><div id="rrTime"></div><div id="rrNew" data-t="newBest">ベスト更新！</div><div id="rrMedal"></div><div id="rrBest" class="note"></div>
+  <h2 id="rrCourse"></h2><div id="rrTime"></div><div id="rrNew" data-t="newBest">ベスト更新！</div><div id="rrMedal"></div><div id="rrTop"></div><div id="rrBest" class="note"></div>
   <div class="btns"><button id="rrPost" class="card big" data-t="rankPost">ランキングにのせる</button></div>
   <div class="btns"><button id="rrRetry" class="card big" data-t="retry">もういちど</button><button id="rrCourses" class="card" data-t="courses">コースをえらぶ</button><button id="rrRank" class="card" data-t="rank">ランキング</button></div>
   <div class="btns"><button id="rrShare" class="card" data-t="share">シェア</button><button id="rrX" class="card">X</button><button id="rrBsky" class="card">Bluesky</button><button id="rrSave" class="card" data-t="saveImg">画像を保存</button></div>
@@ -310,7 +316,7 @@
 <div id="flip"></div>
 <div id="err">3Dライブラリを読み込めませんでした。通信状況を確認して、もう一度開いてみてください。</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="busy-mole-ranking.js"></script>
+<script src="busy-mole-ranking.js?v=2"></script>
 <script>
 (() => {
 'use strict';
@@ -1192,13 +1198,19 @@ Object.assign(TR.zh, {runMode: '忙碌的鼹鼠', runSubtitle: '计时竞速', r
 Object.assign(TR.ko, {runMode: '바쁜 두더지', runSubtitle: '타임어택 레이스', runPick: '코스를 고르세요', c1: '코스 1　짧음', c2: '코스 2　보통', c3: '코스 3　김', best: t => '베스트 ' + t, noRec: '기록 없음', retry: '다시 하기', courses: '코스 선택', share: '공유', saveImg: '이미지 저장', newBest: '최고 기록 갱신!', go: '출발!', goal: '골인!', mGold: '금메달', mSilver: '은메달', mBronze: '동메달', mNone: '메달까지 조금만 더', runTimeL: '시간', shareTxt: (c, t) => '바쁜 두더지 ' + c + ' 을(를) ' + t + ' 에 골인!'});
 Object.assign(TR.es, {runMode: 'El topo apurado', runSubtitle: 'Carrera contrarreloj', runPick: 'Elige una ruta', c1: 'Ruta 1: corta', c2: 'Ruta 2: media', c3: 'Ruta 3: larga', best: t => 'Mejor ' + t, noRec: 'Sin récord', retry: 'Otra vez', courses: 'Rutas', share: 'Compartir', saveImg: 'Guardar imagen', newBest: '¡Nuevo récord!', go: '¡YA!', goal: '¡META!', mGold: 'Medalla de oro', mSilver: 'Medalla de plata', mBronze: 'Medalla de bronce', mNone: 'Casi una medalla', runTimeL: 'Tiempo', shareTxt: (c, t) => '¡El topo apurado: ' + c + ' en ' + t + '!'});
 Object.assign(TR.pt, {runMode: 'A toupeira apressada', runSubtitle: 'Corrida contra o tempo', runPick: 'Escolha um percurso', c1: 'Percurso 1: curto', c2: 'Percurso 2: médio', c3: 'Percurso 3: longo', best: t => 'Melhor ' + t, noRec: 'Sem recorde', retry: 'De novo', courses: 'Percursos', share: 'Compartilhar', saveImg: 'Salvar imagem', newBest: 'Novo recorde!', go: 'JÁ!', goal: 'CHEGOU!', mGold: 'Medalha de ouro', mSilver: 'Medalha de prata', mBronze: 'Medalha de bronze', mNone: 'Quase uma medalha', runTimeL: 'Tempo', shareTxt: (c, t) => 'A toupeira apressada: ' + c + ' em ' + t + '!'});
+Object.assign(STR, {retryRun: ['↺ やりなおす', '↺ Restart'], ghostL: ['ゴースト', 'Ghost'], gm_none: ['なし', 'None'], gm_me: ['じぶん', 'Mine'], gm_top: ['1位', 'Top'], gm_both: ['りょうほう', 'Both'],
+  toTop: [d => '1位まで あと ' + d + '秒', d => d + 's behind the top time'], beatTop: [d => '1位より ' + d + '秒 はやい！', d => d + 's faster than the top time!'], youTop: ['あなたが1位！', "You're #1!"], tieTop: ['1位と同じタイム！', 'Tied with the top time!']});
+Object.assign(TR.zh, {retryRun: '↺ 重来', ghostL: '幽灵', gm_none: '无', gm_me: '自己', gm_top: '第1名', gm_both: '两者', toTop: d => '距离第1名还差 ' + d + ' 秒', beatTop: d => '比第1名快 ' + d + ' 秒！', youTop: '你是第1名！', tieTop: '与第1名同时！'});
+Object.assign(TR.ko, {retryRun: '↺ 다시', ghostL: '고스트', gm_none: '없음', gm_me: '내 것', gm_top: '1위', gm_both: '둘 다', toTop: d => '1위까지 ' + d + '초', beatTop: d => '1위보다 ' + d + '초 빨라요!', youTop: '당신이 1위!', tieTop: '1위와 같은 기록!'});
+Object.assign(TR.es, {retryRun: '↺ Reiniciar', ghostL: 'Fantasma', gm_none: 'Ninguno', gm_me: 'Mío', gm_top: 'Récord', gm_both: 'Ambos', toTop: d => 'A ' + d + ' s del récord', beatTop: d => '¡' + d + ' s más rápido que el récord!', youTop: '¡Eres el número 1!', tieTop: '¡Empate con el récord!'});
+Object.assign(TR.pt, {retryRun: '↺ Reiniciar', ghostL: 'Fantasma', gm_none: 'Nenhum', gm_me: 'Meu', gm_top: 'Recorde', gm_both: 'Ambos', toTop: d => 'A ' + d + ' s do recorde', beatTop: d => d + ' s mais rápido que o recorde!', youTop: 'Você é o nº 1!', tieTop: 'Empatou com o recorde!'});
 function T(k, a, b){ let v = lang === 'ja' ? STR[k][0] : lang === 'en' ? STR[k][1] : TR[lang][k]; if (v === undefined) v = STR[k][1]; return typeof v === 'function' ? v(a, b) : v; }
 const itr = d => lang === 'ja' ? [d.name, d.line] : (lang === 'en' ? EN[d.id] : ITR[lang][d.id]) || EN[d.id] || [d.name, d.line];
 const nm = d => itr(d)[0], ln = d => itr(d)[1];
 function applyLang(){ document.documentElement.lang = LANGS.find(l => l[0] === lang)[2]; document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.dataset.t); }); document.title = T('title'); updateNewBadge();
   const long = T('title').length > 8; document.querySelector('#title h1').classList.toggle('long', long); document.getElementById('endTitle').classList.toggle('long', long);
   placeTop(); }
-function placeTop(){ const hb = document.getElementById('home').offsetWidth, bb = document.body.classList.contains('runStage') ? -8 : document.getElementById('bookBtn').offsetWidth; if (hb){ document.getElementById('bookBtn').style.right = (12 + hb + 8) + 'px'; document.getElementById('setBtn').style.right = (12 + hb + 8 + bb + 8) + 'px'; } }
+function placeTop(){ const run = document.body.classList.contains('runStage'), mid = document.getElementById(run ? 'retryBtn' : 'bookBtn'), hb = document.getElementById('home').offsetWidth, bb = mid.offsetWidth; if (hb){ mid.style.right = (12 + hb + 8) + 'px'; document.getElementById('setBtn').style.right = (12 + hb + 8 + bb + 8) + 'px'; } }   // せわしいもぐらでは「ずかん」の場所に「やりなおす」
 
 const CATS = [['cFragile', ['pot', 'teacup', 'bottle', 'egg', 'crystal', 'vase', 'lamp', 'hourglass', 'musicbox', 'snowglobe']], ['cShiny', ['coin', 'emerald', 'ruby', 'crown', 'ring', 'necklace', 'key', 'spoon', 'medal', 'acorn']],
   ['cOld', ['bell', 'boot', 'ocarina', 'compass', 'telescope', 'sword', 'shield', 'map', 'shovel', 'rod']], ['cNature', ['shell', 'leaf', 'trilobite', 'stone', 'amber', 'bigacorn', 'bone', 'sharktooth', 'meteor', 'root']],
@@ -2090,6 +2102,29 @@ function runRockMesh(r){
   }
 }
 const ghostM = new THREE.Group(); { const p = plane(loadTex('mole_body'), 2.3, MOLE_H, 0, ghostM, 0.02); p.material.opacity = 0.32; p.material.depthWrite = false; ghostM.userData.p = p; } ghostM.position.z = 0.28; ghostM.visible = false; scene.add(ghostM);
+// 1位のゴースト：金色っぽい半透明＋頭の上に名前
+const topM = new THREE.Group(); { const p = plane(loadTex('mole_body'), 2.3, MOLE_H, 0, topM, 0.02); p.material.color.set(0xffc94a); p.material.opacity = 0.42; p.material.depthWrite = false; topM.userData.p = p; } topM.position.z = 0.285; topM.visible = false; scene.add(topM);
+const topLabelCv = document.createElement('canvas'); topLabelCv.width = 512; topLabelCv.height = 96;
+const topLabelTex = new THREE.CanvasTexture(topLabelCv), topLabel = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 0.75), new THREE.MeshBasicMaterial({map: topLabelTex, transparent: true, depthWrite: false})); topLabel.position.z = 0.29; topLabel.visible = false; scene.add(topLabel);
+function setTopLabel(txt){
+  const g = topLabelCv.getContext('2d'); g.clearRect(0, 0, 512, 96);
+  g.font = '700 40px "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const w = Math.min(500, g.measureText(txt).width + 44);
+  g.fillStyle = 'rgba(255,233,168,.9)'; g.strokeStyle = 'rgba(62,24,12,.85)'; g.lineWidth = 5; g.beginPath(); if (g.roundRect) g.roundRect(256 - w / 2, 14, w, 68, 34); else g.rect(256 - w / 2, 14, w, 68); g.fill(); g.stroke();
+  g.fillStyle = INK; g.fillText(txt, 256, 50); topLabelTex.needsUpdate = true;
+}
+// ゴーストの出し方：none／me（じぶん）／top（1位）／both（りょうほう）
+const GHOST_MODES = ['none', 'me', 'top', 'both'];
+const ghostMode = () => GHOST_MODES.includes(save.ghostMode) ? save.ghostMode : 'both';
+const runTop = {};   // コースごとの1位（{name, time, mine, ghost}）。コースを選んだときに取りにいく
+function fetchTop(c){ return rank.topGhost(c).then(d => { runTop[c] = d; if (stage.run && stage.run.c === c && !stage.run.top) stage.run.top = useTop(d); return d; }); }
+const useTop = d => d && d.ghost && !d.mine && (ghostMode() === 'top' || ghostMode() === 'both') ? d : null;   // 自分が1位なら、じぶんのゴーストと同じなので出さない
+function drawGhost(m, g, t, op){
+  const f = t / 0.1, n = g.length / 3, i = Math.min(Math.floor(f), n - 1), j = Math.min(i + 1, n - 1), u = Math.min(1, f - i);
+  const x = (g[i * 3] + (g[j * 3] - g[i * 3]) * u) / 100, y = (g[i * 3 + 1] + (g[j * 3 + 1] - g[i * 3 + 1]) * u) / 100;
+  m.visible = true; m.position.set(x, y - hero.r + MOLE_H / 2 + 0.03, m.position.z); m.scale.x = -g[i * 3 + 2];
+  m.userData.p.material.opacity = f > n + 8 ? 0 : op; return [x, y, f > n + 8];
+}
 function runSetup(c){
   while (runG.children.length){ const m = runG.children.pop(); if (m.geometry) m.geometry.dispose(); }
   const lay = runInfo;
@@ -2102,8 +2137,10 @@ function runSetup(c){
     it.p0 = plane(loadTex(lady ? 'bug_lady0' : 'bug_pill0'), w0, w0 * a0[1] / a0[0], 0, it.g, 0.05);
     it.p1 = plane(loadTex(lady ? 'bug_lady1' : 'bug_pill1'), w1, w1 * a1[1] / a1[0], 0, it.g, 0.05); it.p1.visible = false;
   });
-  stage.run = {c, state: 'wait', t: 0, cT: 0, recT: 0, rec: [], ghost: (runRec(c) || {}).g || null, nb: lay.bugs.length, goT: 0};
-  ghostM.visible = false; stage.bugs = 0;
+  const gm = ghostMode();
+  stage.run = {c, state: 'wait', t: 0, cT: 0, recT: 0, rec: [], ghost: gm === 'me' || gm === 'both' ? (runRec(c) || {}).g || null : null, top: useTop(runTop[c]), nb: lay.bugs.length, goT: 0};
+  ghostM.visible = false; topM.visible = false; topLabel.visible = false; stage.bugs = 0;
+  if (gm === 'top' || gm === 'both') fetchTop(c);   // 新しい1位がいるかもしれないので、毎回取りなおす
   runHudUpd();
 }
 // 記録：save.run[コース] = {t: ベスト秒, g: ゴースト（x,y,向き を0.1秒ごと）}
@@ -2141,13 +2178,14 @@ function updateRun(dt){
     runHudUpd();
   }
   if (r.state === 'goal'){ r.endT += dt; if (r.endT > 1.9 && !r.shown){ r.shown = true; showRunRes(); } }
-  // ゴースト（ベストのときの自分）
-  if (r.ghost && (r.state === 'go' || r.state === 'goal')){
-    const g = r.ghost, f = r.t / 0.1, i = Math.min(Math.floor(f), g.length / 3 - 1), j = Math.min(i + 1, g.length / 3 - 1), u = Math.min(1, f - i);
-    const x = (g[i * 3] + (g[j * 3] - g[i * 3]) * u) / 100, y = (g[i * 3 + 1] + (g[j * 3 + 1] - g[i * 3 + 1]) * u) / 100;
-    ghostM.visible = true; ghostM.position.set(x, y - hero.r + MOLE_H / 2 + 0.03, 0.28); ghostM.scale.x = -g[i * 3 + 2];
-    const fade = f > g.length / 3 + 8 ? 0 : 0.32; ghostM.userData.p.material.opacity = fade;
-  } else ghostM.visible = false;
+  // ゴースト（ベストのときの自分・1位の人）
+  const run = r.state === 'go' || r.state === 'goal';
+  if (r.ghost && run) drawGhost(ghostM, r.ghost, r.t, 0.32); else ghostM.visible = false;
+  if (r.top && run){
+    const [x, y, gone] = drawGhost(topM, r.top.ghost, r.t, 0.42);
+    if (!r.topNamed){ setTopLabel(r.top.name); r.topNamed = true; }
+    topLabel.visible = !gone; topLabel.position.set(x, y - hero.r + MOLE_H + 0.45, 0.29);
+  } else { topM.visible = false; topLabel.visible = false; }
 }
 function runGoal(){
   const r = stage.run; r.state = 'goal'; r.endT = 0; talkLock = true; ptr.down = false; keys.left = keys.right = keys.jump = false; stickReset();
@@ -2167,10 +2205,23 @@ function showRunSel(){
     const top = el('span', 'top'); top.dataset.c = c; b.lastChild.appendChild(top);   // みんなの1位（あとから届く）
     b.addEventListener('click', () => { initAudio(); sfx('ui', 0.45); goRun(c); }); box.appendChild(b);
   }
+  const gbox = document.getElementById('rsGhost'); gbox.textContent = '';
+  for (const m of GHOST_MODES){
+    const b = el('button', 'card', T('gm_' + m)); b.type = 'button'; b.setAttribute('aria-pressed', String(ghostMode() === m));
+    b.addEventListener('click', () => { save.ghostMode = m; persist(); sfx('ui', 0.4); for (const x of gbox.children) x.setAttribute('aria-pressed', String(x === b)); });
+    gbox.appendChild(b);
+  }
   runSelEl.classList.add('on');
+  for (let c = 1; c <= 3; c++) fetchTop(c);   // 1位のゴーストを先に取っておく
   rank.tops((c, txt) => { const t = box.querySelector('.top[data-c="' + c + '"]'); if (t) t.textContent = txt; });
 }
 let runCourse = 1;
+function runRetry(){   // 走っている途中で、最初からやりなおす（扉の画面を飛ばして、すぐ 3・2・1）
+  if (!stage.run || paused || ended) return;
+  sfx('ui', 0.45); startStage('run', true); paused = false; runStartCount();
+}
+click('retryBtn', runRetry);
+window.addEventListener('keydown', e => { if (e.code === 'KeyR' && !e.repeat && stage.type === 'run' && !paused){ e.preventDefault(); runRetry(); } });
 function goRun(c){ runCourse = c; pageTurn(() => { titleEl.classList.remove('on'); runSelEl.classList.remove('on'); runResEl.classList.remove('on'); startStage('run'); }); }
 function showRunRes(){
   const r = stage.run, c = r.c; paused = true;
@@ -2180,6 +2231,11 @@ function showRunRes(){
   document.getElementById('rrNew').style.display = r.newBest ? '' : 'none';
   const best = runRec(c); document.getElementById('rrBest').textContent = best ? T('best', fmtT(best.t)) : '';
   document.getElementById('rrShare').style.display = navigator.share ? '' : 'none';
+  const tp = runTop[c], tEl = document.getElementById('rrTop');   // 1位まで あと ○秒
+  if (!tp) tEl.textContent = '';
+  else if (tp.mine) tEl.textContent = T('youTop');
+  else { const d = r.t - tp.time; tEl.textContent = Math.abs(d) < 0.005 ? T('tieTop') : d > 0 ? T('toTop', d.toFixed(2)) : T('beatTop', (-d).toFixed(2)); }
+  tEl.classList.toggle('win', !!tp && (tp.mine || r.t < tp.time));
   runPostBtn(); runResEl.classList.add('on');
   if (r.medal) setTimeout(() => sfx('medal', 0.75), 350);
 }
@@ -2243,7 +2299,7 @@ function startStage(type, quiet){
   setupDecor(type !== 'ex');
   found = 0; foundN.textContent = 0; document.getElementById('foundT').textContent = type === 'ex' ? '？' : stage.defs.length; applyPowers(); if (type === 'run'){ BR = 0.8; digRate = 6; pathStr = 0.42; reach = 7; }   /* せわしいもぐらは、ずかんの道具に関係なく同じ力 */
   talkLock = false; buryWall = null; fleeWall = null; fleeEnd = false; hero.kin = false; hero.knock = 0; autoWalk = 0; autoDig = false; slowTurn = false; zoomRate = 2.2; hero.lookUp = 0; bubble.classList.remove('big');
-  document.body.classList.remove('cine', 'lbox'); document.body.classList.toggle('exStage', type === 'ex'); document.body.classList.toggle('runStage', type === 'run'); placeTop(); runCount.classList.remove('pop'); ghostM.visible = false; if (type !== 'run'){ while (runG.children.length) runG.children.pop(); }
+  document.body.classList.remove('cine', 'lbox'); document.body.classList.toggle('exStage', type === 'ex'); document.body.classList.toggle('runStage', type === 'run'); placeTop(); runCount.classList.remove('pop'); ghostM.visible = false; topM.visible = false; topLabel.visible = false; if (type !== 'run'){ while (runG.children.length) runG.children.pop(); }
   fragWarned = false; readyHinted = false; taughtAdd = false; setMode('dig');
   ended = false; endT = 0; document.body.classList.remove('ended'); endEl.classList.remove('on'); endBack.classList.remove('show'); document.getElementById('endTitle').classList.remove('show'); document.getElementById('endThanks').classList.remove('show'); goodEnd = false; endEl.classList.remove('good'); document.getElementById('endImg').classList.remove('show'); document.getElementById('endPic').classList.remove('show');
   buildMesh(F0, backFill, backLine, 0.09);

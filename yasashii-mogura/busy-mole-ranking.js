@@ -169,5 +169,14 @@ window.createBusyMoleRanking = ({ T, STR, TR, fmtT, lang }) => {
       for (const c of [1, 2, 3]) if (tops[c]) cb(c, T('rankTop', fmtT(tops[c].time / 100)));
     } catch {}
   }
-  return { openView, openPost, tops };
+  // ---------- 1位のゴースト（勝負用） ----------
+  async function topGhost(c){
+    try {
+      const response = await fetch(endpoint + '?ghost=1&course=' + c + '&id=' + myId(), { signal: AbortSignal.timeout(8000) });
+      if (!response.ok) return null;
+      const { top } = await response.json();
+      return top ? { name: nameText(top.name), time: top.time / 100, mine: !!top.mine, ghost: Array.isArray(top.ghost) ? top.ghost : null } : null;
+    } catch { return null; }
+  }
+  return { openView, openPost, tops, topGhost };
 };
