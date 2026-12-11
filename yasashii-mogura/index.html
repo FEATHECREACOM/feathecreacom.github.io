@@ -181,6 +181,16 @@
   body.runStage #runHud{display:block} body.runStage #hud, body.runStage #bookBtn{display:none}
   #runTime{font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:.02em}#runHud .s{display:block;font-size:12px;font-weight:500;opacity:.8}
   body.cine #runHud{opacity:0}
+  #runFx{display:flex;gap:6px;margin-top:4px}#runFx:empty{display:none}
+  #runFx span{position:relative;width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+  #runFx span::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#e2574c calc(var(--p) * 1%), rgba(62,24,12,.15) 0)}
+  #runFx img{position:relative;width:22px;height:22px;background:#fff8ea;border-radius:50%;padding:1px}
+  #runProg{position:fixed;left:50%;top:62px;transform:translateX(-50%);width:min(62vw,420px);height:10px;border:2px solid var(--ink);border-radius:8px;background:rgba(255,250,240,.85);z-index:6;display:none;pointer-events:none}
+  body.runStage #runProg{display:block}body.cine #runProg{opacity:0}
+  #runProg i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--ink);left:0}
+  #runProg .pm{background:#c98f5f;width:16px;height:16px;margin:-8px 0 0 -8px;z-index:3}#runProg .pg{background:rgba(201,143,95,.45);z-index:1}#runProg .pt{background:#ffc94a;z-index:2}
+  #runProg .flag{position:absolute;right:-12px;top:-14px;font-size:16px}
+  @media (min-width:760px){#runProg{top:24px}}
   #runCount{position:fixed;left:50%;top:36%;font-size:84px;color:#5a3a2a;text-shadow:0 0 6px #fff,0 0 6px #fff,0 0 12px #fff;opacity:0;pointer-events:none;z-index:9;white-space:nowrap;transform:translate(-50%,-50%)}
   #runCount.pop{animation:rcount 1s ease-out forwards}
   @keyframes rcount{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%,72%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
@@ -231,7 +241,8 @@
 <body>
 <canvas id="c" tabindex="0"></canvas>
 <div id="paper"></div>
-<div id="runHud" class="card"><span class="s" data-t="runTimeL">タイム</span><b id="runTime">0:00.00</b><span class="s" id="runBest"></span></div>
+<div id="runHud" class="card"><span class="s" data-t="runTimeL">タイム</span><b id="runTime">0:00.00</b><span class="s" id="runBest"></span><span id="runFx"></span></div>
+<div id="runProg"><i class="pt"></i><i class="pg"></i><i class="pm"></i><b class="flag">🏁</b></div>
 <div id="runCount"></div>
 <div id="hud" class="card"><span data-t="found">みつけた</span> <b id="foundN">0</b>/<span id="foundT">10</span> <span id="gear"></span></div>
 <button id="bookBtn" class="card tbtn" data-t="book">ずかん</button>
@@ -324,13 +335,13 @@ if (!window.THREE) { document.getElementById('err').style.display = 'flex'; retu
 const INK = '#3e180c';
 
 // ---------- 土の場 ----------
-const CS = 0.25, WU = 56, HU = 168, BASE = 16;   // とくべつなひは地面を高く作って、70m掘れるようにする   // BASE より下は EXステージで底が抜けたあとだけ使う
-const NX = Math.round(WU / CS) + 1, NY = Math.round(HU / CS) + 1;
+const CS = 0.25, HU = 168, BASE = 16; let WU = 56;   // とくべつなひは地面を高く作って、70m掘れるようにする   // BASE より下は EXステージで底が抜けたあとだけ使う
+let NX = Math.round(WU / CS) + 1; const NY = Math.round(HU / CS) + 1;
 const SOFT = 0.5;
 let floorY = BASE + 1;
 const floorJ = () => Math.ceil(floorY / CS) + 1;
-let BR = 0.80, digRate = 5, pathStr = 0.35, reach = 7, hasPick = false;
-const F = new Float32Array(NX * NY), F0 = new Float32Array(NX * NY);
+let BR = 0.80, digRate = 5, pathStr = 0.35, reach = 7, hasPick = false, walkMul = 1, jumpMul = 1;   // walkMul・jumpMul：せわしいもぐらのアイテム（はやあし・ばね）
+let F = new Float32Array(NX * NY), F0 = new Float32Array(NX * NY);
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 let hA = 0, hB = 0, hP = 0, caves = [];
 /* 地表の草の層は掘れない（もぐらが人の落ちる穴を開けないように）。地上まで開いた穴は、もって埋められる */
@@ -340,7 +351,7 @@ const crustOn = () => !INS && !!stage && stage.type !== 'ex' && !crustFree;
 const EXL = {x0: 8, mineX: 44, colW: 1.0, band: 1.4, depth: 150};
 const exYc = x => heightAt(x) - 1.7;   // 横穴の中心（天井の土は薄め）
 const exMineY = () => heightAt(EXL.mineX) - 0.95;   // 地雷の上の面が、地表から30〜40cm下
-let INS = null; const HARD = new Float32Array(NX * NY);
+let INS = null, HARD = new Float32Array(NX * NY);
 function exInside(x, y){
   const yc = exYc(x), band = Math.min(EXL.band - Math.abs(y - yc), x - (EXL.x0 - 1.2), EXL.mineX + EXL.colW - x);
   const top = exYc(EXL.mineX) + EXL.band, bot = exMineY() - EXL.depth - 1.7, col = Math.min(EXL.colW - Math.abs(x - EXL.mineX), top - y, y - bot);
@@ -362,7 +373,12 @@ function exBuildMask(){ for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++
 let hK = 1;   // とくべつなひは地面をなだらかにする
 let hBase = 50;
 const heightAt = x => hBase + (3 * Math.sin(x * 0.18 + hA) + 1.5 * Math.sin(x * 0.41 + hB)) * hK;
-const hardCol = new Float32Array(NX), depthCol = new Float32Array(NX);
+let hardCol = new Float32Array(NX), depthCol = new Float32Array(NX);
+// 世界の横幅を変える（せわしいもぐらの横に長いコースだけ広くする。ふつうの日・とくべつなひは 56）
+function setWorld(w){
+  if (w === WU) return; WU = w; NX = Math.round(WU / CS) + 1;
+  F = new Float32Array(NX * NY); F0 = new Float32Array(NX * NY); HARD = new Float32Array(NX * NY); hardCol = new Float32Array(NX); depthCol = new Float32Array(NX); INS = null;
+}
 const layerOf = (i, j) => { const d = depthCol[i] - j * CS; return d < 7 ? 0 : d < 14 ? 1 : d < 22 ? 2 : d < 33 ? 3 : 4; };
 const LSPEED = [1, 0.92, 0.84, 0.78, 0.72], LPITCH = [1, 0.9, 0.8, 0.7, 0.62];
 const layerSpeed = (i, j) => stage && stage.type === 'run' ? 1 : LSPEED[layerOf(i, j)];
@@ -470,21 +486,23 @@ function v2(o, x, y){ if (o.n >= o.max) return; const k = o.n * 3; o.pos[k] = x;
 const px = new Float32Array(8), py = new Float32Array(8);
 const lerpT = (a, b) => { const d = b - a; return Math.abs(d) < 1e-6 ? 0.5 : Math.min(1, Math.max(0, (.5 - a) / d)); };
 // 画面に映っている行だけ作り直す（世界が縦に長くても、掘るときの重さは一定）
-let viewLo = 0, viewHi = NY - 1;
+let viewLo = 0, viewHi = NY - 1, colLo = 0, colHi = 1e9;
+function viewCols(m){ const hw = halfW * zoom, cx = camera.position.x; return [Math.max(0, Math.floor((cx - hw - m) / CS)), Math.ceil((cx + hw + m) / CS)]; }   // 横に長いコースでは、映っている列だけ作る
 function viewRows(m){ const hh = halfH * zoom, cy = camera.position.y; return [Math.max(0, Math.floor((cy - hh - m) / CS)), Math.min(NY - 1, Math.ceil((cy + hh + m) / CS))]; }
-function buildMesh(fld, fill, line, lw, ja, jb){
+function buildMesh(fld, fill, line, lw, ja, jb, ia, ib){
   if (fill === hardFill){ fill.n = line.n = 0; fill.g.setDrawRange(0, 0); line.g.setDrawRange(0, 0); return; }   // 掘れない場所も、見た目はふつうの土のまま（🚫だけで知らせる）
   fill.n = 0; line.n = 0; const hw = lw / 2;
   for (let j = ja === undefined ? 0 : ja; j < (jb === undefined ? NY - 1 : jb); j++){
     const y0 = j * CS, y1 = y0 + CS;
-    for (let i = 0; i < NX - 1; i++){
+    const iEnd = Math.min(NX - 1, ib === undefined ? NX - 1 : ib);
+    for (let i = ia === undefined ? 0 : ia; i < iEnd; i++){
       const k = i + j * NX, a0 = fld[k], a1 = fld[k + 1], a2 = fld[k + NX + 1], a3 = fld[k + NX];
       const cs = (a0 >= .5 ? 1 : 0) | (a1 >= .5 ? 2 : 0) | (a2 >= .5 ? 4 : 0) | (a3 >= .5 ? 8 : 0);
       if (cs === 0) continue;
       const x0 = i * CS;
       if (cs === 15){
         let i1 = i + 1;
-        while (i1 < NX - 1){ const kk = i1 + j * NX; if (fld[kk + 1] >= .5 && fld[kk + NX + 1] >= .5) i1++; else break; }
+        while (i1 < iEnd){ const kk = i1 + j * NX; if (fld[kk + 1] >= .5 && fld[kk + NX + 1] >= .5) i1++; else break; }
         const xb = i1 * CS;
         v2(fill, x0, y0); v2(fill, xb, y0); v2(fill, xb, y1); v2(fill, x0, y0); v2(fill, xb, y1); v2(fill, x0, y1);
         i = i1 - 1; continue;
@@ -648,10 +666,12 @@ function walkAssist(dt, wasG, want){
     let lift = 0, steep = false, crawl = false, slope = 0;
     if (sa !== null){
       const rise = sa - feet; slope = sb === null ? 0 : (sb - sa) / 0.21;
-      if (slope > 0.25 && slope <= 3.73 && sb > feet - 0.3){ lift = Math.max(Math.min(Math.max(rise, 0), 0.3), Math.abs(want) * 4.6 * dt * slope * 0.95 + 0.01); steep = slope > 1.7; }   // 75度までの坂はスイスイ
+      if (slope > 0.25 && stage && stage.type === 'run' && sample(hero.x + dir * 0.62, sa + 0.1) < 0.5) slope = 0;   // せわしいもぐら：前にあるのが坂ではなく、うすい棚の張り出し（下が空いている）なら、坂として登らない（分かれ道のすき間で引っかからないように）
+      if (slope > 0.25 && slope <= 3.73 && sb > feet - 0.3){ lift = Math.max(Math.min(Math.max(rise, 0), 0.3), Math.abs(want) * 4.6 * walkMul * dt * slope * 0.95 + 0.01); steep = slope > 1.7; }   // 75度までの坂はスイスイ
       else if (slope > 3.73 && slope <= 12.5 && sb > feet - 0.3){ lift = Math.abs(want) * 1.8 * dt + 0.004; crawl = true; }
       else if (rise > 0.02 && rise <= 0.48) lift = Math.min(rise, 0.12 + Math.abs(hero.vx) * dt * 1.6);   // 小さな段差
     }
+    if (!lift && stage && stage.type === 'run' && sb !== null && (sa === null || sa < feet - 0.3) && sb - feet > 0.02 && sb - feet <= 0.62) lift = Math.min(sb - feet, 0.12 + Math.abs(hero.vx) * dt * 1.6);   // せわしいもぐら：すき間のふちに引っかかったら、たなの上へ上がる
     if (!lift){   /* 目の前の壁のかたむきを、足もとと腰の高さで測る：75〜85度なら、よいしょよいしょとゆっくり登る（それより急な壁はジャンプ） */
       const d1 = wallAhead(hero.x, feet + 0.05, dir), d2 = wallAhead(hero.x, feet + 1.05, dir);
       if (d1 !== null && d1 < 0.8 && d2 !== null && d2 > d1 + 0.03){ const sw = 1.0 / (d2 - d1); if (sw > 3.73 && sw <= 12.5){ lift = Math.abs(want) * 1.8 * dt + 0.004; crawl = true; slope = sw; } }
@@ -660,7 +680,7 @@ function walkAssist(dt, wasG, want){
       hero.y += lift; hero.vy = Math.max(0, hero.vy); hero.ground = true;
       if (crawl){ const sp = want * 1.8 / slope; hero.vx = want * 0.9; hero.x = hero.px + sp * dt + dir * 0.002; }   // 登る速さに合わせて、少しずつ前へ
       else {
-        const sp = want * 4.6 * (steep ? 0.8 : 0.9);   // 急な坂は少しだけゆっくり
+        const sp = want * 4.6 * walkMul * (steep ? 0.8 : 0.9);   // 急な坂は少しだけゆっくり
         if (Math.abs(hero.vx) < Math.abs(sp)) hero.vx = sp;
         if (Math.abs(hero.x - hero.px) < Math.abs(sp) * dt * 0.5) hero.x = hero.px + sp * dt * (steep ? 0.8 : 0.6);   // 坂に押し返されて止まらないように
       }
@@ -698,9 +718,9 @@ const keys = {left: false, right: false, jump: false};
 let ended = false;
 function physics(dt){
   const want = ended ? 0 : talkLock ? autoWalk : Math.max(-1, Math.min(1, (keys.right ? 1 : 0) - (keys.left ? 1 : 0) + stickX));
-  if (hero.knock > 0) hero.knock -= dt; else hero.vx += (want * 4.6 - hero.vx) * Math.min(1, dt * 16);
+  if (hero.knock > 0) hero.knock -= dt; else hero.vx += (want * 4.6 * walkMul - hero.vx) * Math.min(1, dt * 16);
   if (want) hero.face = Math.sign(want);
-  if ((keys.jump || flickJump) && hero.ground && !ended && !talkLock){ hero.vy = 9.2; hero.ground = false; sfx('jump', 0.5); }
+  if ((keys.jump || flickJump) && hero.ground && !ended && !talkLock){ hero.vy = 9.2 * jumpMul; hero.ground = false; sfx('jump', 0.5); }
   for (const e of ents){
     if (e.enemy){
       if (e.stuck){ e.vx = e.vy = 0; continue; }
@@ -1189,21 +1209,21 @@ Object.assign(TR.es, {resetAsk: "¿Seguro que quieres reiniciar?\nSe borrarán t
 Object.assign(TR.pt, {resetAsk: "Quer mesmo reiniciar?\nTodos os registros do livro e dos amigos serão apagados.", cancel: "Cancelar", resetDo: "Reiniciar", guide: "Como jogar", view: "Ver", gMove: "Toque no canto inferior esquerdo e incline para os lados para andar.", gMoveR: "Toque no canto inferior direito e incline para os lados para andar.", gJump: "Puxe o joystick para cima para pular.", gDigA: "Segure na terra para cavar e num buraco para tapar.", gDigM: "Troque entre Cavar e Tapar no botão abaixo e toque onde quiser.", gHint: "Há um tesouro para onde aponta a seta «?».", gMoveK: "A / D para andar", gJumpK: "Espaço para pular", gDigKA: "Clique na terra para cavar ou num buraco para tapar.", gDigKM: "Troque no botão abaixo e clique para cavar ou tapar.", sWormFix: 'Desculpa.\nVou arrumar a sua casa.', nWorm: 'Minhoca', sDeepHand: 'Minhas patinhas estão começando a doer…', sDeerCome: 'Ai, alguém está vindo…!', sPhew: 'Ufa… que alívio.', sDeeper2: 'Mas ainda é perigoso.\nVamos enterrar mais fundo!', sVisit: 'Ah, é você, daquela vez…!', nakama: 'Amigos', nLady: 'Joaninha', nPill: 'Tatuzinho', nHole: 'Buracos tapados', sBugOk: 'Agora você está a salvo.', resBugs: n => 'Bichinhos ajudados hoje: ' + n, bookBugs: n => 'Bichinhos ajudados no total: ' + n, sHole: 'Ih, tem um buraco.\nAlguém pode cair…', sHoleOk: 'Pronto. Assim está bom.', resHoles: n => 'Buracos tapados hoje: ' + n, bookHoles: n => 'Buracos tapados no total: ' + n, thanks: 'Obrigado por jogar!'});
 let lang = 'ja';
 /* せわしいもぐら */
-Object.assign(STR, {runMode: ['せわしいもぐら', 'Busy Mole'], runPick: ['コースをえらんでね', 'Choose a course'], c1: ['コース1　みじかい', 'Course 1: Short'], c2: ['コース2　ふつう', 'Course 2: Medium'], c3: ['コース3　ながい', 'Course 3: Long'],
+Object.assign(STR, {runMode: ['せわしいもぐら', 'Busy Mole'], runPick: ['コースをえらんでね', 'Choose a course'], c1: ['コースA　みじかい', 'Course A: Short'], c2: ['コースB　ふつう', 'Course B: Medium'], c3: ['コースC　ながい', 'Course C: Long'],
   best: [t => 'ベスト ' + t, t => 'Best ' + t], noRec: ['きろくなし', 'No record'], retry: ['もういちど', 'Try again'], courses: ['コースをえらぶ', 'Courses'], share: ['シェア', 'Share'], saveImg: ['画像を保存', 'Save image'],
   newBest: ['ベスト更新！', 'New best!'], go: ['スタート！', 'GO!'], goal: ['ゴール！', 'GOAL!'], mGold: ['きんメダル', 'Gold medal'], mSilver: ['ぎんメダル', 'Silver medal'], mBronze: ['どうメダル', 'Bronze medal'], mNone: ['メダルまで、あと少し', 'Almost a medal'],
   runTimeL: ['タイム', 'Time'],
   shareTxt: [(c, t) => 'せわしいもぐら ' + c + ' を ' + t + ' でゴール！', (c, t) => 'Busy Mole — ' + c + ' cleared in ' + t + '!']});
-Object.assign(TR.zh, {runMode: '忙碌的鼹鼠', runPick: '选择路线', c1: '路线1　短', c2: '路线2　中', c3: '路线3　长', best: t => '最佳 ' + t, noRec: '暂无记录', retry: '再来一次', courses: '选择路线', share: '分享', saveImg: '保存图片', newBest: '刷新最佳！', go: '开始！', goal: '到达终点！', mGold: '金牌', mSilver: '银牌', mBronze: '铜牌', mNone: '差一点就能拿到奖牌', runTimeL: '用时', shareTxt: (c, t) => '忙碌的鼹鼠 ' + c + ' 用时 ' + t + ' 到达终点！'});
-Object.assign(TR.ko, {runMode: '바쁜 두더지', runPick: '코스를 고르세요', c1: '코스 1　짧음', c2: '코스 2　보통', c3: '코스 3　김', best: t => '베스트 ' + t, noRec: '기록 없음', retry: '다시 하기', courses: '코스 선택', share: '공유', saveImg: '이미지 저장', newBest: '최고 기록 갱신!', go: '출발!', goal: '골인!', mGold: '금메달', mSilver: '은메달', mBronze: '동메달', mNone: '메달까지 조금만 더', runTimeL: '시간', shareTxt: (c, t) => '바쁜 두더지 ' + c + ' 을(를) ' + t + ' 에 골인!'});
-Object.assign(TR.es, {runMode: 'El topo apurado', runPick: 'Elige una ruta', c1: 'Ruta 1: corta', c2: 'Ruta 2: media', c3: 'Ruta 3: larga', best: t => 'Mejor ' + t, noRec: 'Sin récord', retry: 'Otra vez', courses: 'Rutas', share: 'Compartir', saveImg: 'Guardar imagen', newBest: '¡Nuevo récord!', go: '¡YA!', goal: '¡META!', mGold: 'Medalla de oro', mSilver: 'Medalla de plata', mBronze: 'Medalla de bronce', mNone: 'Casi una medalla', runTimeL: 'Tiempo', shareTxt: (c, t) => '¡El topo apurado: ' + c + ' en ' + t + '!'});
-Object.assign(TR.pt, {runMode: 'A toupeira apressada', runPick: 'Escolha um percurso', c1: 'Percurso 1: curto', c2: 'Percurso 2: médio', c3: 'Percurso 3: longo', best: t => 'Melhor ' + t, noRec: 'Sem recorde', retry: 'De novo', courses: 'Percursos', share: 'Compartilhar', saveImg: 'Salvar imagem', newBest: 'Novo recorde!', go: 'JÁ!', goal: 'CHEGOU!', mGold: 'Medalha de ouro', mSilver: 'Medalha de prata', mBronze: 'Medalha de bronze', mNone: 'Quase uma medalha', runTimeL: 'Tempo', shareTxt: (c, t) => 'A toupeira apressada: ' + c + ' em ' + t + '!'});
-Object.assign(STR, {runSub: ['タイムアタックレース', 'Time Attack Race'], retryRun: ['↺ やりなおす', '↺ Restart'], ghostL: ['ゴースト', 'Ghost'], gm_none: ['なし', 'None'], gm_me: ['じぶん', 'Mine'], gm_top: ['1位', 'Top'], gm_both: ['りょうほう', 'Both'],
+Object.assign(TR.zh, {runMode: '忙碌的鼹鼠', runPick: '选择路线', c1: '路线A　短', c2: '路线B　中', c3: '路线C　长', best: t => '最佳 ' + t, noRec: '暂无记录', retry: '再来一次', courses: '选择路线', share: '分享', saveImg: '保存图片', newBest: '刷新最佳！', go: '开始！', goal: '到达终点！', mGold: '金牌', mSilver: '银牌', mBronze: '铜牌', mNone: '差一点就能拿到奖牌', runTimeL: '用时', shareTxt: (c, t) => '忙碌的鼹鼠 ' + c + ' 用时 ' + t + ' 到达终点！'});
+Object.assign(TR.ko, {runMode: '바쁜 두더지', runPick: '코스를 고르세요', c1: '코스 A　짧음', c2: '코스 B　보통', c3: '코스 C　김', best: t => '베스트 ' + t, noRec: '기록 없음', retry: '다시 하기', courses: '코스 선택', share: '공유', saveImg: '이미지 저장', newBest: '최고 기록 갱신!', go: '출발!', goal: '골인!', mGold: '금메달', mSilver: '은메달', mBronze: '동메달', mNone: '메달까지 조금만 더', runTimeL: '시간', shareTxt: (c, t) => '바쁜 두더지 ' + c + ' 을(를) ' + t + ' 에 골인!'});
+Object.assign(TR.es, {runMode: 'El topo apurado', runPick: 'Elige una ruta', c1: 'Ruta A: corta', c2: 'Ruta B: media', c3: 'Ruta C: larga', best: t => 'Mejor ' + t, noRec: 'Sin récord', retry: 'Otra vez', courses: 'Rutas', share: 'Compartir', saveImg: 'Guardar imagen', newBest: '¡Nuevo récord!', go: '¡YA!', goal: '¡META!', mGold: 'Medalla de oro', mSilver: 'Medalla de plata', mBronze: 'Medalla de bronce', mNone: 'Casi una medalla', runTimeL: 'Tiempo', shareTxt: (c, t) => '¡El topo apurado: ' + c + ' en ' + t + '!'});
+Object.assign(TR.pt, {runMode: 'A toupeira apressada', runPick: 'Escolha um percurso', c1: 'Percurso A: curto', c2: 'Percurso B: médio', c3: 'Percurso C: longo', best: t => 'Melhor ' + t, noRec: 'Sem recorde', retry: 'De novo', courses: 'Percursos', share: 'Compartilhar', saveImg: 'Salvar imagem', newBest: 'Novo recorde!', go: 'JÁ!', goal: 'CHEGOU!', mGold: 'Medalha de ouro', mSilver: 'Medalha de prata', mBronze: 'Medalha de bronze', mNone: 'Quase uma medalha', runTimeL: 'Tempo', shareTxt: (c, t) => 'A toupeira apressada: ' + c + ' em ' + t + '!'});
+Object.assign(STR, {it_speed: ['はやあし！', 'Speed up!'], it_claw: ['おおきなツメ！', 'Big claws!'], it_spring: ['ばね！', 'Spring jump!'], runSub: ['タイムアタックレース', 'Time Attack Race'], retryRun: ['↺ やりなおす', '↺ Restart'], ghostL: ['ゴースト', 'Ghost'], gm_none: ['なし', 'None'], gm_me: ['じぶん', 'Mine'], gm_top: ['1位', 'Top'], gm_both: ['りょうほう', 'Both'],
   toTop: [d => '1位まで あと ' + d + '秒', d => d + 's behind the top time'], beatTop: [d => '1位より ' + d + '秒 はやい！', d => d + 's faster than the top time!'], youTop: ['あなたが1位！', "You're #1!"], tieTop: ['1位と同じタイム！', 'Tied with the top time!']});
-Object.assign(TR.zh, {runSub: '计时竞速赛', retryRun: '↺ 重来', ghostL: '幽灵', gm_none: '无', gm_me: '自己', gm_top: '第1名', gm_both: '两者', toTop: d => '距离第1名还差 ' + d + ' 秒', beatTop: d => '比第1名快 ' + d + ' 秒！', youTop: '你是第1名！', tieTop: '与第1名同时！'});
-Object.assign(TR.ko, {runSub: '타임어택 레이스', retryRun: '↺ 다시', ghostL: '고스트', gm_none: '없음', gm_me: '내 것', gm_top: '1위', gm_both: '둘 다', toTop: d => '1위까지 ' + d + '초', beatTop: d => '1위보다 ' + d + '초 빨라요!', youTop: '당신이 1위!', tieTop: '1위와 같은 기록!'});
-Object.assign(TR.es, {runSub: 'Carrera contrarreloj', retryRun: '↺ Reiniciar', ghostL: 'Fantasma', gm_none: 'Ninguno', gm_me: 'Mío', gm_top: 'Récord', gm_both: 'Ambos', toTop: d => 'A ' + d + ' s del récord', beatTop: d => '¡' + d + ' s más rápido que el récord!', youTop: '¡Eres el número 1!', tieTop: '¡Empate con el récord!'});
-Object.assign(TR.pt, {runSub: 'Corrida contra o relógio', retryRun: '↺ Reiniciar', ghostL: 'Fantasma', gm_none: 'Nenhum', gm_me: 'Meu', gm_top: 'Recorde', gm_both: 'Ambos', toTop: d => 'A ' + d + ' s do recorde', beatTop: d => d + ' s mais rápido que o recorde!', youTop: 'Você é o nº 1!', tieTop: 'Empatou com o recorde!'});
+Object.assign(TR.zh, {it_speed: '加速！', it_claw: '大爪子！', it_spring: '弹簧跳！', runSub: '计时竞速赛', retryRun: '↺ 重来', ghostL: '幽灵', gm_none: '无', gm_me: '自己', gm_top: '第1名', gm_both: '两者', toTop: d => '距离第1名还差 ' + d + ' 秒', beatTop: d => '比第1名快 ' + d + ' 秒！', youTop: '你是第1名！', tieTop: '与第1名同时！'});
+Object.assign(TR.ko, {it_speed: '빨라졌다!', it_claw: '큰 발톱!', it_spring: '스프링 점프!', runSub: '타임어택 레이스', retryRun: '↺ 다시', ghostL: '고스트', gm_none: '없음', gm_me: '내 것', gm_top: '1위', gm_both: '둘 다', toTop: d => '1위까지 ' + d + '초', beatTop: d => '1위보다 ' + d + '초 빨라요!', youTop: '당신이 1위!', tieTop: '1위와 같은 기록!'});
+Object.assign(TR.es, {it_speed: '¡Más rápido!', it_claw: '¡Garras grandes!', it_spring: '¡Supersalto!', runSub: 'Carrera contrarreloj', retryRun: '↺ Reiniciar', ghostL: 'Fantasma', gm_none: 'Ninguno', gm_me: 'Mío', gm_top: 'Récord', gm_both: 'Ambos', toTop: d => 'A ' + d + ' s del récord', beatTop: d => '¡' + d + ' s más rápido que el récord!', youTop: '¡Eres el número 1!', tieTop: '¡Empate con el récord!'});
+Object.assign(TR.pt, {it_speed: 'Mais rápido!', it_claw: 'Garras grandes!', it_spring: 'Superpulo!', runSub: 'Corrida contra o relógio', retryRun: '↺ Reiniciar', ghostL: 'Fantasma', gm_none: 'Nenhum', gm_me: 'Meu', gm_top: 'Recorde', gm_both: 'Ambos', toTop: d => 'A ' + d + ' s do recorde', beatTop: d => d + ' s mais rápido que o recorde!', youTop: 'Você é o nº 1!', tieTop: 'Empatou com o recorde!'});
 function T(k, a, b){ let v = lang === 'ja' ? STR[k][0] : lang === 'en' ? STR[k][1] : TR[lang][k]; if (v === undefined) v = STR[k][1]; return typeof v === 'function' ? v(a, b) : v; }
 const itr = d => lang === 'ja' ? [d.name, d.line] : (lang === 'en' ? EN[d.id] : ITR[lang][d.id]) || EN[d.id] || [d.name, d.line];
 const nm = d => itr(d)[0], ln = d => itr(d)[1];
@@ -1221,6 +1241,7 @@ const imgSrc = id => 'i/' + id + '.png';
 const SAVE_KEY = 'yasashii-mogura-save-1';
 let save = {found: [], ex: false, day: 0, mv: 60, sv: 80, lang: '', auto: false,   /* ほる・もるは、はじめは手動で切りかえ */ hand: 'L', cs: 1, flick: false, stickFix: false};
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && Array.isArray(s.found)) save = Object.assign(save, s); } catch (e) {}
+delete save.run;   // 前の縦のコースの記録（コースが変わったので使わない）
 lang = LANGS.some(l => l[0] === save.lang) ? save.lang : '';
 if (!lang) { const nl = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']); for (const n of nl) { const c = String(n).toLowerCase().slice(0, 2); if (LANGS.some(l => l[0] === c)) { lang = c; break; } } if (!lang) lang = 'en'; }
 function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
@@ -2015,53 +2036,87 @@ const rockLow = band(0.75), rockMid = band(BASE + 0.75);
 const uiUnits = () => (document.body.classList.contains('touch') ? 182 : 100) / (window.innerHeight / (2 * halfH * zoom));
 // ---------- せわしいもぐら（タイムアタック） ----------
 /* 床の高さ fl の横穴を、左右に折り返しながら下へ。でかい岩壁（下をくぐる）・段の岩（土を盛って越える）・みぞ（土を盛ってわたる）。虫はいない（急いでいてかまっていられないので） */
-const RUN = {fl0: 154, gap: 9.5, h: 2.5, zoom: 1.3};   // zoom：せわしいもぐらのときだけカメラを少し引く
-const RUN_ART = {rock: false, goal: false};   // GPTの絵（i/rock.png・i/goal.png）が届いたら true にする
+const RUN = {h: 3.5, low: 0.85, zoom: 1.3};   // h：通路の高さ／low：天井が低い所の高さ／zoom：せわしいもぐらのときだけカメラを少し引く
+const RUN_ART = {rock: false, goal: false, items: false};   // GPTの絵（i/rock.png・i/goal.png・i/item_*.png）が届いたら true にする
+/* 横に長いコース A・B・C。pts は床の高さ（[x, y] を直線でつなぐ）。障害物と道具は平らな所に置く
+   big：でかい岩壁（下をくぐる）／step：段の岩（土を盛るか、ばねで越える）／ditch：みぞ／low：天井が低い所（少し掘る）
+   speed：はやあし／claw：おおきなツメ／spring：ばね（'up' は通路の高い所＝ジャンプしないと取れない）
+   決めごと：スタートから最初の障害物までは25マス以上、最後の障害物からゴールまでは25マス以上の平らな直線（ゴールはコースの右はしから4マス手前） */
 const COURSES = [null,
-  {lv: [[['big', 15], ['ditch', 30], ['step', 41]]]},
-  {lv: [[['step', 14], ['ditch', 25], ['big', 37]], [['ditch', 42], ['step', 26], ['big', 14]]]},
-  {lv: [[['big', 13], ['step', 25], ['ditch', 37]], [['step', 43], ['big', 29], ['ditch', 17]], [['ditch', 12], ['big', 22], ['step', 36], ['big', 45]]]},
+  /* A「くぐる」：岩壁をくぐる → 小さな石をリズムよく跳ぶ → はやあし＋下り坂で、みぞを跳びこえる → もろい土の壁を突きやぶる
+     → ツメで岩壁2枚をまとめてくぐる → 上の道（すき間を跳ぶ・速い）／下の道（落ちる・遅い）→ はやあしで最後の直線 */
+  {w: 160, pts: [[0,  151],  [62,  151],  [78,  146],  [130,  146],  [130.6,  143.7],  [160,  143.7]],
+   f: [['big',  32],  ['bump',  48],  ['bump',  51.5],  ['bump',  55],  ['speed',  65],  ['ditch',  83],  ['soft',  90],  ['soft',  93],  ['claw',  97],  ['big',  102],  ['big',  108],  ['pit',  118,  130],  ['soft',  123,  'low'],  ['soft',  126.5,  'low'],  ['speed',  134]]},
+  /* B「とぶ」：小さな石×3 → みぞ×2 → はやあし＋下り坂（跳べるみぞ1つ）→ ばねで高い段×2 → 分かれ道（上：すき間を跳ぶ／下：くぐる）
+     → 天井の低い所でひと息 → 小さな石×3（間をつめる）→ みぞ×2 → ツメで岩壁1枚 → はやあしで最後の直線 */
+  {w: 226, pts: [[0,  151],  [62,  151],  [76,  146],  [136,  146],  [136.6,  143.7],  [226,  143.7]],
+   f: [['bump',  32],  ['bump',  35.5],  ['bump',  39],  ['ditch',  46],  ['ditch',  53.5],  ['speed',  60],  ['ditch',  86],  ['spring',  100],  ['step',  106],  ['step',  114],  ['pit',  124,  136],
+       ['low',  145,  153],  ['bump',  160],  ['bump',  163],  ['bump',  166],  ['ditch',  175],  ['ditch',  182],  ['claw',  190],  ['big',  196],  ['speed',  200]]},
+  /* C「ぜんぶ」：岩壁をくぐる → 小さな石×3 → はやあし＋下り坂（みぞ）→ もろい壁×2 → ツメで岩壁×2 → ばねで高い段×2 → 分かれ道1
+     → 天井の低い所 → 小さな石×3 → みぞ×2 → もろい壁 → はやあし＋長い下り → 分かれ道2（上：たなを跳ぶ／下：もろい壁を突きやぶる）
+     → 小さな石×3 → はやあしで最後の直線 */
+  {w: 302, pts: [[0,  152],  [56,  152],  [70,  147],  [154,  147],  [154.6,  144.7],  [214,  144.7],  [232,  139.7],  [254,  139.7],  [254.6,  137.4],  [302,  137.4]],
+   f: [['big',  32],  ['bump',  41],  ['bump',  44.5],  ['bump',  48],  ['speed',  54],  ['ditch',  80],  ['soft',  92],  ['soft',  95],  ['claw',  99],  ['big',  104],  ['big',  110],
+       ['spring',  118],  ['step',  124],  ['step',  132],  ['pit',  142,  154],  ['low',  162,  170],  ['bump',  176],  ['bump',  179],  ['bump',  182],  ['ditch',  190],  ['ditch',  197],  ['soft',  205],
+       ['speed',  212],  ['pit',  242,  254],  ['soft',  247,  'low'],  ['soft',  250.5,  'low'],  ['bump',  262],  ['bump',  265.5],  ['bump',  269],  ['speed',  274]]},
 ];
-const MEDAL = [null, [35, 50, 75], [65, 90, 130], [100, 140, 200]];   // 金・銀・銅（秒）。仮の値（遊んでみて調整）
-const runFl = i => RUN.fl0 - i * RUN.gap;
+const MEDAL = [null, [31, 35, 43], [48, 55, 68], [65, 74, 92]];   // 金・銀・銅（秒）。作者のタイム×1.06／1.2／1.5を切り上げて、さらに1秒たした（Trackmaniaと同じ決め方）。作者タイム：A 27.75秒、B 44.17秒、C 1:00.18
+const runFloor = (c, x) => { const p = COURSES[c].pts; if (x <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (x <= p[i][0]){ const [x0, y0] = p[i - 1], [x1, y1] = p[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); } return p[p.length - 1][1]; };
 let runAir = [], runRock = [], runInfo = null;
 const runG = new THREE.Group(); scene.add(runG);
 function runLayout(c){
-  const L = COURSES[c].lv, air = [], rock = [], bugs = [], n = L.length;
-  for (let i = 0; i < n; i++){
-    const fl = runFl(i), dir = i % 2 ? -1 : 1, last = i === n - 1;
-    air.push([1.2, WU - 1.2, fl, fl + RUN.h]);
-    if (!last){   // 次の段へおりる縦穴（行き止まりの側）
-      const sx0 = dir > 0 ? WU - 4.6 : 1.2, sx1 = dir > 0 ? WU - 1.2 : 4.6;
-      air.push([sx0, sx1, runFl(i + 1), fl + 0.5]);
-      rock.push(dir > 0 ? [-1, sx0, fl - 4.3, fl - 3.5] : [sx1, WU + 1, fl - 4.3, fl - 3.5]);
-    } else rock.push([-1, WU + 1, fl - 4.3, fl - 3.5]);
-    for (const [k, x] of L[i]){
-      if (k === 'big') rock.push([x - 0.9, x + 0.9, fl - 1.5, fl + 5.3]);
-      else if (k === 'step'){ air.push([x - 3.4, x + 3.4, fl, fl + 4.6]); rock.push([x - 1.0, x + 1.0, fl - 3.5, fl + 2.3]); }   // 段の岩は下の岩盤までつながっていて、下はくぐれない
-      else if (k === 'ditch'){ air.push([x - 2.0, x + 2.0, fl - 2.6, fl + 0.5]); rock.push([x - 2.6, x - 2.0, fl - 3.5, fl], [x + 2.0, x + 2.6, fl - 3.5, fl], [x - 2.6, x + 2.6, fl - 3.5, fl - 2.6]); }
-      else if (k === 'bug') bugs.push([x, fl + 0.18]);   // 半分だけ床から出ている
+  const C = COURSES[c], air = [], rock = [], low = [], items = [], soft = [], fl = x => runFloor(c, x);
+  for (const [k, x, x1] of C.f){
+    const y = fl(x);
+    if (k === 'big') rock.push([x - 0.9, x + 0.9, y - 1.5, y + 6.1]);
+    else if (k === 'step'){ air.push([x - 3.4, x + 3.4, y, y + 5.4]); rock.push([x - 1.0, x + 1.0, y - 3.5, y + 2.3]); }   // 段の岩は下の岩盤までつながっていて、下はくぐれない
+    else if (k === 'ditch'){ air.push([x - 2.0, x + 2.0, y - 2.6, y + 0.5]); rock.push([x - 2.6, x - 2.0, y - 3.5, y], [x + 2.0, x + 2.6, y - 3.5, y], [x - 2.6, x + 2.6, y - 3.5, y - 2.6]); }
+    else if (k === 'low') low.push([x, x1]);
+    else if (k === 'bump') rock.push([x - 0.45, x + 0.45, y - 0.6, y + 0.8]);   // 小さな石：跳んでこえる
+    else if (k === 'pit'){   // 上の道：すき間（幅3）を跳んで、たなの上を走る／下の道：落ちて、低い通路をくぐる。どちらも x1 で下の床へ
+      air.push([x, x + 3, y - 2.3, y + 0.5], [x, x1 + 1.0, y - 2.3, y - 0.6]);   // 下の通路は、落ちた先の床につながる
     }
+    else if (k === 'soft') soft.push({x, y0: x1 === 'low' ? y - 2.3 : y, y1: x1 === 'low' ? y - 0.6 : y + RUN.h});   // もろい土の壁：さわると崩れる（少しだけ遅くなる）。先に掘れば遅くならない
+    else items.push({k, x, y: x1 === 'up' ? y + 2.6 : y + 0.75});   // 'up'：通路の中の高い所（ジャンプで取る）
   }
-  const lastI = n - 1, gdir = lastI % 2 ? -1 : 1;
-  return {air, rock, bugs, n, goalX: gdir > 0 ? WU - 3.2 : 3.2, goalDir: gdir, goalFl: runFl(lastI)};
+  const gx = C.w - 4;
+  return {air, rock, low, items, soft, w: C.w, fl, goalX: gx, goalFl: fl(gx), startY: fl(3) + 0.6};
 }
 const inRect = (x, y, r, m) => x >= r[0] - m && x <= r[1] + m && y >= r[2] - m && y <= r[3] + m;
+const inSlab = (x, y, m) => { const f = runInfo.fl(x); return y > f - 4.3 - m && y < f - 3.5 + m; };   // 通路の下の岩盤（床にそって続く）
 function generateRun(c){
-  const lay = runLayout(c); runAir = lay.air; runRock = lay.rock;
-  hA = 0.7 + c * 1.7; hB = 1.3 + c * 2.3; hP = 0; caves = []; hK = 0.1; hBase = RUN.fl0 + 6; holes = []; crustFree = true; startY = null;
+  const lay = runLayout(c); runAir = lay.air; runRock = lay.rock; runInfo = lay;
+  hA = 0.7 + c * 1.7; hB = 1.3 + c * 2.3; hP = 0; caves = []; hK = 0.1; hBase = 160; holes = []; crustFree = true; startY = null;
   for (let i = 0; i < NX; i++){ hardCol[i] = -1; depthCol[i] = heightAt(i * CS); }
   INS = new Float32Array(NX * NY); HARD.fill(0);
-  const top = RUN.fl0 + 5.4;
-  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++){
-    const x = i * CS, y = j * CS, k = i + j * NX;
-    let sd = y - heightAt(x);
-    for (const r of runAir){ const d = Math.min(x - r[0], r[1] - x, y - r[2], r[3] - y); if (d > sd) sd = d; }
-    let rk = false; for (const r of runRock) if (inRect(x, y, r, 0.01)){ rk = true; break; }
-    F0[k] = clamp01(0.5 - (y - heightAt(x)) / SOFT);
-    F[k] = rk ? Math.max(F0[k], 1) : clamp01(0.5 - sd / SOFT);
-    let ins = y > top ? -1 : 1; if (ins > 0) for (const r of runRock) if (inRect(x, y, r, 0.05)){ ins = -1; break; }
-    INS[k] = ins;
+  const W = lay.w;
+  // 1列ずつ：地面・通路・岩盤・掘れる高さの上限
+  for (let i = 0; i < NX; i++){
+    const x = i * CS, f = lay.fl(x), lowHere = lay.low.some(([a, b]) => x >= a && x <= b), cl = f + (lowHere ? RUN.low : RUN.h), top = f + 6.2, ex = Math.min(x - 1.2, W - 1.2 - x);
+    for (let j = 0; j < NY; j++){
+      const y = j * CS, k = i + j * NX, hs = y - heightAt(x);
+      F0[k] = clamp01(0.5 - hs / SOFT);
+      const d = Math.min(y - f, cl - y, ex);   // 通路の中なら正
+      F[k] = clamp01(0.5 - Math.max(hs, d) / SOFT);
+      const slab = y > f - 4.3 && y < f - 3.5;
+      if (slab) F[k] = 1;
+      INS[k] = slab || y > top ? -1 : 1;
+    }
+  }
+  // 段の上の高い所・みぞ（部分的に足す空気）
+  for (const r of runAir){
+    const i0 = Math.max(0, Math.floor((r[0] - 0.3) / CS)), i1 = Math.min(NX - 1, Math.ceil((r[1] + 0.3) / CS)), j0 = Math.max(0, Math.floor((r[2] - 0.3) / CS)), j1 = Math.min(NY - 1, Math.ceil((r[3] + 0.3) / CS));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){ const x = i * CS, y = j * CS, k = i + j * NX, d = Math.min(x - r[0], r[1] - x, y - r[2], r[3] - y); const v = clamp01(0.5 - d / SOFT); if (v < F[k]) F[k] = v; }
+  }
+  // もろい土の壁：ふつうの土より弱い（少し掘るだけでなくなる）
+  for (const w of lay.soft){
+    const i0 = Math.max(0, Math.floor((w.x - 0.3) / CS)), i1 = Math.min(NX - 1, Math.ceil((w.x + 0.3) / CS)), j0 = Math.max(0, Math.floor(w.y0 / CS)), j1 = Math.min(NY - 1, Math.ceil(w.y1 / CS));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){ const k = i + j * NX; if (F[k] < 0.62) F[k] = 0.62; }
+  }
+  // 岩（掘れない・中は土で埋まっている）
+  for (const r of runRock){
+    const i0 = Math.max(0, Math.floor((r[0] - 0.06) / CS)), i1 = Math.min(NX - 1, Math.ceil((r[1] + 0.06) / CS)), j0 = Math.max(0, Math.floor((r[2] - 0.06) / CS)), j1 = Math.min(NY - 1, Math.ceil((r[3] + 0.06) / CS));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){ const x = i * CS, y = j * CS, k = i + j * NX; if (inRect(x, y, r, 0.01)) F[k] = 1; if (inRect(x, y, r, 0.05)) INS[k] = -1; }
   }
   return lay;
 }
@@ -2091,7 +2146,7 @@ function runRockMesh(r){
   for (let k = 0; k < uv.count; k++) uv.setXY(k, (uv.getX(k) * w + x0) / 2.4, (uv.getY(k) * h + y0) / 2.4);
   const m = new THREE.Mesh(geo, stoneMat); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0.2); runG.add(m);
   /* ふちの線：ほかの岩と重なっている所は引かない（くっついた岩が1つの形に見えるように） */
-  const t = 0.07, inRock = (px, py) => py > heightAt(px) - 0.3 || runRock.some(q => q !== r && px > q[0] - e && px < q[1] + e && py > q[2] - e && py < q[3] + e);
+  const t = 0.07, inRock = (px, py) => py > heightAt(px) - 0.3 || inSlab(px, py, e) || runRock.some(q => q !== r && px > q[0] - e && px < q[1] + e && py > q[2] - e && py < q[3] + e);
   for (const [ax, ay, bx, by, nx, ny] of [[x0, y1, x1, y1, 0, 1], [x0, y0, x1, y0, 0, -1], [x0, y0, x0, y1, -1, 0], [x1, y0, x1, y1, 1, 0]]){
     const len = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(len / 0.06)); let s0 = -1;
     for (let k = 0; k <= n; k++){
@@ -2125,32 +2180,75 @@ function drawGhost(m, g, t, op){
   m.visible = true; m.position.set(x, y - hero.r + MOLE_H / 2 + 0.03, m.position.z); m.scale.x = -g[i * 3 + 2];
   m.userData.p.material.opacity = f > n + 8 ? 0 : op; return [x, y, f > n + 8];
 }
+// 通路の下の岩盤：床にそって続く石の帯（ふちの線つき）
+function runSlabMesh(){
+  const lay = runInfo, e = 0.16, pos = [], uvs = [], lt = [], lb = [], t = 0.07;
+  for (let x = 0; x < lay.w; x += 0.5){
+    const xa = x, xb = Math.min(lay.w, x + 0.5), fa = lay.fl(xa), fb = lay.fl(xb);
+    const q = [[xa, fa - 4.3 - e], [xb, fb - 4.3 - e], [xb, fb - 3.5 + e], [xa, fa - 3.5 + e]];
+    for (const ii of [0, 1, 2, 0, 2, 3]){ pos.push(q[ii][0], q[ii][1], 0); uvs.push(q[ii][0] / 2.4, q[ii][1] / 2.4); }
+    for (const [arr, ya, yb] of [[lt, fa - 3.5 + e, fb - 3.5 + e], [lb, fa - 4.3 - e, fb - 4.3 - e]]){
+      const r = [[xa, ya - t / 2], [xb, yb - t / 2], [xb, yb + t / 2], [xa, ya + t / 2]]; for (const ii of [0, 1, 2, 0, 2, 3]) arr.push(r[ii][0], r[ii][1], 0);
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  const m = new THREE.Mesh(g, stoneMat); m.position.z = 0.18; runG.add(m);
+  for (const arr of [lt, lb]){ const gl = new THREE.BufferGeometry(); gl.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3)); const ml = new THREE.Mesh(gl, inkM); ml.position.z = 0.19; runG.add(ml); }
+}
+// 道具（はやあし・おおきなツメ・ばね）の仮の絵
+const ITEM_TEX = {
+  speed: art(128, 128, g => { g.lineWidth = 6; for (let a = 0; a < 4; a++){ g.save(); g.translate(64, 60); g.rotate(a * Math.PI / 2 + Math.PI / 4); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-30, -14, -24, -46, 0, -34); g.bezierCurveTo(24, -46, 30, -14, 0, 0); g.fillStyle = '#7cc46a'; g.fill(); g.stroke(); g.restore(); } g.beginPath(); g.moveTo(64, 64); g.quadraticCurveTo(70, 96, 84, 116); g.stroke(); }),
+  claw: art(128, 128, g => { g.lineWidth = 6; g.beginPath(); g.ellipse(64, 78, 36, 30, 0, 0, 6.283); fs(g, '#e8a8a0'); for (let k = 0; k < 5; k++){ const a = -2.6 + k * 0.32, x = 64 + Math.cos(a) * 34, y = 74 + Math.sin(a) * 34; g.beginPath(); g.moveTo(x - 7, y + 4); g.lineTo(x + Math.cos(a) * 30, y + Math.sin(a) * 30); g.lineTo(x + 7, y + 2); g.closePath(); fs(g, '#fff6e0'); } }),
+  spring: art(128, 128, g => { g.lineWidth = 7; g.strokeStyle = INK; for (let k = 0; k < 4; k++){ g.beginPath(); g.ellipse(64, 96 - k * 18, 30, 9, 0, 0, 6.283); g.fillStyle = '#c9ccd2'; g.fill(); g.stroke(); } g.beginPath(); g.ellipse(64, 30, 34, 12, 0, 0, 6.283); fs(g, '#e2574c'); }),
+};
+if (RUN_ART.items) for (const k of ['speed', 'claw', 'spring']) ITEM_TEX[k] = loadTex('item_' + k);
+const ITEM_FX = {speed: 3, claw: 5, spring: 5};
+// もろい土の壁のしるし（ひびの入った明るい土）
+const softTex = art(64, 256, g => { g.fillStyle = 'rgba(240,206,150,.75)'; g.fillRect(4, 0, 56, 256); g.strokeStyle = 'rgba(92,52,30,.7)'; g.lineWidth = 3;
+  let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 9; k++){ g.beginPath(); let x = 8 + rnd() * 48, y = rnd() * 256; g.moveTo(x, y); for (let n = 0; n < 3; n++){ x += (rnd() - 0.5) * 24; y += 10 + rnd() * 16; g.lineTo(x, y); } g.stroke(); }
+  g.strokeStyle = INK; g.lineWidth = 4; g.setLineDash([10, 8]); g.strokeRect(6, 2, 52, 252); });   // 効いている秒数
+const runItems = [];
 function runSetup(c){
   while (runG.children.length){ const m = runG.children.pop(); if (m.geometry) m.geometry.dispose(); }
   const lay = runInfo;
   for (const r of runRock) runRockMesh(r);
+  runSlabMesh();
   const gp = plane(goalTex, 1.5, 1.875, 0, runG, 0.3); gp.position.set(lay.goalX, lay.goalFl + 0.92, 0.25);
-  lay.bugs.forEach(([x, y], n) => {
-    const lady = n % 2 === 0, it = {type: 'bug', def: {id: 'bug', name: ''}, x, y, r: 0.45, pts: ringPts(0.45), exp: 0, state: 'buried', g: new THREE.Group(), dmg: 0, lady, t: 0};
-    it.g.position.set(x, y, IZ); scene.add(it.g); items.push(it);
-    const [a0, a1] = lady ? [[269, 188], [257, 216]] : [[222, 230], [347, 178]], w0 = lady ? 1.05 : 0.9, w1 = lady ? 1.0 : 1.2;
-    it.p0 = plane(loadTex(lady ? 'bug_lady0' : 'bug_pill0'), w0, w0 * a0[1] / a0[0], 0, it.g, 0.05);
-    it.p1 = plane(loadTex(lady ? 'bug_lady1' : 'bug_pill1'), w1, w1 * a1[1] / a1[0], 0, it.g, 0.05); it.p1.visible = false;
-  });
+  runItems.length = 0;
+  for (const w of lay.soft){ w.m = plane(softTex, 0.8, w.y1 - w.y0, 0, runG, 0.05); w.m.position.set(w.x, (w.y0 + w.y1) / 2, 0.17); w.gone = false; }
+  for (const it of lay.items){ const m = plane(ITEM_TEX[it.k], 0.95, 0.95, 0, runG, 0.3); m.position.set(it.x, it.y, 0.25); runItems.push({...it, m, got: false, ph: Math.random() * 6}); }
   const gm = ghostMode();
-  stage.run = {c, state: 'wait', t: 0, cT: 0, recT: 0, rec: [], ghost: gm === 'me' || gm === 'both' ? (runRec(c) || {}).g || null : null, top: useTop(runTop[c]), nb: lay.bugs.length, goT: 0};
+  stage.run = {c, state: 'wait', t: 0, cT: 0, recT: 0, rec: [], ghost: gm === 'me' || gm === 'both' ? (runRec(c) || {}).g || null : null, top: useTop(runTop[c]), nb: 0, goT: 0, fx: {speed: 0, claw: 0, spring: 0}};
   ghostM.visible = false; topM.visible = false; topLabel.visible = false; stage.bugs = 0;
   if (gm === 'top' || gm === 'both') fetchTop(c);   // 新しい1位がいるかもしれないので、毎回取りなおす
   runHudUpd();
 }
 // 記録：save.run[コース] = {t: ベスト秒, g: ゴースト（x,y,向き を0.1秒ごと）}
-const runRec = c => (save.run && save.run[c]) || null;
+const runRec = c => (save.runH && save.runH[c]) || null;   // 横に長いコースの記録（前の縦のコースの記録 save.run は使わない）
 const fmtT = t => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); };
 const medalOf = (c, t) => t <= MEDAL[c][0] ? 1 : t <= MEDAL[c][1] ? 2 : t <= MEDAL[c][2] ? 3 : 0;
 const MEDAL_E = ['', '🥇', '🥈', '🥉'];
 const runHud = document.getElementById('runHud'), runCount = document.getElementById('runCount');
+const fxImg = {}; for (const k of ['speed', 'claw', 'spring']) fxImg[k] = ITEM_TEX[k].image && ITEM_TEX[k].image.toDataURL ? ITEM_TEX[k].image.toDataURL() : 'i/item_' + k + '.png';
+function runFxUpd(){   // 効いている道具：アイコンと残り時間の輪
+  const r = stage.run, box = document.getElementById('runFx'); if (!r) return;
+  for (const k of ['speed', 'claw', 'spring']){
+    let b = box.querySelector('[data-k="' + k + '"]'); const on = r.fx && r.fx[k] > 0 && r.state === 'go';
+    if (on && !b){ b = document.createElement('span'); b.dataset.k = k; const im = document.createElement('img'); im.src = fxImg[k]; im.alt = ''; b.appendChild(im); box.appendChild(b); }
+    if (!on && b) b.remove(); if (on) b.style.setProperty('--p', (r.fx[k] / ITEM_FX[k] * 100).toFixed(1));
+  }
+}
+function runProgUpd(){   // 上の進み具合のバー：自分・じぶんのゴースト・1位のゴースト
+  const r = stage.run, bar = document.getElementById('runProg'); if (!r || !runInfo) return;
+  const L = runInfo.goalX - 3, at = x => Math.max(0, Math.min(100, (x - 3) / L * 100)) + '%';
+  bar.querySelector('.pm').style.left = at(hero.x);
+  const g = bar.querySelector('.pg'), t = bar.querySelector('.pt');
+  g.style.display = ghostM.visible ? '' : 'none'; if (ghostM.visible) g.style.left = at(ghostM.position.x);
+  t.style.display = topM.visible ? '' : 'none'; if (topM.visible) t.style.left = at(topM.position.x);
+}
 function runHudUpd(){
-  const r = stage.run; if (!r) return;
+  const r = stage.run; if (!r) return; runFxUpd();
   document.getElementById('runTime').textContent = fmtT(r.t);
   const b = runRec(r.c); document.getElementById('runBest').textContent = b ? T('best', fmtT(b.t)) : T('noRec');
 }
@@ -2173,11 +2271,29 @@ function updateRun(dt){
       r.rec.push(Math.round((lx + (hero.x - lx) * u) * 100), Math.round((ly + (hero.y - ly) * u) * 100), hero.face); r.recT += 0.1;
     }
     r.lx = hero.x; r.ly = hero.y;
-    const lay = runInfo, onLast = hero.y > lay.goalFl - 1 && hero.y < lay.goalFl + 5;
-    if (onLast && (lay.goalDir > 0 ? hero.x >= lay.goalX - 0.2 : hero.x <= lay.goalX + 0.2)) runGoal();
+    if (hero.x >= runInfo.goalX - 0.2) runGoal();
+    // 道具：さわったら取る。効いているあいだだけ、速さ・掘る丸の大きさ・ジャンプが変わる
+    for (const it of runItems){
+      if (it.got) continue; it.ph += dt; it.m.position.y = it.y + Math.sin(it.ph * 3) * 0.08;
+      if (Math.hypot(hero.x - it.x, hero.y - it.y) < 0.95){ it.got = true; it.m.visible = false; r.fx[it.k] = ITEM_FX[it.k]; spark(it.x, it.y, 10, 1.0); say(T('it_' + it.k)); }
+    }
+    for (const k in r.fx) if (r.fx[k] > 0) r.fx[k] = Math.max(0, r.fx[k] - dt);
+    // もろい土の壁：先に掘ってあれば何もなし。体でぶつかると崩れて、少しだけ遅くなる
+    for (const w of runInfo.soft){
+      if (w.gone) continue;
+      if (sample(w.x, (w.y0 + w.y1) / 2) < 0.5 && sample(w.x, w.y0 + 0.4) < 0.5){ w.gone = true; w.m.visible = false; continue; }
+      if (hero.x + hero.r > w.x - 0.65 && hero.x - hero.r < w.x + 0.65 && hero.y > w.y0 - 0.2 && hero.y < w.y1 + 0.2){
+        const br = BR; BR = 0.36; for (let yy = w.y0 + 0.2; yy <= w.y1 - 0.2; yy += 0.2) for (const dx of [-0.2, 0, 0.2]) stamp(w.x + dx, yy, false, 1); BR = br;   // 壁だけ崩す（まわりの土は削らない）
+        w.gone = true; w.m.visible = false; r.slowT = 0.35; spark(w.x, hero.y + 0.3, 8, 0.9); sfx('break', 0.5);
+      }
+    }
+    if (r.slowT > 0) r.slowT -= dt;
     runHudUpd();
   }
   if (r.state === 'goal'){ r.endT += dt; if (r.endT > 1.9 && !r.shown){ r.shown = true; showRunRes(); } }
+  // 下り坂では少し速くなる（気持ちよく走れるように）
+  let boost = 1; if (r.state === 'go' && hero.ground && runInfo){ const d = runInfo.fl(hero.x + 0.5 * hero.face) - runInfo.fl(hero.x - 0.5 * hero.face); if (d < 0 && Math.abs(hero.vx) > 1) boost = 1 + Math.min(0.35, -d * 0.6); }
+  walkMul = (r.fx.speed > 0 && r.state === 'go' ? 1.6 : 1) * boost * (r.slowT > 0 ? 0.5 : 1); jumpMul = r.fx.spring > 0 && r.state === 'go' ? 1.36 : 1; BR = r.fx.claw > 0 && r.state === 'go' ? 1.2 : 0.8;
   // ゴースト（ベストのときの自分・1位の人）
   const run = r.state === 'go' || r.state === 'goal';
   if (r.ghost && run && !(r.top && r.top.mine)) drawGhost(ghostM, r.ghost, r.t, 0.32); else ghostM.visible = false;   // 1位が自分なら、同じ走りが2体重ならないように金色だけ
@@ -2186,13 +2302,14 @@ function updateRun(dt){
     if (!r.topNamed){ setTopLabel(r.top.name); r.topNamed = true; }
     topLabel.visible = !gone; topLabel.position.set(x, y - hero.r + MOLE_H + 0.45, 0.29);
   } else { topM.visible = false; topLabel.visible = false; }
+  runProgUpd();
 }
 function runGoal(){
   const r = stage.run; r.state = 'goal'; r.endT = 0; talkLock = true; ptr.down = false; keys.left = keys.right = keys.jump = false; stickReset();
   r.rec.push(Math.round(hero.x * 100), Math.round(hero.y * 100), hero.face);
   spark(hero.x, hero.y + 0.6, 14, 1.4); runCountShow(T('goal')); runHudUpd(); sfx('goal', 0.8);
   const c = r.c, old = runRec(c); r.newBest = !old || r.t < old.t; r.prev = old ? old.t : null;
-  if (r.newBest){ save.run = save.run || {}; save.run[c] = {t: Math.round(r.t * 100) / 100, g: r.rec}; persist(); }
+  if (r.newBest){ save.runH = save.runH || {}; save.runH[c] = {t: Math.round(r.t * 100) / 100, g: r.rec}; persist(); }
   r.medal = medalOf(c, r.t);
 }
 const runSelEl = document.getElementById('runSel'), runResEl = document.getElementById('runRes');
@@ -2287,6 +2404,7 @@ click('tRun', () => { if (!save.guided) openGuide(() => showRunSel()); else show
 let doorT = 0;
 function startStage(type, quiet){
   stage = {type, c: runCourse, defs: type === 'normal' ? pickStage() : [], status: {}, ending: false, endT: 0};
+  setWorld(type === 'run' ? COURSES[runCourse].w : 56); colLo = 0; colHi = 1e9;
   resEl.classList.remove('on'); bookEl.classList.remove('on'); paused = false;
   floorY = BASE + 1; camFloor = floorY - 0.25 - uiUnits(); rockFade = 0; rockMid.g.visible = true; rockMid.m.material.opacity = rockMid.l.material.opacity = 1;
   if (type === 'ex' || type === 'run'){ floorY = 1; camFloor = floorY - 0.25 - uiUnits(); rockMid.g.visible = false; }   // とくべつなひは底の制限なし
@@ -2294,10 +2412,10 @@ function startStage(type, quiet){
   for (const m of [frontMat, backMat]){ m.uniforms.hA.value = hA; m.uniforms.hB.value = hB; m.uniforms.hK.value = hK; m.uniforms.hBase.value = hBase; }
   for (const hm of hillMeshes) hm.position.y = hBase - 50;
   const skyName = type === 'ex' ? 'ex' : type === 'run' ? 'noon' : ['morning', 'noon', 'noon', 'evening'][Math.floor(Math.random() * 4)], sky = SKIES[skyName];
-  scene.background.set(sky.bg); hillMats[0].color.setHex(sky.h1); hillMats[1].color.setHex(sky.h2); sunM.visible = type !== 'ex'; sunM.position.set(WU / 2 + sky.sx, sky.sy, -9.5); for (const c of clouds) c.visible = type !== 'ex';
+  scene.background.set(sky.bg); hillMats[0].color.setHex(sky.h1); hillMats[1].color.setHex(sky.h2); sunM.visible = type !== 'ex'; sunM.position.set(WU / 2 + sky.sx, sky.sy, -9.5); sunM.userData.sx = sky.sx - 9; for (const c of clouds) c.visible = type !== 'ex';
   for (const m of [frontMat, backMat]) m.uniforms.dim.value = sky.dim;
   setupDecor(type !== 'ex');
-  found = 0; foundN.textContent = 0; document.getElementById('foundT').textContent = type === 'ex' ? '？' : stage.defs.length; applyPowers(); if (type === 'run'){ BR = 0.8; digRate = 6; pathStr = 0.42; reach = 7; }   /* せわしいもぐらは、ずかんの道具に関係なく同じ力 */
+  found = 0; foundN.textContent = 0; document.getElementById('foundT').textContent = type === 'ex' ? '？' : stage.defs.length; walkMul = jumpMul = 1; applyPowers(); if (type === 'run'){ BR = 0.8; digRate = 6; pathStr = 0.42; reach = 7; }   /* せわしいもぐらは、ずかんの道具に関係なく同じ力 */
   talkLock = false; buryWall = null; fleeWall = null; fleeEnd = false; hero.kin = false; hero.knock = 0; autoWalk = 0; autoDig = false; slowTurn = false; zoomRate = 2.2; hero.lookUp = 0; bubble.classList.remove('big');
   document.body.classList.remove('cine', 'lbox'); document.body.classList.toggle('exStage', type === 'ex'); document.body.classList.toggle('runStage', type === 'run'); placeTop(); runCount.classList.remove('pop'); ghostM.visible = false; topM.visible = false; topLabel.visible = false; if (type !== 'run'){ while (runG.children.length) runG.children.pop(); }
   fragWarned = false; readyHinted = false; taughtAdd = false; setMode('dig');
@@ -2305,7 +2423,7 @@ function startStage(type, quiet){
   buildMesh(F0, backFill, backLine, 0.09);
   hero.x = WU / 2; hero.y = startY !== null ? startY - 0.35 : heightAt(hero.x) + 1.5; hero.vx = hero.vy = 0;   /* ふつうの日は、地下の小部屋から始まる */
   if (type === 'ex'){ hero.x = EXL.x0 + 3; hero.y = exYc(hero.x) - 0.2; hero.face = 1; }
-  if (type === 'run'){ hero.x = 3; hero.y = runFl(0) + hero.r + 0.05; hero.face = 1; hero.flip = -1; }
+  if (type === 'run'){ hero.x = 3; hero.y = runInfo.startY; hero.face = 1; hero.flip = -1; }
   if (INS) buildMesh(HARD, hardFill, hardLine, 0.1); else { hardFill.n = hardLine.n = 0; hardFill.g.setDrawRange(0, 0); hardLine.g.setDrawRange(0, 0); }
   populate(); if (type === 'ex') spawnBomb(); else if (type === 'run') runSetup(runCourse); else if (stage.defs.length){ placeJunk(); spawnVisitors(); }
   cam.x = hero.x; cam.y = hero.y + 1; hero.drawY = hero.y; focus.t = 0; zoom = baseZoom(); applyCam(); hero.sq = 0;
@@ -2331,7 +2449,8 @@ function frame(now){
   updateRun(dt); updateBgm(dt); updateFinale(dt);
   updateEnding(dt); updateNose(dt); updateSparks(dt); updateDecor(dt, changed);
   { const [lo, hi] = viewRows(2); if (lo < viewLo || hi > viewHi) dirty = true; }   // 作ってある範囲から出そうなら作り直す
-  if (dirty){ [viewLo, viewHi] = viewRows(8); buildMesh(F, frontFill, frontLine, 0.13, viewLo, viewHi); dirty = false; }
+  if (WU > 60){ const [a, b] = viewCols(2); if (a < colLo || b > colHi) dirty = true; }
+  if (dirty){ [viewLo, viewHi] = viewRows(8); [colLo, colHi] = WU > 60 ? viewCols(10) : [0, NX]; buildMesh(F, frontFill, frontLine, 0.13, viewLo, viewHi, colLo, colHi); dirty = false; }
 
   // もぐら
   const digNow = (ptr.down && ptr.ok && !ended) || autoDig;
@@ -2362,7 +2481,10 @@ function frame(now){
   reachRing.position.set(hero.x, hero.y + 0.3, 0.9); reachRing.scale.setScalar(reach); reachRing.visible = !ended && !paused && !talkLock;
 
   for (const p of crumbs){ if (p.life <= 0) continue; p.life -= dt; p.vy -= 20 * dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; if (p.life <= 0) p.m.visible = false; }
-  for (const c of clouds){ c.position.x += c.userData.v * dt; if (c.position.x > WU + 24) c.position.x = -24; }
+  if (WU > 60){   // 横に長いコース：遠くの山・太陽・雲はカメラについてくる（山は少し遅れて動く）
+    const ox = cam.x - 28; for (const hm of hillMeshes) hm.position.x = ox * 0.85; sunM.position.x = cam.x + 9 + (sunM.userData.sx || 0);
+    for (const c of clouds){ c.position.x += c.userData.v * dt; if (c.position.x > cam.x + 44) c.position.x = cam.x - 44; else if (c.position.x < cam.x - 46) c.position.x = cam.x + 42; }
+  } else { for (const hm of hillMeshes) hm.position.x = 0; for (const c of clouds){ c.position.x += c.userData.v * dt; if (c.position.x > WU + 24) c.position.x = -24; } }
 
   // カメラ（世界の端は見せない）
   const k = Math.min(1, dt * 5);
